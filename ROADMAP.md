@@ -55,7 +55,7 @@ Adding a level: photos in `photos/`, spine corners in `data/shelves/<rack>-<leve
 
 ## Look
 
-- [ ] Icon: a rectangle with two vertical lines inside, like the three racks: wider gap in the middle, equal gaps at the sides (easy)
+- [x] Icon: a metal gray rectangle with two vertical lines inside, like the three racks: 80/100/80 cm (`public/favicon.svg`)
 
 ## Decided
 

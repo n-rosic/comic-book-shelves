@@ -1,1 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#c4161c"/><path d="M8 13V7h3v6zm4 0V6h3v7zm4 0V8h3v5zM11 23v-6h3v6zm4 0v-7h3v7zm4 0v-5h3v5z" fill="#ffd9a8"/><path d="M5 4h2v24H5zM25 4h2v24h-2zM6 13h20v3H6zM6 23h20v3H6z" fill="#eef1f2"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><!-- the three racks from the front, 80/100/80 cm wide and 250 cm high --><path d="M2 2.54H30V29.46H2zM10.62 2.54V29.46M21.38 2.54V29.46" fill="none" stroke="#8a9196" stroke-width="2.5"/></svg>
