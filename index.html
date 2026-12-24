@@ -1,13 +1,151 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Comic Book Shelves</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My comic shelves</title>
+<meta name="claude:search" content="A virtual comic book collection wall: three galvanized steel racks side by side, seven levels each plus the top, drawn to match real shelves. Tap a level to zoom in and step between levels. The shelves are empty, ready for comics. Also called a digital bookshelf or virtual library.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--wall:light-dark(#cfc5b9,#38322e);--glow:light-dark(#e6ddd2,#554b44);--ink:light-dark(#1d1916,#f6eee4);--base:light-dark(#e9e3da,#5b524b);--floor:light-dark(#c98a48,#5f3d20);--floor2:light-dark(#8f5a28,#38220f);--bar:light-dark(#fffaf3,#1d1916);--hot:light-dark(#c4161c,#f0474b);--dim:light-dark(0,.34)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:500 16px/1.4 Barlow,system-ui,sans-serif;overflow:hidden;position:relative}
+svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+h1{position:absolute;top:14px;left:max(16px,3vw);margin:0;font:400 clamp(32px,5vw,48px)/1.05 Bangers,Impact,sans-serif;letter-spacing:.02em;pointer-events:none;transition:opacity .3s}
+.in h1{opacity:0}
+nav{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;background:var(--bar);border-radius:10px;padding:4px;box-shadow:0 6px 24px #0006;max-width:calc(100% - 24px)}
+nav+nav{bottom:76px}
+button{font:600 16px/1 Barlow,system-ui,sans-serif;color:var(--ink);background:none;border:0;border-radius:7px;min-height:44px;min-width:44px;padding:0 14px;cursor:pointer}
+button:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+button[aria-pressed=true]{background:var(--hot);color:light-dark(#fff,#1d0506)}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+output{padding:0 8px;text-align:center;min-width:13em;white-space:nowrap}
+[hidden]{display:none!important}
+.bay{cursor:pointer;outline:none}
+.bay .hit{fill:#fff;fill-opacity:0;transition:fill-opacity .15s}
+.bay:hover .hit{fill-opacity:.13}
+.bay:focus-visible .hit{fill-opacity:.1;stroke:var(--hot);stroke-width:5}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<svg id="scene" preserveAspectRatio="xMidYMax meet" role="group" aria-label="Three steel shelving racks"></svg>
+<h1>My comic shelves</h1>
+<nav id="racks" aria-label="Choose a rack"></nav>
+<nav id="step" aria-label="Step between levels" hidden><button id="up" aria-label="Level above">↑</button><output id="where" aria-live="polite"></output><button id="down" aria-label="Level below">↓</button></nav>
+<script>{
+/* Real sizes in cm: posts 250 x 4 with 62 slots in one column, boards 80/100/80 with a 3 cm edge.
+   holes = which slot (0 at the top) each board is bolted into, counted from the photo. */
+const CM=6.032, HEAD=577, FOOT=HEAD+250*CM, POST=4*CM, LIP=3*CM, HOLES=62, PITCH=250*CM/HOLES;
+const holeY=n=>HEAD+PITCH*(n+.5);
+const RACKS=[
+ {id:'left',  name:'Left',  cm:80, holes:[0,7,17,24,34,43,50,60]},
+ {id:'middle',name:'Middle',cm:100,holes:[0,7,17,24,32,42,50,60]},
+ {id:'right', name:'Right', cm:80, holes:[0,8,16,24,33,43,51,60]}];
+let at=40;for(const r of RACKS){r.x=[at,at+r.cm*CM];at=r.x[1]+3;r.up=POST;r.boards=r.holes.map(n=>holeY(n)-LIP/2)}
+const EYE={x:826,y:1080}, BACK=.92, TOP=190;
+const $=i=>document.getElementById(i), svg=$('scene');
+const bx=x=>EYE.x+(x-EYE.x)*BACK, by=y=>EYE.y+(y-EYE.y)*BACK;
+const rect=(x,y,w,h,a='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" ${a}/>`;
+const quad=(a,b,y1,c,d,y2,f)=>`<path d="M${a} ${y1}H${b}L${d} ${y2}H${c}Z" fill="${f}"/>`;
+
+/* one column of 62 rounded, slightly slanted slots */
+const slots=(x,w,k,col)=>{let d='';const c=x+w*.48;
+  for(let n=0;n<HOLES;n++){const y=k===1?holeY(n):by(holeY(n));d+=`M${c-.7*k} ${y-5*k}L${c+.7*k} ${y+5*k}`}
+  return `<path d="${d}" stroke="${col}" stroke-width="${5*k}" stroke-linecap="round" fill="none"/>`};
+const hex=(x,y,q)=>'M'+[0,1,2,3,4,5].map(i=>`${x+q*Math.cos(i*Math.PI/3+.3)} ${y+q*Math.sin(i*Math.PI/3+.3)}`).join('L')+'Z';
+
+function rack(r){
+  const [x0,x1]=r.x,u=r.up,B=r.boards;let s='';
+  /* rear posts and rear board edges */
+  for(const x of [x0,x1-u]){const X=bx(x),w=u*BACK;
+    s+=rect(X,by(HEAD),w,by(FOOT)-by(HEAD),'fill="url(#rear)"')+slots(X,w,BACK,'#0009')}
+  for(const y of B)s+=rect(bx(x0),by(y),bx(x1)-bx(x0),LIP*BACK,'fill="#6f7477"');
+  /* the side you can look at: tops below eye level, undersides above it */
+  for(const y of B)s+= y+LIP<EYE.y
+    ? quad(x0+4,x1-4,y+LIP,bx(x0),bx(x1),by(y+LIP),'url(#under)')
+    : quad(x0+4,x1-4,y,bx(x0),bx(x1),by(y),'url(#deck)');
+  /* bays: id is rack-level, level 0 is the top of the rack */
+  B.forEach((y,i)=>{const t=i?B[i-1]+LIP:y-TOP,a=i?x0+u:x0,b=i?x1-u:x1;
+    s+=(i?rect(a,t,b-a,y-t,'fill="url(#shade)"'):'')+
+    `<g class="bay" id="${r.id}-${i}" tabindex="0" role="button" aria-label="${label(r,i)}"><g class="items"></g>${rect(a,t,b-a,y-t,'class="hit"')}</g>`});
+  /* every rack's back is painted before any rack's front */
+  const back=s;s='';
+  /* front board lips */
+  for(const y of B){
+    s+=rect(x0+u-3,y+LIP,x1-x0-2*u+6,9,'fill="url(#drop)"')
+     +rect(x0+u-3,y,x1-x0-2*u+6,LIP,'fill="url(#lip)"')+rect(x0+u-3,y,x1-x0-2*u+6,LIP,'fill="url(#zinc)"')
+     +rect(x0+u-3,y,x1-x0-2*u+6,1.6,'fill="#fff" opacity=".75"');
+    for(const [e,m] of [[x0+u,1],[x1-u,-1]])s+=rect(m>0?e-1:e-7,y+LIP/2-2.3,8,4.6,'rx="2.3" fill="#24272a"')+`<circle cx="${e+m*21}" cy="${y+LIP/2}" r="2.4" fill="#24272a"/>`}
+  /* front posts */
+  for(const x of [x0,x1-u]){
+    s+=rect(x,HEAD,u,FOOT-HEAD,'fill="url(#post)"')+rect(x,HEAD,u,FOOT-HEAD,'fill="url(#zinc)"')
+     +slots(x,u,1,'#6d7376')+`<g transform="translate(.5 .7)">${slots(x,u,1,'#1f2225')}</g>`+rect(x+(x===x0?0:u-1.5),HEAD,1.5,FOOT-HEAD,'fill="#fff" opacity=".55"')
+     +rect(x-1.5,FOOT-7,u+3,9,'rx="1.5" fill="#25272a"');
+    for(const y of B){const c=x+u*.48,h=y+LIP/2+1.5;
+      s+=`<path d="${hex(c+.8,h+1.2,5.6)}" fill="#2b2f32" opacity=".6"/><path d="${hex(c,h,5.2)}" fill="url(#bolt)" stroke="#6b7174" stroke-width=".6"/>`}}
+  return [back,s]}
+
+function label(r,i){return `${r.name} rack, ${i?'level '+i+' of 7':'top'}`}
+
+function draw(){
+  const g=(id,dir,st)=>`<linearGradient id="${id}" ${dir}>${st.map(([o,c,a=1])=>`<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</linearGradient>`;
+  const V='x1="0" y1="0" x2="0" y2="1"',H='x1="0" y1="0" x2="1" y2="0"';
+  const defs=g('lip',V,[[0,'#dfe3e4'],[.3,'#b4babd'],[.75,'#8d9497'],[1,'#666c70']])
+   +g('post',H,[[0,'#d3d8da'],[.18,'#aeb4b7'],[.7,'#9aa1a4'],[1,'#6f7579']])
+   +g('rear',H,[[0,'#7f8588'],[1,'#575c5f']])
+   +g('under',V,[[0,'#3f4447'],[1,'#777e81']])+g('deck',V,[[0,'#7d8487'],[1,'#c3c9cb']])
+   +g('shade',V,[[0,'#120d0a',.5],[.4,'#120d0a',.22],[1,'#120d0a',.1]])
+   +g('drop',V,[[0,'#000',.45],[1,'#000',0]])
+   +g('plank',V,[[0,'var(--floor2)'],[.35,'var(--floor)'],[1,'var(--floor)']])
+   +`<radialGradient id="lamp" gradientUnits="userSpaceOnUse" cx="836" cy="250" r="1500"><stop offset="0" stop-color="var(--glow)"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></radialGradient>
+   <radialGradient id="bolt" cx=".35" cy=".3"><stop offset="0" stop-color="#f7f9f9"/><stop offset="1" stop-color="#82898c"/></radialGradient>
+   <pattern id="zinc" width="58" height="46" patternUnits="userSpaceOnUse"><path d="M0 0l17 5 8 14-15 9L0 20zM30 24l19-8 9 12-12 16-14-5z" fill="#fff" opacity=".08"/><path d="M25 0l20 3 4 11-19 8zM4 30l15-4 9 12-12 8H0z" fill="#20282c" opacity=".05"/></pattern>
+   <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="16"/></filter>`;
+  const F=1965;let s=`<defs>${defs}</defs>`;
+  s+=rect(-6000,-6000,14000,F+6000,'fill="var(--wall)"')+rect(-6000,-6000,14000,F+6000,'fill="url(#lamp)"');
+  s+=rect(66,600,1572,1330,'fill="#1a0f08" opacity=".3" filter="url(#soft)"');
+  s+=rect(-6000,1905,14000,60,'fill="var(--base)"')+rect(-6000,1905,14000,3,'fill="#fff" opacity=".4"')+rect(-6000,F-5,14000,5,'fill="#000" opacity=".3"');
+  s+=rect(-6000,F,14000,4000,'fill="var(--floor)"')+rect(-6000,F,14000,330,'fill="url(#plank)"');
+  let d='';for(let y=F+16,h=22;y<4000;y+=h,h*=1.28)d+=`M-6000 ${y}H8000`;
+  s+=`<path d="${d}" stroke="var(--floor2)" stroke-width="2.5" opacity=".75"/>`;
+  s+=rect(30,2030,1596,66,'fill="#120802" opacity=".5" filter="url(#soft)"');
+  const R=RACKS.map(rack);s+=R.map(p=>p[0]).join('')+R.map(p=>p[1]).join('');
+  svg.innerHTML=s}
+
+/* the full view leaves floor below the racks for the buttons, however narrow the screen */
+const all=()=>[0,340,1659,Math.max(1925,FOOT-320+76*1659/innerWidth)];
+let box=all(),raf=0,rk=null,lv=null;
+const setBox=b=>{box=b;svg.setAttribute('viewBox',b.join(' '))};
+function fly(to){cancelAnimationFrame(raf);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return setBox(to);
+  const from=box,t0=performance.now();
+  const tick=t=>{const k=Math.min(1,Math.max(0,(t-t0)/480)),e=1-(1-k)**3;
+    setBox(from.map((v,i)=>v+(to[i]-v)*e));if(k<1)raf=requestAnimationFrame(tick)};
+  raf=requestAnimationFrame(tick)}
+function show(r,i=null){rk=r;lv=i;let to=all();
+  svg.setAttribute('preserveAspectRatio',i===null?'xMidYMax meet':'xMidYMid meet');
+  if(r&&i===null)to=[r.x[0]-30,350,r.x[1]-r.x[0]+60,1905];
+  if(i!==null){const y=r.boards[i],t=i?r.boards[i-1]:y-TOP;to=[r.x[0]-14,t-20,r.x[1]-r.x[0]+28,y-t+70]}
+  fly(to);
+  document.body.classList.toggle('in',!!r);
+  $('step').hidden=i===null;
+  if(i!==null){$('where').textContent=label(r,i);$('up').disabled=i===0;$('down').disabled=i===7}
+  $('up').style.opacity=i===0?.3:1;$('down').style.opacity=i===7?.3:1;
+  for(const b of $('racks').children)b.setAttribute('aria-pressed',b.dataset.r===(r?r.id:'all'))}
+
+draw();setBox(all());addEventListener('resize',()=>{if(!rk){cancelAnimationFrame(raf);setBox(all())}});
+$('racks').innerHTML=[{id:'all',name:'All'},...RACKS].map(r=>`<button id="go-${r.id}" data-r="${r.id}" aria-pressed="${r.id==='all'}">${r.name}</button>`).join('');
+$('racks').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(RACKS.find(r=>r.id===b.dataset.r)||null)});
+const open=el=>{const [id,i]=el.id.split('-'),r=RACKS.find(r=>r.id===id);
+  if(rk===r&&lv===+i)show(null);else show(r,+i)};
+svg.addEventListener('click',e=>{const b=e.target.closest('.bay');if(b)open(b);else if(rk)show(null)});
+$('up').onclick=()=>lv>0&&show(rk,lv-1);$('down').onclick=()=>lv<7&&show(rk,lv+1);
+addEventListener('keydown',e=>{
+  const b=e.target.closest?.('.bay');
+  if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(b)}
+  else if(e.key==='Escape')show(null);
+  else if(lv!==null&&/^Arrow/.test(e.key)){e.preventDefault();const n=RACKS.indexOf(rk);
+    if(e.key==='ArrowUp'&&lv>0)show(rk,lv-1);
+    if(e.key==='ArrowDown'&&lv<7)show(rk,lv+1);
+    if(e.key==='ArrowLeft'&&n>0)show(RACKS[n-1],lv);
+    if(e.key==='ArrowRight'&&n<2)show(RACKS[n+1],lv)}});
+}</script></body></html>
