@@ -2,6 +2,8 @@ import {
   DEPTH, EYE, FOOT, HEAD, HOLES, LIP, POST_HEIGHT, POST_WIDTH, backX, backY, holeY,
   type Rack,
 } from '../racks'
+import type { View } from '../useCamera'
+import { Books } from './Books'
 import { Level } from './Level'
 
 const holes = Array.from({ length: HOLES }, (_, n) => holeY(n))
@@ -47,11 +49,20 @@ function BoardFace({ rack, y }: { rack: Rack; y: number }) {
 
 interface BackProps {
   rack: Rack
+  /** The current view, if it is on this rack. */
+  view: View | null
+  /** ids of the comics the filters leave, or null without filters */
+  matches: ReadonlySet<string> | null
+  /** ids of the comics in the chosen list, or null for all */
+  shown: ReadonlySet<string> | null
+  /** id of the comic to light up */
+  lit: string | null
   onOpen: (level: number) => void
+  onSelect: (level: number, book: number) => void
 }
 
 /** Rear posts, boards and the levels with their contents. */
-export function RackBack({ rack, onOpen }: BackProps) {
+export function RackBack({ rack, view, matches, shown, lit, onOpen, onSelect }: BackProps) {
   const { x0, x1, boards } = rack
   const width = POST_WIDTH * DEPTH
   return (
@@ -68,9 +79,23 @@ export function RackBack({ rack, onOpen }: BackProps) {
       {boards.map((y) => (
         <BoardFace key={y} rack={rack} y={y} />
       ))}
-      {boards.map((y, level) => (
-        <Level key={y} rack={rack} level={level} onOpen={() => onOpen(level)} />
-      ))}
+      {boards.map((y, level) => {
+        const active = view?.level === level
+        return (
+          <Level key={y} rack={rack} level={level} active={active} onOpen={() => onOpen(level)}>
+            <Books
+              rack={rack}
+              level={level}
+              active={active}
+              matches={matches}
+              shown={shown}
+              lit={lit}
+              selected={active ? view.book : null}
+              onSelect={(book) => onSelect(level, book)}
+            />
+          </Level>
+        )
+      })}
     </g>
   )
 }

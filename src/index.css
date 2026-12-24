@@ -1,11 +1,10 @@
-:root{color-scheme:light dark;--wall:light-dark(#cfc5b9,#38322e);--glow:light-dark(#e6ddd2,#554b44);--ink:light-dark(#1d1916,#f6eee4);--base:light-dark(#e9e3da,#5b524b);--floor:light-dark(#c98a48,#5f3d20);--floor2:light-dark(#8f5a28,#38220f);--bar:light-dark(#fffaf3,#1d1916);--hot:light-dark(#c4161c,#f0474b);--dim:light-dark(0,.34)}
+/* Goodreads uses Copernicus and Proxima Nova, which are not free; the next names are the free stand-ins */
+:root{--serif:Copernicus,"Source Serif 4",Georgia,serif;--sans:"Proxima Nova",Figtree,system-ui,sans-serif;color-scheme:light dark;--wall:light-dark(#cfc5b9,#38322e);--glow:light-dark(#e6ddd2,#554b44);--ink:light-dark(#1d1916,#f6eee4);--base:light-dark(#e9e3da,#5b524b);--floor:light-dark(#c98a48,#5f3d20);--floor2:light-dark(#8f5a28,#38220f);--bar:light-dark(#fffaf3,#1d1916);--hot:light-dark(#c4161c,#f0474b);--dim:light-dark(0,.34)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body,#root{height:100%}
 body{margin:0;background:var(--wall);color:var(--ink);font:500 16px/1.4 Barlow,system-ui,sans-serif;overflow:hidden;position:relative}
 svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-h1{position:absolute;top:14px;left:max(16px,3vw);margin:0;font:400 clamp(32px,5vw,48px)/1.05 Bangers,Impact,sans-serif;letter-spacing:.02em;pointer-events:none;transition:opacity .3s}
-h1.hidden{opacity:0}
 nav{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;background:var(--bar);border-radius:10px;padding:4px;box-shadow:0 6px 24px #0006;max-width:calc(100% - 24px)}
 nav.step{bottom:76px}
 button{font:600 16px/1 Barlow,system-ui,sans-serif;color:var(--ink);background:none;border:0;border-radius:7px;min-height:44px;min-width:44px;padding:0 14px;cursor:pointer}
@@ -18,4 +17,112 @@ output{padding:0 8px;text-align:center;min-width:13em;white-space:nowrap}
 .bay .hit{fill:#fff;fill-opacity:0;transition:fill-opacity .15s}
 .bay:hover .hit{fill-opacity:.13}
 .bay:focus-visible .hit{fill-opacity:.1;stroke:var(--hot);stroke-width:5}
+output small{display:block;font-weight:500;font-size:14px;opacity:.75}
+.bay.active{cursor:zoom-out}
+.bay.active:hover .hit{fill-opacity:0}
+.book{transition:transform .2s,opacity .2s}
+.bay.active .book{cursor:pointer;outline:none}
+.bay.active .book:hover{transform:translateY(-2px)}
+.bay.active .book:focus-visible image{outline:2px solid var(--hot)}
+.book.dimmed{opacity:.35}
+.book.dimmed:hover{opacity:.8}
+.book.out{opacity:.12}
+.book.out:hover{opacity:.5}
+.bay.active .book.selected{transform:translateY(-3.5px)}
+.card{position:absolute;top:14px;right:14px;bottom:14px;width:520px;display:flex;flex-direction:column;background:var(--bar);border-radius:12px;box-shadow:0 6px 24px #0006}
+:is(.card,.suggestion){color-scheme:light;--bar:#fff;--ink:#1e1915;--hot:#c4161c;color:var(--ink)}
+/* text sizes as on a Goodreads book page: computer, tablet, phone */
+.text{--title:36px/46px;--sub:20px/28px;font:400 16px/1.37 var(--sans);flex:1;overflow:auto;overscroll-behavior:contain;padding:18px 20px}
+.text header{display:flex;gap:18px;align-items:flex-start}
+.cover{height:236px;flex:none;border-radius:2px;box-shadow:0 4px 14px #0007}
+.text h2{text-wrap:balance;margin:0;overflow-wrap:break-word;font:600 var(--title) var(--serif)}
+.text h2:first-child{padding-right:28px}
+.text h3{margin:20px 0 0;font:600 16px/22px var(--serif)}
+.text p{margin:8px 0 0}
+.text small{font-size:14px;opacity:.75}
+.text .series{margin:0 24px 4px 0;font-style:italic;opacity:.8}
+.text .story{margin-top:16px;white-space:pre-line}
+.text :is(.series,.people){font:400 var(--sub) var(--serif)}.text .series{font-style:italic}.rating strong{font:600 26px/1 var(--serif)}.rating small{display:block}
+.stars{font-size:20px;letter-spacing:2px;color:transparent;background:linear-gradient(90deg,#dd7426 var(--part),color-mix(in srgb,var(--ink) 25%,transparent) var(--part));background-clip:text;-webkit-background-clip:text}
+.text .status{display:inline-block;padding:4px 12px;border:1.5px solid currentColor;border-radius:99px;font-weight:600}
+.text ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0;padding:0}
+.text li{padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--ink) 9%,transparent);font-size:14px}
+dl{font-size:14px;line-height:18px;margin:14px 0 0;display:grid;gap:7px}
+dl div{display:grid;grid-template-columns:116px minmax(0,1fr);gap:12px}
+dt{opacity:.75}
+dd{margin:0;overflow-wrap:anywhere}
+.price{flex:none;display:flex;justify-content:space-between;gap:12px;margin:0;padding:10px 20px;border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
+:is(.card,.suggestion) footer{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;padding:4px;border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
+.close{position:absolute;top:4px;right:4px;background:var(--bar)}
+.notes{position:absolute;top:14px;left:14px;z-index:1}
+.notes>button{width:44px;background:var(--hot);color:light-dark(#fff,#1d0506);font:400 26px/1 Bangers,Impact,sans-serif;box-shadow:0 4px 14px #0005}
+.notes ol{margin:8px 0 0;padding:8px 8px 8px 40px;width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 230px);overflow:auto;background:var(--bar);border-radius:12px;box-shadow:0 6px 24px #0006}
+.notes li button{width:100%;text-align:left;line-height:1.25;padding:0 8px}
+.filters{position:absolute;top:14px;left:14px;z-index:2}
+#root:has(.notes) .filters{left:66px}
+:is(.filters,.lists) .toggle{background:var(--bar);box-shadow:0 4px 14px #0005}
+.filters b{margin-left:6px;padding:2px 8px;border-radius:99px;background:var(--hot);color:light-dark(#fff,#1d0506);font-size:14px;white-space:nowrap}
+.menu{margin-top:8px;width:min(264px,calc(100vw - 28px));max-height:calc(100dvh - 150px);overflow:auto;overscroll-behavior:contain;padding:6px;background:var(--bar);border-radius:12px;box-shadow:0 6px 24px #0006}
+.menu header{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding-left:10px;font-size:14px}
+.menu section{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
+.menu section>button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 10px;text-align:left}
+.menu section>button[aria-expanded=true]{color:var(--hot)}
+.menu ul{list-style:none;margin:0 0 8px;padding:0;max-height:min(300px,40dvh);overflow:auto;overscroll-behavior:contain}
+.menu li label{display:flex;align-items:center;gap:10px;min-height:36px;padding:4px 10px;border-radius:7px;cursor:pointer}
+.menu li label:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.menu li label span{flex:1;overflow-wrap:anywhere;line-height:1.2}
+.menu small{font-size:14px;font-weight:500;opacity:.75}
+.menu li button{width:100%;padding:6px 10px;text-align:left;line-height:1.25}
+.menu li button small{display:block}
+.menu .none{padding:8px 10px;opacity:.75}
+.menu input{accent-color:var(--hot);flex:none}
+.menu input[type=search]{width:calc(100% - 20px);height:40px;margin:0 10px 6px;padding:0 10px;font:inherit;color:inherit;background:transparent;border:1.5px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:7px}
+.menu input:focus-visible{outline:3px solid var(--hot);outline-offset:1px}
+.pages{position:relative;isolation:isolate;height:44px;margin:0 10px 6px}
+.pages::before{content:"";position:absolute;inset:19px 0;border-radius:3px;background:linear-gradient(90deg,transparent calc(10px + (100% - 20px)*var(--f)),var(--hot) 0 calc(10px + (100% - 20px)*var(--t)),transparent 0),color-mix(in srgb,var(--ink) 22%,transparent)}
+.pages input{position:absolute;inset:0;width:100%;height:44px;margin:0;appearance:none;-webkit-appearance:none;background:none;pointer-events:none}
+.pages input::-webkit-slider-runnable-track{background:none}
+.pages input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border:0;border-radius:50%;background:var(--hot);pointer-events:auto;cursor:grab}
+.pages input::-moz-range-track{background:none}
+.pages input::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--hot);pointer-events:auto;cursor:grab}
+.menu .pages input:focus-visible{outline:none}
+.pages input:focus-visible::-webkit-slider-thumb{outline:3px solid var(--ink);outline-offset:2px}
+.pages input:focus-visible::-moz-range-thumb{outline:3px solid var(--ink);outline-offset:2px}
+.lists{position:absolute;top:14px;right:14px;z-index:2;display:flex;flex-direction:column;align-items:flex-end}
+/* the card takes the same place */
+#root:has(.card) .lists{display:none}
+.lists .menu{display:flex;flex-direction:column;overflow:hidden}
+.lists section{flex:none}
+.lists section:has(ul){flex:0 1 auto;min-height:130px;display:flex;flex-direction:column}
+.lists section>button{flex:none}
+.lists section:first-child{border-top:0}
+.lists ul{max-height:none;overscroll-behavior:contain}
+.lists li{position:relative;border-radius:7px;content-visibility:auto;contain-intrinsic-size:auto 50px}
+.lists li button:first-child{padding-right:48px;user-select:none;-webkit-user-select:none;touch-action:manipulation;background:none;color:inherit}
+.lists li:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.lists li.lit{background:#ffd23e;color:#1d1916}
+.lists li .info{position:absolute;top:0;right:0;width:44px;padding:0;text-align:center;color:inherit;font:italic 700 20px/1 var(--serif)}
+.lists li button:focus-visible{outline-offset:-3px}
+.cost{position:absolute;right:14px;bottom:14px;margin:0;padding:6px 14px;background:var(--bar);border-radius:10px;box-shadow:0 6px 24px #0006;line-height:20px;white-space:nowrap}
+.cost small{display:block;font-size:14px;opacity:.75}
+.prices .sticker{fill:#f3f3f2;stroke:#0004;stroke-width:.2}
+.prices .lines{fill:none;stroke:#e0474c;stroke-width:.35}
+.prices text{fill:#4a4a4a;font:400 7px "Barlow Condensed",Barlow,system-ui,sans-serif;text-anchor:middle}
+.glow{fill:#ffd23e;fill-opacity:.25;stroke:#ffd23e;stroke-width:3px;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 10px #ffd23e) drop-shadow(0 0 22px #ffb800);pointer-events:none}
+@media(prefers-reduced-motion:no-preference){.glow{animation:glow 1s ease-in-out infinite alternate}}
+@keyframes glow{from{fill-opacity:.1}to{fill-opacity:.4}}
+button.pick{position:absolute;left:14px;bottom:14px;height:52px;background:var(--hot);color:light-dark(#fff,#1d0506);font:400 22px/1 Bangers,Impact,sans-serif;letter-spacing:.03em;white-space:nowrap;box-shadow:0 4px 14px #0005}
+button.pick:hover,.suggestion button.main:hover{background:color-mix(in srgb,var(--hot) 85%,var(--ink))}
+.suggestion{margin:auto;width:min(520px,calc(100% - 24px));padding:0;border:0;border-radius:12px;background:var(--bar);color:var(--ink);box-shadow:0 12px 48px #0009}
+.suggestion::backdrop{background:#0009}
+.suggestion>div{position:relative;display:flex;flex-direction:column;max-height:min(720px,calc(100dvh - 28px))}
+.suggestion button.main{font:400 22px/1 Bangers,Impact,sans-serif;letter-spacing:.03em;background:var(--hot);color:light-dark(#fff,#1d0506)}
+@media(min-width:1001px){#root:has(.card) nav{left:calc(50% - 274px)}}
+@media(min-width:1001px){#root:has(.card) .cost{display:none}}
+@media(min-width:1001px) and (max-width:1200px){#root:has(.card) .pick{display:none}}
+@media(max-width:1000px){.text{--title:32px/42px;--sub:18px/24px}.card{top:66px;left:50%;right:auto;bottom:auto;transform:translateX(-50%);width:min(780px,calc(100% - 24px));height:308px}.cover{height:200px}}
+/* a second row above the rack buttons; the level buttons take it once zoomed in */
+@media(max-width:760px){button.pick,.cost{bottom:76px}#root:has(.step) :is(.pick,.cost){display:none}}
+@media(max-width:380px){button.pick{padding:0 10px;font-size:18px}.cost{padding:6px 8px;font-size:14px}.cost small{font-size:13px}}
+@media(max-width:640px){.filters .word{display:none}#root:has(.notes) .filters .menu{width:min(264px,calc(100vw - 80px))}.lists .menu{max-height:62dvh}.text{--title:22px/30px;--sub:16px/22px}.card{height:clamp(240px,100vh - 400px,400px)}.text{padding:14px}.text header{gap:14px}.cover{height:168px}dl div{grid-template-columns:104px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

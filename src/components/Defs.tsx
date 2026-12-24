@@ -21,6 +21,8 @@ export function Defs() {
       <Gradient id="deck" stops={[[0, '#7d8487'], [1, '#c3c9cb']]} />
       <Gradient id="shade" stops={[[0, '#120d0a', 0.5], [0.4, '#120d0a', 0.22], [1, '#120d0a', 0.1]]} />
       <Gradient id="drop" stops={[[0, '#000', 0.45], [1, '#000', 0]]} />
+      <Gradient id="round" across stops={[[0, '#000', 0.35], [0.12, '#fff', 0.07], [0.8, '#000', 0], [1, '#000', 0.4]]} />
+      <Gradient id="contact" stops={[[0, '#000', 0], [1, '#000', 0.5]]} />
       <Gradient id="plank" stops={[[0, 'var(--floor2)'], [0.35, 'var(--floor)'], [1, 'var(--floor)']]} />
       <radialGradient id="lamp" gradientUnits="userSpaceOnUse" cx="836" cy="250" r="1500">
         <stop offset="0" stopColor="var(--glow)" />

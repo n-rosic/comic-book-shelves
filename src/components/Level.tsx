@@ -4,16 +4,18 @@ import { levelBox, levelLabel, type Rack } from '../racks'
 interface Props {
   rack: Rack
   level: number
+  /** True while this level is zoomed in. */
+  active: boolean
   onOpen: () => void
   /** What stands on this level. */
   children?: ReactNode
 }
 
 /** One clickable level of a rack. */
-export function Level({ rack, level, onOpen, children }: Props) {
+export function Level({ rack, level, active, onOpen, children }: Props) {
   const box = levelBox(rack, level)
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return
+    if (active || (e.key !== 'Enter' && e.key !== ' ')) return
     e.preventDefault()
     onOpen()
   }
@@ -21,10 +23,10 @@ export function Level({ rack, level, onOpen, children }: Props) {
     <>
       {level > 0 && <rect {...box} fill="url(#shade)" />}
       <g
-        className="bay"
+        className={active ? 'bay active' : 'bay'}
         id={`${rack.id}-${level}`}
-        tabIndex={0}
-        role="button"
+        tabIndex={active ? -1 : 0}
+        role={active ? 'group' : 'button'}
         aria-label={levelLabel(rack, level)}
         onClick={(e) => {
           e.stopPropagation()
@@ -32,8 +34,9 @@ export function Level({ rack, level, onOpen, children }: Props) {
         }}
         onKeyDown={onKeyDown}
       >
+        {active && <rect {...box} className="hit" />}
         {children}
-        <rect {...box} className="hit" />
+        {!active && <rect {...box} className="hit" />}
       </g>
     </>
   )

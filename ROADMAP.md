@@ -1,0 +1,80 @@
+# Roadmap
+
+Tasks for the comic book shelves, collected 24 December 2026. Nothing here is
+scheduled yet. Difficulty: easy, medium or hard.
+
+## Where things stand (24 December 2026, 20:05)
+
+- Left rack, level 1 is filled as a test: 25 spines cut from night photos, to be redone with daylight photos. All other levels are empty.
+- Working for that level: comic card in the Goodreads layout (cover only, no spine beside it, no Goodreads link), number of comics, "n" notes list, prices. On the card the price has its own strip at the bottom, apart from the Goodreads details.
+- All 25 have Goodreads details and covers. The last 13 (X-Men 1 to Totalni masakr 2) came on 24 December from text an AI assistant copied from the pages in the owner's browser; their stories were added from Goodreads later that evening, so all 25 have one. What is still empty (some ISBNs, original titles, genres) is empty on Goodreads too.
+- Goodreads often sends a robot check instead of pages (24 December: from 20:25, then again around 22:10 after two pages). Don't try to get past it. For more comics the owner can save the pages in a browser (Cmd+S): put them in `saved-pages/` (Chrome, "Webpage, Complete"), run `tools/fetch-goodreads.py saved`, then `tools/cut-spines.py left-1`.
+- All of this is committed on the Mac but not pushed. The live site still shows the empty shelves. Ask before making the collection public.
+- "What to read?" uses all of `data/comics.json`, so the site now contains the whole collection list with reading status. Do not push before the owner agrees to make it public.
+- Private preview: https://claude.ai/artifact/YNN6nxkof9HcaPUzsPgoHw (built with `vite build --base ./`).
+
+Adding a level: photos in `photos/`, spine corners in `data/shelves/<rack>-<level>.json`, run `tools/fetch-goodreads.py`, then `tools/cut-spines.py` (Python with Pillow and numpy), then add the new `src/data` file to `SHELVES` in `src/books.ts`. Sizes and prices typed by the owner go in `data/details.json`.
+
+## Shelves and books
+
+- [x] Same racks as the real ones: Bauhaus posts, 62 holes, same distance in holes between boards (check the board positions once more; e.g. from the top board to the next there are 6 free holes)
+- [x] Selecting a shelf zooms in on it
+- [ ] Cut spines from the photos and put them on the shelves, so it looks exactly like the real ones (medium to hard)
+- [ ] Front photos of the comics with the Sony camera, used together with the spines (easy to add, slow to photograph)
+- [ ] Book thickness from the Goodreads page count, height from the shelf photos or the web (medium)
+- [ ] (works on left level 1) Number of comics shown for each shelf (easy)
+- [ ] Add a new comic by hand between two others, with its details from Goodreads (hard)
+- [ ] (works on left level 1) Notes for each shelf: a small "n" in the left corner opens all its comics in order, first to last, with Goodreads names; new comics are added automatically (easy)
+- [x] Price above every spine on a zoomed-in level, for the prices known so far (`src/components/PriceTags.tsx`)
+- [ ] Toys copied and placed on the shelves (medium)
+- [ ] View shelves by collection: Marvel, DC, Vertigo... (medium)
+
+## Comic details
+
+- [ ] (works on left level 1) Selecting a comic opens all its Goodreads information; the same for a random pick (easy)
+- [ ] Stopping the mouse on a spine shows the cover, all covers the same size, from Goodreads (medium: finding covers)
+
+## Left menu
+
+- [x] Filters: authors, illustrators, hardcover/softcover, publisher, language, edition year, edition, pages (`src/filters.ts`). Where a Goodreads page is not saved yet, roles come from `data/roles.json` and the language from the ISBN or publisher; the saved page always wins, except that Authors lists only the first name of each comic (the original author, as in the Goodreads list) and further "Author" names get their role from `data/roles.json`
+- [ ] Edition means the publisher's line, e.g. Stari kontinent 4. The export and the book pages don't have it, only the "All editions" list on Goodreads. Fill `data/editions.json` (comic id: edition) for the comics that are not in DC Gold, The Best of Marvel etc.
+- [ ] Add rating and genres to the filters once most Goodreads pages are saved (easy)
+- [x] Authors and illustrators as separate categories, each with a sliding list (medium)
+- [ ] (works, but the names without a saved Goodreads page are sorted into roles by `data/roles.json`) Choosing Authors opens a sliding window with all of them; selecting one shows where their comics are. Authors get updated on Goodreads, without translators (easy after the data is ready)
+- [x] Page slider: one bar with two handles, from the shortest to the longest comic in the collection (now 40 to 1192, read from the data)
+- [ ] Highest rated comic on a shelf, or in total (easy after ratings are available)
+
+## Right menu
+
+- [x] Lists sorted by name: All (619), Want to read, Currently reading, Read, Did not finish (`src/lists.ts`, `src/components/ListMenu.tsx`)
+- [x] Choosing a list, e.g. Read, opens it and leaves only those comics on the shelves; choosing it again brings the others back
+- [x] Clicking a name lights the comic up on the shelf; double-clicking, or the "i" beside it on a phone, opens its information. Only comics on a filled level can light up
+- [ ] Read and unread comics, taken from Goodreads (easy after the update works)
+- [x] "What to read?" button in the bottom left corner: shows a random unread comic in the middle of the screen, never part 2, 3... if an earlier part is unread. The rules and exceptions are in `src/pick.ts`. It uses the same card as the shelves; most unread comics still need their saved Goodreads page (`tools/fetch-goodreads.py saved`) to get their cover, rating and story
+- [ ] (the total is shown and adds up the prices in `data/details.json`, now 12 of 619; Essential 8 to 11 are still missing) Collection value in the bottom right corner: prices from Alan Ford, Fibra, Darkwood, Amazon etc. added up; prices that can't be found are typed in by hand (hard)
+
+## Look
+
+- [ ] Icon: a rectangle with two vertical lines inside, like the three racks: wider gap in the middle, equal gaps at the sides (easy)
+
+## Decided
+
+- Goodreads is the main source. Finished comics are marked as read there, never on the website, and the website is updated from it.
+- All book details on Goodreads are complete: the owner edited them as a Goodreads librarian. Use them instead of other sources.
+- Prices that can't be found are added by hand.
+- alanford.co.rs has prices (take only the red one, in dinars; show them in euros) and exact sizes on each comic's page. It blocks automated visits (403), so its details come from text the owner copies from the pages.
+- Spines and covers are done one by one, with corrections by hand where needed.
+
+## To decide
+
+- How to set the place of a new comic between two others. GitHub Pages can't save changes itself; a positions file in the project may be enough.
+- How updates come from Goodreads: exporting again works; check whether its RSS feeds can do it automatically.
+- Whether the collection, reading status and value should be public.
+- The author menu was described on both the left and the right side; it is listed under the left menu here.
+- What replaces mouse hover and double-click on a phone.
+
+## Known about the data
+
+- The Goodreads export has no covers, average ratings, language, edition or roles, so these must be read from Goodreads in another way. Illustrators, writers and translators are mixed in "Additional Authors".
+- All ratings of our own in the export are 0.
+- 116 of 619 comics have a separate series number. For many others the part is only in the title ("knjiga druga").

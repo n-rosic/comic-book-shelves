@@ -1,12 +1,21 @@
-import { useEffect, useState } from 'react'
-import { LevelStepper, RackPicker } from './components/Controls'
+import { useEffect, useMemo, useState } from 'react'
+import { booksOn, findBook } from './books'
+import { BookCard } from './components/BookCard'
+import { Cost, LevelStepper, RackPicker } from './components/Controls'
 import { Defs } from './components/Defs'
+import { FilterMenu } from './components/FilterMenu'
+import { ListMenu } from './components/ListMenu'
+import { PriceTags } from './components/PriceTags'
 import { RackBack, RackFront } from './components/Rack'
 import { Room } from './components/Room'
+import { ShelfNotes } from './components/ShelfNotes'
+import { NO_FILTERS, findComics, isFiltering } from './filters'
+import { WhatToRead } from './components/WhatToRead'
+import type { List } from './lists'
 import { LAST_LEVEL, RACKS } from './racks'
 import { useCamera, type View } from './useCamera'
 
-const EVERYTHING: View = { rack: null, level: null }
+const EVERYTHING: View = { rack: null, level: null, book: null }
 
 const STEPS: Record<string, [rack: number, level: number]> = {
   ArrowUp: [0, -1],
@@ -17,45 +26,129 @@ const STEPS: Record<string, [rack: number, level: number]> = {
 
 export default function App() {
   const [view, setView] = useState(EVERYTHING)
-  const svg = useCamera(view)
+  const [filters, setFilters] = useState(NO_FILTERS)
+  const found = useMemo(() => findComics(filters), [filters])
+  const matches = useMemo(() => (isFiltering(filters) ? new Set(found.map(({ id }) => id)) : null), [filters, found])
+  const [listsOpen, setListsOpen] = useState(window.innerWidth > 1200)
+  const [list, setList] = useState<List | null>(null)
+  const [lit, setLit] = useState<string | null>(null)
+  const shown = useMemo(() => (list && list.name !== 'All' ? new Set(list.comics.map(({ id }) => id)) : null), [list])
+  const svg = useCamera(view, listsOpen)
+  const { rack, level, book } = view
+  const books = rack === null || level === null ? [] : booksOn(RACKS[rack], level)
+  // The card steps through the comics the chosen list leaves on the shelf.
+  const steps = useMemo(() => {
+    if (view.rack === null || view.level === null) return []
+    return booksOn(RACKS[view.rack], view.level).flatMap(({ id }, i) =>
+      !shown || shown.has(id) || i === view.book ? [i] : [],
+    )
+  }, [view, shown])
+  const step = book === null ? -1 : steps.indexOf(book)
+  const select = (next: number | null) => setView({ rack, level, book: next })
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') return setView(EVERYTHING)
-      const step = STEPS[e.key]
-      if (!step || view.rack === null || view.level === null) return
+      if (e.key === 'Escape') {
+        setLit(null)
+        return setView(view.book === null ? EVERYTHING : { ...view, book: null })
+      }
+      const move = STEPS[e.key]
+      if (!move || view.rack === null || view.level === null) return
       e.preventDefault()
-      const rack = view.rack + step[0]
-      const level = view.level + step[1]
-      if (rack in RACKS && level >= 0 && level <= LAST_LEVEL) setView({ rack, level })
+      // With a book selected, left and right go to the next book.
+      if (view.book !== null && move[0]) {
+        const next = steps[steps.indexOf(view.book) + move[0]]
+        if (next !== undefined) setView({ ...view, book: next })
+        return
+      }
+      const rack = view.rack + move[0]
+      const level = view.level + move[1]
+      if (rack in RACKS && level >= 0 && level <= LAST_LEVEL) setView({ rack, level, book: null })
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [view])
+  }, [view, steps])
 
-  const open = (rack: number, level: number) =>
-    setView(view.rack === rack && view.level === level ? EVERYTHING : { rack, level })
+  const light = (id: string) => {
+    setLit(id)
+    const place = findBook(id)?.view
+    if (!place) return
+    // From far away the whole room stays in sight; a zoomed-in view moves to the comic's own level.
+    if (level !== null) setView({ ...place, book: null })
+    else if (rack !== null && rack !== place.rack) setView(EVERYTHING)
+  }
+
+  const open = (toRack: number, toLevel: number) => {
+    if (rack !== toRack || level !== toLevel) setView({ rack: toRack, level: toLevel, book: null })
+    else if (book !== null) select(null)
+    else setView(EVERYTHING)
+  }
 
   return (
     <>
       <svg
         ref={svg}
-        preserveAspectRatio={view.level === null ? 'xMidYMax meet' : 'xMidYMid meet'}
+        preserveAspectRatio={level === null ? 'xMidYMax meet' : 'xMidYMid meet'}
         role="group"
         aria-label="Three steel shelving racks"
-        onClick={() => view.rack !== null && setView(EVERYTHING)}
+        onClick={() => rack !== null && setView(EVERYTHING)}
       >
         <Defs />
         <Room />
         {/* every rack's back is painted before any rack's front */}
-        {RACKS.map((rack, i) => (
-          <RackBack key={rack.id} rack={rack} onOpen={(level) => open(i, level)} />
+        {RACKS.map((r, i) => (
+          <RackBack
+            key={r.id}
+            rack={r}
+            view={rack === i ? view : null}
+            matches={matches}
+            shown={shown}
+            lit={lit}
+            onOpen={(toLevel) => open(i, toLevel)}
+            onSelect={(toLevel, next) => {
+              setLit(null)
+              setView({ rack: i, level: toLevel, book: view.book === next ? null : next })
+            }}
+          />
         ))}
-        {RACKS.map((rack) => (
-          <RackFront key={rack.id} rack={rack} />
+        {RACKS.map((r) => (
+          <RackFront key={r.id} rack={r} />
         ))}
+        {rack !== null && level !== null && <PriceTags rack={RACKS[rack]} level={level} matches={matches} shown={shown} />}
       </svg>
-      <h1 className={view.rack === null ? undefined : 'hidden'}>My comic shelves</h1>
+      <FilterMenu
+        // zooming in or out puts the menu back to how it starts
+        key={level === null ? 'far' : 'near'}
+        filters={filters}
+        found={found}
+        startOpen={level === null && window.innerWidth > 1200}
+        onChange={setFilters}
+        onShow={setView}
+      />
+      <ListMenu
+        open={listsOpen}
+        onToggle={setListsOpen}
+        list={list}
+        onList={(next) => {
+          setLit(null)
+          setList(next)
+        }}
+        lit={lit}
+        onLight={light}
+        onShow={setView}
+      />
+      {books.length > 0 && <ShelfNotes key={`${rack}-${level}`} books={books} onSelect={select} />}
+      {book !== null && books[book] && (
+        <BookCard
+          book={books[book]}
+          position={`${step + 1} of ${steps.length}`}
+          onPrevious={step > 0 ? () => select(steps[step - 1]) : undefined}
+          onNext={step < steps.length - 1 ? () => select(steps[step + 1]) : undefined}
+          onClose={() => select(null)}
+        />
+      )}
+      <WhatToRead onShow={setView} />
+      <Cost />
       <RackPicker view={view} onChange={setView} />
       <LevelStepper view={view} onChange={setView} />
     </>
