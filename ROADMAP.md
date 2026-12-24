@@ -9,8 +9,8 @@ scheduled yet. Difficulty: easy, medium or hard.
 - Working for that level: comic card in the Goodreads layout (cover only, no spine beside it, no Goodreads link), number of comics, "n" notes list, prices. On the card the price has its own strip at the bottom, apart from the Goodreads details.
 - All 25 have Goodreads details and covers. The last 13 (X-Men 1 to Totalni masakr 2) came on 24 December from text an AI assistant copied from the pages in the owner's browser; their stories were added from Goodreads later that evening, so all 25 have one. What is still empty (some ISBNs, original titles, genres) is empty on Goodreads too.
 - Goodreads often sends a robot check instead of pages (24 December: from 20:25, then again around 22:10 after two pages). Don't try to get past it. For more comics the owner can save the pages in a browser (Cmd+S): put them in `saved-pages/` (Chrome, "Webpage, Complete"), run `tools/fetch-goodreads.py saved`, then `tools/cut-spines.py left-1`.
-- All of this is committed on the Mac but not pushed. The live site still shows the empty shelves. Ask before making the collection public.
-- "What to read?" uses all of `data/comics.json`, so the site now contains the whole collection list with reading status. Do not push before the owner agrees to make it public.
+- All of this is on GitHub and the live site. On 24 December the owner agreed to make the collection, reading status and prices public.
+- "What to read?" uses all of `data/comics.json`, so the site now contains the whole collection list with reading status.
 - Private preview: https://claude.ai/artifact/YNN6nxkof9HcaPUzsPgoHw (built with `vite build --base ./`).
 
 Adding a level: photos in `photos/`, spine corners in `data/shelves/<rack>-<level>.json`, run `tools/fetch-goodreads.py`, then `tools/cut-spines.py` (Python with Pillow and numpy), then add the new `src/data` file to `SHELVES` in `src/books.ts`. Sizes and prices typed by the owner go in `data/details.json`.
@@ -69,7 +69,6 @@ Adding a level: photos in `photos/`, spine corners in `data/shelves/<rack>-<leve
 
 - How to set the place of a new comic between two others. GitHub Pages can't save changes itself; a positions file in the project may be enough.
 - How updates come from Goodreads: exporting again works; check whether its RSS feeds can do it automatically.
-- Whether the collection, reading status and value should be public.
 - The author menu was described on both the left and the right side; it is listed under the left menu here.
 - What replaces mouse hover and double-click on a phone.
 
