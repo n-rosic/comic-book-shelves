@@ -72,7 +72,7 @@ function Options({ category, filters, onChange }: { category: Category } & Pick<
             </label>
           </li>
         ))}
-        {!shown.length && <li className="none">Nothing found</li>}
+        {!shown.length && <li className="none">Nothing found. It must be wearing a mask.</li>}
       </ul>
     </>
   )
@@ -122,7 +122,7 @@ function Results({ found, onOpen }: { found: Comic[]; onOpen: (comic: Comic) => 
           </li>
         )
       })}
-      {!found.length && <li className="none">No comics match all of this</li>}
+      {!found.length && <li className="none">No match. Even the world's greatest detective gave up.</li>}
     </ul>
   )
 }

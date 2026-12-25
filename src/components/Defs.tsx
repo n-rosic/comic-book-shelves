@@ -1,3 +1,5 @@
+import { DOTS, HALFTONE } from './halftone'
+
 type Stop = [offset: number, color: string, opacity?: number]
 
 function Gradient({ id, across = false, stops }: { id: string; across?: boolean; stops: Stop[] }) {
@@ -32,6 +34,11 @@ export function Defs() {
         <stop offset="0" stopColor="#f7f9f9" />
         <stop offset="1" stopColor="#82898c" />
       </radialGradient>
+      <pattern id="halftone" y={HALFTONE.y} width={HALFTONE.width} height={HALFTONE.height} patternUnits="userSpaceOnUse">
+        {DOTS.map(({ x, y, r }) => (
+          <circle key={`${x} ${y}`} cx={x} cy={y} r={r} fill="var(--dot)" />
+        ))}
+      </pattern>
       <pattern id="zinc" width="58" height="46" patternUnits="userSpaceOnUse">
         <path d="M0 0l17 5 8 14-15 9L0 20zM30 24l19-8 9 12-12 16-14-5z" fill="#fff" opacity=".08" />
         <path d="M25 0l20 3 4 11-19 8zM4 30l15-4 9 12-12 8H0z" fill="#20282c" opacity=".05" />

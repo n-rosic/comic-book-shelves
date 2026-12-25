@@ -8,6 +8,8 @@ interface Props {
   /** The comic to show; null keeps the dialog closed. */
   comic: Comic | null
   label: string
+  /** A line in the yellow box above the details. */
+  caption?: string
   onClose: () => void
   onShow: (view: View) => void
   /** Extra buttons under the details. */
@@ -15,7 +17,7 @@ interface Props {
 }
 
 /** A comic in the middle of the screen, whether or not it is on a shelf yet. */
-export function ComicDialog({ comic, label, onClose, onShow, children }: Props) {
+export function ComicDialog({ comic, label, caption, onClose, onShow, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const place = comic && findBook(comic.id)
 
@@ -38,6 +40,7 @@ export function ComicDialog({ comic, label, onClose, onShow, children }: Props) 
     >
       {comic && (
         <div>
+          {caption && <p className="caption">{caption}</p>}
           <BookDetails book={infoOf(comic)} spine={place !== null} />
           {(children || place) && (
             <footer>

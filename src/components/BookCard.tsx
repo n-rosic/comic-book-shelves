@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { coverUrl, credits, longDate, priceLabel, spineUrl, type Book, type BookInfo } from '../books'
 import { editionOf } from '../editions'
 
@@ -9,7 +10,7 @@ interface Props {
   onClose: () => void
 }
 
-type Fact = [name: string, value: string | null | undefined | false]
+type Fact = [name: string, value: ReactNode]
 
 function Facts({ facts }: { facts: Fact[] }) {
   return (
@@ -68,9 +69,11 @@ export function BookDetails({ book, spine }: { book: BookInfo; spine: boolean })
               </p>
             )}
             <h2>{book.title}</h2>
-            {credits(book).map(({ role, names }) => (
+            {credits(book).map(({ role, names }, i, all) => (
               <p className="people" key={role}>
-                {names} {role !== 'Author' && <small>({role.toLowerCase()})</small>}
+                {names}
+                {role !== 'Author' && <span> ({role})</span>}
+                {i < all.length - 1 && ','}
               </p>
             ))}
             <Rating book={book} />
@@ -99,7 +102,7 @@ export function BookDetails({ book, spine }: { book: BookInfo; spine: boolean })
             ['Published', [longDate(book.published) ?? book.year, book.publisher && `by ${book.publisher}`].filter(Boolean).join(' ')],
             ['Edition', edition && [edition.name, edition.number].filter(Boolean).join(' ')],
             ['Size', book.size],
-            ['ISBN', book.isbn && `${book.isbn}${book.isbn10 ? ` (ISBN10: ${book.isbn10})` : ''}`],
+            ['ISBN', book.isbn && <>{book.isbn}{book.isbn10 && <span> (ISBN10: {book.isbn10})</span>}</>],
             ['ASIN', book.asin !== book.isbn10 && book.asin],
             ['Language', book.language],
           ]}

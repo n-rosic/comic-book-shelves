@@ -57,6 +57,8 @@ Adding a level: photos in `photos/`, spine corners in `data/shelves/<rack>-<leve
 
 - [x] Icon: a metal gray rectangle with two vertical lines inside, like the three racks: 80/100/80 cm (`public/favicon.svg`)
 
+- [x] Comic style around the shelves: dotted wall with rays, title above the racks, thick black outlines, a "POW!" when a comic is chosen, a spider with a joke on empty levels, a funny line above each "What to read?" pick. The racks and spines stay realistic. The jokes are in `src/components/EmptyShelf.tsx`, `WhatToRead.tsx` and `Burst.tsx`
+
 ## Decided
 
 - Goodreads is the main source. Finished comics are marked as read there, never on the website, and the website is updated from it.

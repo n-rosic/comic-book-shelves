@@ -70,7 +70,7 @@ export function ListMenu({ open, onToggle, list, onList, lit, onLight, onShow }:
                     </li>
                   )
                 })}
-                {!l.comics.length && <li className="none">No comics here</li>}
+                {!l.comics.length && <li className="none">{l.name === 'Did not finish' ? 'None. You never leave a hero hanging!' : 'No comics here'}</li>}
               </ul>
             </Section>
           ))}

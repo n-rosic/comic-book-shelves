@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { booksOn, findBook } from './books'
+import { booksOn, findBook, placeBooks } from './books'
 import { BookCard } from './components/BookCard'
+import { SoundEffect } from './components/Burst'
 import { Cost, LevelStepper, RackPicker } from './components/Controls'
 import { Defs } from './components/Defs'
+import { EmptyShelf } from './components/EmptyShelf'
 import { FilterMenu } from './components/FilterMenu'
 import { ListMenu } from './components/ListMenu'
 import { PriceTags } from './components/PriceTags'
@@ -35,6 +37,7 @@ export default function App() {
   const shown = useMemo(() => (list && list.name !== 'All' ? new Set(list.comics.map(({ id }) => id)) : null), [list])
   const { rack, level, book } = view
   const books = rack === null || level === null ? [] : booksOn(RACKS[rack], level)
+  const pulled = rack === null || level === null || book === null ? undefined : placeBooks(RACKS[rack], level)[book]
   const near = level !== null
   const [wasNear, setWasNear] = useState(near)
   const [filtersOpen, setFiltersOpen] = useState(window.innerWidth > 1200)
@@ -102,7 +105,7 @@ export default function App() {
         onClick={() => rack !== null && setView(EVERYTHING)}
       >
         <Defs />
-        <Room />
+        <Room masthead={rack === null} />
         {/* every rack's back is painted before any rack's front */}
         {RACKS.map((r, i) => (
           <RackBack
@@ -123,6 +126,8 @@ export default function App() {
           <RackFront key={r.id} rack={r} />
         ))}
         {rack !== null && level !== null && <PriceTags rack={RACKS[rack]} level={level} matches={matches} shown={shown} />}
+        {rack !== null && level !== null && !books.length && <EmptyShelf rack={RACKS[rack]} level={level} line={rack * 3 + level} />}
+        {pulled && book !== null && <SoundEffect key={pulled.book.id} n={book} x={pulled.place.x + pulled.place.width / 2} y={pulled.place.y + 26} />}
       </svg>
       <FilterMenu
         // zooming in or out also closes its sections
