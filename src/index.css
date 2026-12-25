@@ -1,5 +1,5 @@
-:root{--sans:"Courier Prime","Courier New",Courier,monospace;--mono:var(--sans);--tap:34px;color-scheme:light dark;--wall:light-dark(#f7f5f1,#57524c);--glow:light-dark(#fff,#8d857a);--night:light-dark(#0000,#160b06a8);--line:light-dark(#1d1f2133,#ffffff33);--edge:1px solid var(--line);--pop:0 1px 6px #0000001f;--rule:1px solid light-dark(#1d1f211c,#ffffff1f);--tint:color-mix(in srgb,var(--ink) 9%,transparent);--ink:light-dark(#1d1f21,#e9ebec);--base:light-dark(#f3f1ec,#6d6861);--base2:light-dark(#c9c5bd,#45413c);--bar:light-dark(#f7f5f1,#3b3733);--mist:color-mix(in srgb,light-dark(#f7f5f1,#3b3733) 86%,transparent);--hot:light-dark(#1d1f21,#e9ebec);--on:light-dark(#fff,#1b1d1f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* The room looks the same on every device: the light colors, also when a phone is in dark mode. */
+:root{--sans:"Courier Prime","Courier New",Courier,monospace;--mono:var(--sans);--tap:34px;color-scheme:light;--wall:light-dark(#f7f5f1,#57524c);--glow:light-dark(#fff,#8d857a);--night:light-dark(#0000,#160b06a8);--line:light-dark(#1d1f2133,#ffffff33);--edge:1px solid var(--line);--pop:0 1px 6px #0000001f;--rule:1px solid light-dark(#1d1f211c,#ffffff1f);--tint:color-mix(in srgb,var(--ink) 9%,transparent);--ink:light-dark(#1d1f21,#e9ebec);--base:light-dark(#f3f1ec,#6d6861);--base2:light-dark(#c9c5bd,#45413c);--bar:light-dark(#f7f5f1,#3b3733);--mist:color-mix(in srgb,light-dark(#f7f5f1,#3b3733) 86%,transparent);--hot:light-dark(#1d1f21,#e9ebec);--on:light-dark(#fff,#1b1d1f)}
 *{box-sizing:border-box;min-width:0}
 html,body,#root{height:100%}
 body{margin:0;background:var(--wall);color:var(--ink);font:400 14px/1.4 var(--sans);overflow:hidden;position:relative}
@@ -153,7 +153,7 @@ button.pick:hover{background:none}
 /* a second row above the rack buttons; the level buttons take it once zoomed in */
 @media(max-width:760px){button.pick{bottom:76px}.cost{bottom:76px}#root:has(.step) :is(.pick,.cost){display:none}}
 @media(max-width:380px){button.pick{padding:0 12px}}
-@media(max-width:640px){.filters .word{display:none}.lists .menu{max-height:62dvh}.text{--title:18px/23px;--sub:14px/18px}.notes :is(input,select,textarea),.menu input[type=search]{font-size:16px}.card{height:clamp(240px,100vh - 400px,400px)}.text{padding:14px}.text header{gap:14px}.cover{height:150px}dl div{grid-template-columns:104px minmax(0,1fr)}}
+@media(max-width:640px){.lists .menu{max-height:62dvh}.text{--title:18px/23px;--sub:14px/18px}.notes :is(input,select,textarea),.menu input[type=search]{font-size:16px}.card{height:clamp(240px,100vh - 400px,400px)}.text{padding:14px}.text header{gap:14px}.cover{height:150px}dl div{grid-template-columns:104px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Text stands straight on the wall and the floor. Only over the comics it gets a soft haze of the wall's color. */
 #root:has(.step) :is(nav,.toggle,.menu,.cost,button.pick){background:var(--mist);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:10px}

@@ -20,6 +20,9 @@ import { useCamera, type View } from './useCamera'
 
 const NO_BOOKS: Book[] = []
 
+/** On a phone the two menus don't fit side by side, so opening one closes the other. */
+const oneMenu = () => window.innerWidth <= 640
+
 const EVERYTHING: View = { rack: null, level: null, book: null }
 
 const STEPS: Record<string, [rack: number, level: number]> = {
@@ -104,6 +107,7 @@ export default function App() {
     setPanelPlace(`${toRack}-${toLevel}`)
     setPanel(same && panel ? null : 'notes')
     setFiltersOpen(false)
+    if (oneMenu()) setListsOpen(false)
     setWasNear(true)
     setView({ rack: toRack, level: toLevel, book: null })
   }
@@ -158,13 +162,20 @@ export default function App() {
         onToggle={(next) => {
           setFiltersOpen(next)
           if (next) setPanel(null)
+          if (next && oneMenu()) setListsOpen(false)
         }}
         onChange={setFilters}
         onShow={setView}
       />
       <ListMenu
         open={listsOpen}
-        onToggle={setListsOpen}
+        onToggle={(next) => {
+          setListsOpen(next)
+          if (next && oneMenu()) {
+            setFiltersOpen(false)
+            setPanel(null)
+          }
+        }}
         list={list}
         onList={(next) => {
           setLit(null)
