@@ -53,7 +53,7 @@
   "size": null,
   "rsd": null,
   "height": 22.8,
-  "width": 3.13
+  "width": 3.24
  },
  {
   "id": "40094187",
@@ -110,7 +110,7 @@
   "size": null,
   "rsd": null,
   "height": 22.8,
-  "width": 3.34
+  "width": 3.37
  },
  {
   "id": "15778377",
@@ -175,7 +175,7 @@
   "size": null,
   "rsd": 1445,
   "height": 22.8,
-  "width": 3.2
+  "width": 3.3
  },
  {
   "id": "28384640",
@@ -236,7 +236,7 @@
   "size": null,
   "rsd": 1445,
   "height": 22.8,
-  "width": 3.42
+  "width": 3.32
  },
  {
   "id": "28385734",
@@ -301,7 +301,7 @@
   "size": null,
   "rsd": 1445,
   "height": 22.8,
-  "width": 3.54
+  "width": 3.63
  },
  {
   "id": "40961247",
@@ -356,7 +356,7 @@
   "size": null,
   "rsd": null,
   "height": 22.8,
-  "width": 3.07
+  "width": 3.06
  },
  {
   "id": "40094195",
@@ -413,7 +413,7 @@
   "size": null,
   "rsd": 1445,
   "height": 22.8,
-  "width": 3.03
+  "width": 3.04
  },
  {
   "id": "15778367",
@@ -474,7 +474,7 @@
   "size": null,
   "rsd": 1445,
   "height": 22.8,
-  "width": 3.16
+  "width": 3.05
  },
  {
   "id": "24650604",
@@ -528,7 +528,7 @@
   "size": null,
   "rsd": null,
   "height": 22.8,
-  "width": 3.13
+  "width": 3.08
  },
  {
   "id": "22370243",
@@ -665,7 +665,7 @@
   "size": null,
   "rsd": 1445,
   "height": 22.8,
-  "width": 3.38
+  "width": 3.55
  },
  {
   "id": "34857092",
@@ -741,7 +741,7 @@
   "size": null,
   "rsd": 1020,
   "height": 22.8,
-  "width": 1.75
+  "width": 1.66
  },
  {
   "id": "17563647",
@@ -810,7 +810,7 @@
   "size": null,
   "rsd": 1445,
   "height": 22.8,
-  "width": 2.96
+  "width": 3.08
  },
  {
   "id": "34536400",
@@ -863,7 +863,7 @@
   "size": null,
   "rsd": 1445,
   "height": 22.8,
-  "width": 3.53
+  "width": 3.65
  },
  {
   "id": "31937354",
@@ -915,7 +915,7 @@
   "size": null,
   "rsd": 1445,
   "height": 22.8,
-  "width": 3.31
+  "width": 3.32
  },
  {
   "id": "23674730",
@@ -984,7 +984,7 @@
   "size": null,
   "rsd": null,
   "height": 22.8,
-  "width": 0.96
+  "width": 0.9
  },
  {
   "id": "54440052",
@@ -1045,7 +1045,7 @@
   "size": null,
   "rsd": null,
   "height": 24.0,
-  "width": 1.38
+  "width": 1.32
  },
  {
   "id": "55129790",
@@ -1114,7 +1114,7 @@
   "size": "158 × 240 mm",
   "rsd": 2125,
   "height": 24.0,
-  "width": 2.08
+  "width": 2.09
  },
  {
   "id": "56278356",
@@ -1175,7 +1175,7 @@
   "size": null,
   "rsd": null,
   "height": 24.0,
-  "width": 1.53
+  "width": 1.52
  },
  {
   "id": "56278367",
@@ -1236,7 +1236,7 @@
   "size": null,
   "rsd": null,
   "height": 24.0,
-  "width": 1.71
+  "width": 1.68
  },
  {
   "id": "58328021",
@@ -1358,7 +1358,7 @@
   "size": null,
   "rsd": null,
   "height": 24.0,
-  "width": 1.31
+  "width": 1.24
  },
  {
   "id": "52344585",
@@ -1418,7 +1418,7 @@
   "size": null,
   "rsd": null,
   "height": 24.0,
-  "width": 1.61
+  "width": 1.49
  },
  {
   "id": "55597929",
@@ -1480,7 +1480,7 @@
   "size": null,
   "rsd": null,
   "height": 24.0,
-  "width": 1.64
+  "width": 1.51
  },
  {
   "id": "55597946",
@@ -1522,6 +1522,6 @@
   "size": null,
   "rsd": null,
   "height": 24.0,
-  "width": 1.61
+  "width": 1.55
  }
 ]

@@ -2,12 +2,14 @@ import comics from '../data/comics.json'
 import { editionOf } from './editions'
 import { peopleOf } from './people'
 import { infoOf, type Comic } from './pick'
+import { originalPublishers } from './publishers'
 
 /** The lists in the left menu, in the order they are shown. Pages is a slider and not one of them. */
 export const CATEGORIES = [
   { id: 'authors', name: 'Authors' },
   { id: 'illustrators', name: 'Illustrators' },
   { id: 'cover', name: 'Hardcover / softcover' },
+  { id: 'original', name: 'Original publisher' },
   { id: 'publisher', name: 'Publisher' },
   { id: 'language', name: 'Language' },
   { id: 'year', name: 'Edition year' },
@@ -20,12 +22,32 @@ const pageCounts = comics.map(({ pages }) => pages)
 /** The shortest and the longest comic in the collection. */
 export const PAGES = { min: Math.min(...pageCounts), max: Math.max(...pageCounts) }
 
-export interface Filters {
-  picked: Partial<Record<Category, string[]>>
-  pages: [from: number, to: number]
+const ratings = new Map(comics.map((comic) => [comic.id, infoOf(comic).rating]))
+export const ratingOf = ({ id }: { id: string }) => ratings.get(id) ?? null
+
+const known = [...ratings.values()].filter((rating) => rating !== null)
+/** How many comics have a rating: only those with a saved Goodreads page. */
+export const RATED = known.length
+/** From just under the lowest rating in the collection to the highest one possible. */
+export const RATINGS = { min: Math.floor(Math.min(5, ...known) * 10) / 10, max: 5 }
+
+/** The comics with the highest rating; more than one when they share it. */
+export function highestRated<T extends { id: string }>(from: T[]): T[] {
+  const best = Math.max(...from.map((comic) => ratingOf(comic) ?? 0))
+  return best > 0 ? from.filter((comic) => ratingOf(comic) === best) : []
 }
 
-export const NO_FILTERS: Filters = { picked: {}, pages: [PAGES.min, PAGES.max] }
+export const BEST = highestRated(comics)
+
+export type Range = [from: number, to: number]
+
+export interface Filters {
+  picked: Partial<Record<Category, string[]>>
+  pages: Range
+  rating: Range
+}
+
+export const NO_FILTERS: Filters = { picked: {}, pages: [PAGES.min, PAGES.max], rating: [RATINGS.min, RATINGS.max] }
 
 const ENGLISH_FROM_ABROAD = new Set(['TASCHEN', 'TANIBIS', 'Editions Tanibis'])
 const SERBIAN = /Beli Put|Besna Kobila|Čarobna knjiga|Darkwood|Komiko|Lavirint|Lom|Makondo|Phoenix Press|System Comics/
@@ -49,9 +71,12 @@ function guessLanguage({ isbn, publisher }: Comic) {
   return /Verl/.test(publisher) ? 'German' : 'English'
 }
 
+const UNKNOWN = 'Not known yet'
+
 function valuesOf(comic: Comic): Record<Category, string[]> {
   const info = infoOf(comic)
   const people = peopleOf(info)
+  const originals = originalPublishers(comic.id)
   const edition = editionOf(info)
   const language = info.language ?? guessLanguage(comic)
   return {
@@ -60,6 +85,7 @@ function valuesOf(comic: Comic): Record<Category, string[]> {
     // Goodreads roles are typed by hand, e.g. "Illustator"
     illustrators: [...new Set(people.filter((p) => /illust|artist|pencil|ink/i.test(p.role)).map((p) => p.name))],
     cover: [comic.binding === 'Paperback' ? 'Softcover' : comic.binding],
+    original: originals.length ? originals : [UNKNOWN],
     publisher: comic.publisher.split(' / '),
     language: language ? [language] : [],
     year: [String(comic.year)],
@@ -71,17 +97,25 @@ const ALL = comics.map((comic) => ({ comic, values: valuesOf(comic) }))
 
 export const TOTAL = ALL.length
 
-export const isPageRange = ([from, to]: Filters['pages']) => from > PAGES.min || to < PAGES.max
+export const isPageRange = ([from, to]: Range) => from > PAGES.min || to < PAGES.max
+export const isRatingRange = ([from, to]: Range) => from > RATINGS.min || to < RATINGS.max
 
-export const isFiltering = ({ picked, pages }: Filters) =>
-  Object.values(picked).some((values) => values.length) || isPageRange(pages)
+export const isFiltering = ({ picked, pages, rating }: Filters) =>
+  Object.values(picked).some((values) => values.length) || isPageRange(pages) || isRatingRange(rating)
 
 /** Any of the values picked in one list, but something from every list used. */
-function matching({ picked, pages: [from, to] }: Filters, except?: Category) {
+function matching({ picked, pages: [from, to], rating }: Filters, except?: Category) {
+  const byRating = isRatingRange(rating)
+  // a comic without a known rating is left out as soon as the rating slider is used
+  const wellRated = (comic: Comic) => {
+    const stars = ratingOf(comic)
+    return !byRating || (stars !== null && stars >= rating[0] && stars <= rating[1])
+  }
   return ALL.filter(
     ({ comic, values }) =>
       comic.pages >= from &&
       comic.pages <= to &&
+      wellRated(comic) &&
       CATEGORIES.every(({ id }) => {
         const wanted = picked[id]
         return id === except || !wanted?.length || wanted.some((value) => values[id].includes(value))
@@ -89,7 +123,12 @@ function matching({ picked, pages: [from, to] }: Filters, except?: Category) {
   )
 }
 
-export const findComics = (filters: Filters): Comic[] => matching(filters).map(({ comic }) => comic)
+/** The comics the filters leave; the best come first once the rating slider is used. */
+export function findComics(filters: Filters): Comic[] {
+  const found = matching(filters).map(({ comic }) => comic)
+  if (!isRatingRange(filters.rating)) return found
+  return found.sort((a, b) => (ratingOf(b) ?? 0) - (ratingOf(a) ?? 0))
+}
 
 const { compare } = new Intl.Collator('sr-Latn')
 
@@ -100,7 +139,14 @@ export function optionsFor(category: Category, filters: Filters) {
     for (const value of values[category]) counts.set(value, (counts.get(value) ?? 0) + 1)
   }
   const options = [...counts].map(([value, count]) => ({ value, count }))
-  return options.sort((a, b) => (category === 'year' ? compare(b.value, a.value) : compare(a.value, b.value)))
+  return options.sort((a, b) => {
+    if (category === 'year') return compare(b.value, a.value)
+    // the big ones first: Marvel, DC, Vertigo... as most of the others have only one comic
+    if (category === 'original') {
+      return +(a.value === UNKNOWN) - +(b.value === UNKNOWN) || b.count - a.count || compare(a.value, b.value)
+    }
+    return compare(a.value, b.value)
+  })
 }
 
 /** Lets "cuk" find "Ćuk" and "moebius" find "Mœbius". */

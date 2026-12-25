@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from 'react'
-import { findBook } from '../books'
+import comics from '../../data/comics.json'
+import { findBook, type Book } from '../books'
 import {
-  CATEGORIES, NO_FILTERS, PAGES, TOTAL, isFiltering, isPageRange, optionsFor, searchKey,
-  type Category, type Filters,
+  BEST, CATEGORIES, NO_FILTERS, PAGES, RATED, RATINGS, TOTAL, highestRated, isFiltering, isPageRange, isRatingRange,
+  optionsFor, ratingOf, searchKey, type Category, type Filters, type Range,
 } from '../filters'
 import type { Comic } from '../pick'
 import { RACKS, levelLabel } from '../racks'
@@ -13,6 +14,8 @@ interface Props {
   filters: Filters
   /** The comics the filters leave. */
   found: Comic[]
+  /** The comics on the zoomed-in level. */
+  books: Book[]
   open: boolean
   onToggle: (open: boolean) => void
   onChange: (filters: Filters) => void
@@ -78,37 +81,62 @@ function Options({ category, filters, onChange }: { category: Category } & Pick<
   )
 }
 
-/** The slider opens at the end of the menu, below the visible part on a low screen. */
+/** The sliders open at the end of the menu, below the visible part on a low screen. */
 const showWhole = (element: HTMLElement | null) => element?.scrollIntoView({ block: 'nearest' })
 
-/** One slider with two handles: the fewest and the most pages. */
-function PageSlider({ filters, onChange }: Pick<Props, 'filters' | 'onChange'>) {
-  const [from, to] = filters.pages
-  const set = (pages: Filters['pages']) => onChange({ ...filters, pages })
-  const share = (pages: number) => (pages - PAGES.min) / (PAGES.max - PAGES.min)
+interface SliderProps {
+  min: number
+  max: number
+  step?: number
+  value: Range
+  /** What the two handles set, for screen readers. */
+  labels: [from: string, to: string]
+  onChange: (value: Range) => void
+}
+
+/** One slider with two handles: the lowest and the highest value. */
+function RangeSlider({ min, max, step = 1, value: [from, to], labels, onChange }: SliderProps) {
+  const limits = { min, max, step }
+  const share = (value: number) => (value - min) / (max - min)
   return (
-    <div ref={showWhole} className="pages" style={{ '--f': share(from), '--t': share(to) }}>
+    <div className="range" style={{ '--f': share(from), '--t': share(to) }}>
       <input
         type="range"
-        aria-label="Fewest pages"
-        {...PAGES}
+        aria-label={labels[0]}
+        {...limits}
         value={from}
         // when both handles are at the right end, only this one can still move
-        style={{ zIndex: from > (PAGES.min + PAGES.max) / 2 ? 1 : 0 }}
-        onChange={(e) => set([Math.min(+e.target.value, to), to])}
+        style={{ zIndex: from > (min + max) / 2 ? 1 : 0 }}
+        onChange={(e) => onChange([Math.min(+e.target.value, to), to])}
       />
       <input
         type="range"
-        aria-label="Most pages"
-        {...PAGES}
+        aria-label={labels[1]}
+        {...limits}
         value={to}
-        onChange={(e) => set([from, Math.max(+e.target.value, from)])}
+        onChange={(e) => onChange([from, Math.max(+e.target.value, from)])}
       />
     </div>
   )
 }
 
-function Results({ found, onOpen }: { found: Comic[]; onOpen: (comic: Comic) => void }) {
+const stars = (comic: { id: string }) => `★ ${ratingOf(comic)?.toFixed(2)}`
+
+/** The highest rated comic of a shelf or of the whole collection. */
+function Best({ name, comics, onOpen }: { name: string; comics: { id: string; title: string }[]; onOpen: (id: string) => void }) {
+  return comics.map(({ id, title }) => (
+    <li key={id}>
+      <button type="button" onClick={() => onOpen(id)}>
+        <small>
+          {name}: {stars({ id })}
+        </small>
+        {title}
+      </button>
+    </li>
+  ))
+}
+
+function Results({ found, rated, onOpen }: { found: Comic[]; rated: boolean; onOpen: (comic: Comic) => void }) {
   return (
     <ul>
       {found.map((comic) => {
@@ -117,6 +145,7 @@ function Results({ found, onOpen }: { found: Comic[]; onOpen: (comic: Comic) => 
           <li key={comic.id}>
             <button type="button" onClick={() => onOpen(comic)}>
               {comic.title}
+              {rated && <small>{stars(comic)}</small>}
               <small>{place ? levelLabel(RACKS[place.view.rack], place.view.level) : 'Not on the shelves yet'}</small>
             </button>
           </li>
@@ -128,8 +157,8 @@ function Results({ found, onOpen }: { found: Comic[]; onOpen: (comic: Comic) => 
 }
 
 /** The menu on the left: pick authors, illustrators, pages... and see which comics are left. */
-export function FilterMenu({ filters, found, open, onToggle, onChange, onShow }: Props) {
-  const [section, setSection] = useState<Category | 'pages' | 'found' | null>(null)
+export function FilterMenu({ filters, found, books, open, onToggle, onChange, onShow }: Props) {
+  const [section, setSection] = useState<Category | 'pages' | 'rating' | 'found' | null>(null)
   const [comic, setComic] = useState<Comic | null>(null)
   const active = isFiltering(filters)
 
@@ -141,6 +170,10 @@ export function FilterMenu({ filters, found, open, onToggle, onChange, onShow }:
     const place = findBook(next.id)
     if (place) onShow(place.view)
     else setComic(next)
+  }
+  const openId = (id: string) => {
+    const next = comics.find((c) => c.id === id)
+    if (next) openComic(next)
   }
 
   return (
@@ -169,7 +202,7 @@ export function FilterMenu({ filters, found, open, onToggle, onChange, onShow }:
           </header>
           {/* always there: appearing with the first filter would push the page slider away under the mouse */}
           <Section name="Comics found" note={active && String(found.length)} {...sectionProps('found')}>
-            <Results found={found} onOpen={openComic} />
+            <Results found={found} rated={isRatingRange(filters.rating)} onOpen={openComic} />
           </Section>
           {CATEGORIES.map(({ id, name }) => (
             <Section key={id} name={name} note={filters.picked[id]?.length} {...sectionProps(id)}>
@@ -177,7 +210,38 @@ export function FilterMenu({ filters, found, open, onToggle, onChange, onShow }:
             </Section>
           ))}
           <Section name="Pages" note={(section === 'pages' || isPageRange(filters.pages)) && filters.pages.join(' to ')} {...sectionProps('pages')}>
-            <PageSlider filters={filters} onChange={onChange} />
+            <div ref={showWhole}>
+              <RangeSlider
+                {...PAGES}
+                value={filters.pages}
+                labels={['Fewest pages', 'Most pages']}
+                onChange={(pages) => onChange({ ...filters, pages })}
+              />
+            </div>
+          </Section>
+          <Section
+            name="Rating"
+            note={(section === 'rating' || isRatingRange(filters.rating)) && filters.rating.map((r) => r.toFixed(1)).join(' to ')}
+            {...sectionProps('rating')}
+          >
+            <div ref={showWhole}>
+              <RangeSlider
+                {...RATINGS}
+                step={0.1}
+                value={filters.rating}
+                labels={['Lowest rating', 'Highest rating']}
+                onChange={(rating) => onChange({ ...filters, rating })}
+              />
+              <ul>
+                <Best name="Best on this shelf" comics={highestRated(books)} onOpen={openId} />
+                <Best name="Best of all" comics={BEST} onOpen={openId} />
+                <li className="none">
+                  <small>
+                    {RATED} of {TOTAL} ratings known
+                  </small>
+                </li>
+              </ul>
+            </div>
           </Section>
         </div>
       )}

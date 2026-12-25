@@ -134,6 +134,7 @@ export default function App() {
         key={near ? 'near' : 'far'}
         filters={filters}
         found={found}
+        books={books}
         open={filtersOpen}
         onToggle={setFiltersOpen}
         onChange={setFilters}

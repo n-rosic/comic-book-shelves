@@ -4,17 +4,28 @@ for one level.
 Usage: python3 tools/cut-spines.py left-1     (needs Pillow and numpy)
 Reads data/shelves/<level>.json: books in shelf order, each with its photo,
 Goodreads id, height in cm and four corners (top left, top right, bottom
-right, bottom left). Details come from tools/fetch-goodreads.py, sizes and prices
+right, bottom left). Photos taken from below to avoid the shine make spines look
+shorter, so those books also have "wide", the thickness in cm measured on a
+frontal photo. Details come from tools/fetch-goodreads.py, sizes and prices
 from data/details.json. Writes the images to public/spines/ and the data the
 website uses to src/data/<level>.json.
 """
-import json, math, sys
+import io, json, math, sys
 from pathlib import Path
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageCms
 
 ROOT = Path(__file__).resolve().parent.parent
 HEIGHT = 1100  # px
+
+
+def open_photo(path):
+    """Phone photos have their own color profile; without converting, colors turn dull."""
+    photo = Image.open(path)
+    profile = photo.info.get("icc_profile")
+    if profile:
+        return ImageCms.profileToProfile(photo, ImageCms.ImageCmsProfile(io.BytesIO(profile)), ImageCms.createProfile("sRGB"), outputMode="RGB")
+    return photo.convert("RGB")
 
 
 def straighten(photo, corners, w, h):
@@ -34,10 +45,13 @@ out.mkdir(parents=True, exist_ok=True)
 (ROOT / "src/data").mkdir(exist_ok=True)
 photos, books = {}, []
 for b in json.loads((ROOT / f"data/shelves/{level}.json").read_text("utf-8")):
-    photo = photos.setdefault(b["photo"], Image.open(ROOT / "photos" / b["photo"]).convert("RGB"))
+    if b["photo"] not in photos:
+        photos[b["photo"]] = open_photo(ROOT / "photos" / b["photo"])
+    photo = photos[b["photo"]]
     tl, tr, br, bl = b["corners"]
-    ratio = (math.dist(tl, tr) + math.dist(bl, br)) / (math.dist(tl, bl) + math.dist(tr, br))
-    straighten(photo, b["corners"], round(HEIGHT * ratio), HEIGHT).save(out / f"{b['id']}.webp", quality=84)
+    ratio = b["wide"] / b["cm"] if "wide" in b else (math.dist(tl, tr) + math.dist(bl, br)) / (math.dist(tl, bl) + math.dist(tr, br))
+    big = straighten(photo, b["corners"], round(HEIGHT * ratio) * 3, HEIGHT * 3)
+    big.resize((round(HEIGHT * ratio), HEIGHT), Image.Resampling.LANCZOS).save(out / f"{b['id']}.webp", quality=84)
     extra = details.get(b["id"], {})
     page = ROOT / f"data/goodreads/{b['id']}.json"
     found = json.loads(page.read_text("utf-8")) if page.exists() else {}

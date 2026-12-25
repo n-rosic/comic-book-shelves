@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { coverUrl, credits, longDate, priceLabel, spineUrl, type Book, type BookInfo } from '../books'
 import { editionOf } from '../editions'
+import { originalPublishers } from '../publishers'
 
 interface Props {
   book: Book
@@ -92,6 +93,7 @@ export function BookDetails({ book, spine }: { book: BookInfo; spine: boolean })
           facts={[
             ['First published', longDate(book.firstPublished)],
             ['Original title', book.originalTitle],
+            ['Original publisher', originalPublishers(book.id).join(', ')],
             ['Series', numbered.join(', ')],
           ]}
         />
