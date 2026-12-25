@@ -13,8 +13,8 @@ interface Props {
   filters: Filters
   /** The comics the filters leave. */
   found: Comic[]
-  /** Start open; a zoomed-in shelf needs the space itself. */
-  startOpen: boolean
+  open: boolean
+  onToggle: (open: boolean) => void
   onChange: (filters: Filters) => void
   onShow: (view: View) => void
 }
@@ -128,8 +128,7 @@ function Results({ found, onOpen }: { found: Comic[]; onOpen: (comic: Comic) => 
 }
 
 /** The menu on the left: pick authors, illustrators, pages... and see which comics are left. */
-export function FilterMenu({ filters, found, startOpen, onChange, onShow }: Props) {
-  const [open, setOpen] = useState(startOpen)
+export function FilterMenu({ filters, found, open, onToggle, onChange, onShow }: Props) {
   const [section, setSection] = useState<Category | 'pages' | 'found' | null>(null)
   const [comic, setComic] = useState<Comic | null>(null)
   const active = isFiltering(filters)
@@ -151,10 +150,10 @@ export function FilterMenu({ filters, found, startOpen, onChange, onShow }: Prop
       // keep the arrows from also moving the shelves
       onKeyDown={(e) => {
         e.stopPropagation()
-        if (e.key === 'Escape') setOpen(false)
+        if (e.key === 'Escape') onToggle(false)
       }}
     >
-      <button type="button" className="toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" className="toggle" aria-expanded={open} onClick={() => onToggle(!open)}>
         <span aria-hidden="true">☰</span> <span className="word">Filters</span>
         {active && <b>{found.length}</b>}
       </button>

@@ -33,9 +33,17 @@ export default function App() {
   const [list, setList] = useState<List | null>(null)
   const [lit, setLit] = useState<string | null>(null)
   const shown = useMemo(() => (list && list.name !== 'All' ? new Set(list.comics.map(({ id }) => id)) : null), [list])
-  const svg = useCamera(view, listsOpen)
   const { rack, level, book } = view
   const books = rack === null || level === null ? [] : booksOn(RACKS[rack], level)
+  const near = level !== null
+  const [wasNear, setWasNear] = useState(near)
+  const [filtersOpen, setFiltersOpen] = useState(window.innerWidth > 1200)
+  // zooming in or out puts the left menu back to how it starts
+  if (near !== wasNear) {
+    setWasNear(near)
+    setFiltersOpen(!near && window.innerWidth > 1200)
+  }
+  const svg = useCamera(view, filtersOpen ? (books.length ? 'beside notes' : 'alone') : null, listsOpen)
   // The card steps through the comics the chosen list leaves on the shelf.
   const steps = useMemo(() => {
     if (view.rack === null || view.level === null) return []
@@ -117,11 +125,12 @@ export default function App() {
         {rack !== null && level !== null && <PriceTags rack={RACKS[rack]} level={level} matches={matches} shown={shown} />}
       </svg>
       <FilterMenu
-        // zooming in or out puts the menu back to how it starts
-        key={level === null ? 'far' : 'near'}
+        // zooming in or out also closes its sections
+        key={near ? 'near' : 'far'}
         filters={filters}
         found={found}
-        startOpen={level === null && window.innerWidth > 1200}
+        open={filtersOpen}
+        onToggle={setFiltersOpen}
         onChange={setFilters}
         onShow={setView}
       />

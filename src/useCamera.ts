@@ -19,25 +19,35 @@ function cardSpace() {
   return { top: Math.min(400, Math.max(240, innerHeight - 400)) + 78, side: 0 }
 }
 
-/** Space the open right menu takes. Matches .menu in index.css; on narrow screens it lies over the shelf. */
-const menuSpace = () => (window.innerWidth > 1000 ? 292 : 0)
+/** The open left menu: moved over by the notes button, by itself, or closed. */
+export type LeftMenu = 'beside notes' | 'alone' | null
+
+/** Space an open menu takes. Matches .menu, .filters and .lists in index.css. */
+const MENU = 292
+const NOTES = 52
+/** With less room than this for the shelf, the left menu lies over it. */
+const MIN_SHELF = 400
 
 /** Fits a level into the part of the screen that the buttons and the card leave free. */
-function fitLevel(x: number, y: number, width: number, height: number, card: boolean, menu: boolean): Box {
+function fitLevel(x: number, y: number, width: number, height: number, card: boolean, leftMenu: LeftMenu, rightMenu: boolean): Box {
   const { innerWidth, innerHeight } = window
-  const { top, side } = card ? cardSpace() : { top: 24, side: menu ? menuSpace() : 0 }
-  const roomX = innerWidth - side
+  // on narrow screens the menus lie over the shelf
+  const wide = innerWidth > 1000
+  const { top, side } = card ? cardSpace() : { top: 24, side: wide && rightMenu ? MENU : 0 }
+  const menu = wide && leftMenu ? MENU + (leftMenu === 'beside notes' ? NOTES : 0) : 0
+  const left = innerWidth - side - menu >= MIN_SHELF ? menu : 0
+  const roomX = innerWidth - side - left
   const roomY = Math.max(120, innerHeight - top - 140)
   const scale = Math.min(roomX / width, roomY / height)
   return [
-    x + width / 2 - roomX / 2 / scale,
+    x + width / 2 - (left + roomX / 2) / scale,
     y + height / 2 - (top + roomY / 2) / scale,
     innerWidth / scale,
     innerHeight / scale,
   ]
 }
 
-function boxFor({ rack, level, book }: View, menu: boolean): Box {
+function boxFor({ rack, level, book }: View, leftMenu: LeftMenu, rightMenu: boolean): Box {
   // The full view leaves floor below the racks for the buttons, however narrow the screen.
   if (rack === null) {
     // on a narrow screen "What to read?" and the cost stand in a second row
@@ -47,11 +57,11 @@ function boxFor({ rack, level, book }: View, menu: boolean): Box {
   const r = RACKS[rack]
   if (level === null) return [r.x0 - 30, 350, r.x1 - r.x0 + 60, 1905]
   const top = level ? r.boards[level - 1] : levelBox(r, 0).y
-  return fitLevel(r.x0 - 14, top - 8, r.x1 - r.x0 + 28, r.boards[level] - top + 36, book !== null, menu)
+  return fitLevel(r.x0 - 14, top - 8, r.x1 - r.x0 + 28, r.boards[level] - top + 36, book !== null, leftMenu, rightMenu)
 }
 
 /** Moves the SVG's viewBox to the current view. It bypasses React state so a zoom renders nothing. */
-export function useCamera(view: View, menu: boolean) {
+export function useCamera(view: View, leftMenu: LeftMenu, rightMenu: boolean) {
   const svg = useRef<SVGSVGElement>(null)
   const box = useRef<Box | null>(null)
 
@@ -62,7 +72,7 @@ export function useCamera(view: View, menu: boolean) {
       svg.current?.setAttribute('viewBox', next.join(' '))
     }
     const from = box.current
-    const to = boxFor(view, menu)
+    const to = boxFor(view, leftMenu, rightMenu)
     if (!from || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       place(to)
     } else {
@@ -77,14 +87,14 @@ export function useCamera(view: View, menu: boolean) {
     }
     const onResize = () => {
       cancelAnimationFrame(frame)
-      place(boxFor(view, menu))
+      place(boxFor(view, leftMenu, rightMenu))
     }
     window.addEventListener('resize', onResize)
     return () => {
       cancelAnimationFrame(frame)
       window.removeEventListener('resize', onResize)
     }
-  }, [view, menu])
+  }, [view, leftMenu, rightMenu])
 
   return svg
 }
