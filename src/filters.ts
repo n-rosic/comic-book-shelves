@@ -4,16 +4,16 @@ import { peopleOf } from './people'
 import { infoOf, type Comic } from './pick'
 import { originalPublishers } from './publishers'
 
-/** The lists in the left menu, in the order they are shown. Pages is a slider and not one of them. */
+/** The lists in the left menu. FilterMenu puts the rating and pages sliders between them. */
 export const CATEGORIES = [
   { id: 'authors', name: 'Authors' },
   { id: 'illustrators', name: 'Illustrators' },
-  { id: 'cover', name: 'Hardcover / softcover' },
   { id: 'original', name: 'Original publisher' },
   { id: 'publisher', name: 'Publisher' },
-  { id: 'language', name: 'Language' },
-  { id: 'year', name: 'Edition year' },
   { id: 'edition', name: 'Edition' },
+  { id: 'language', name: 'Language' },
+  { id: 'year', name: 'Year' },
+  { id: 'cover', name: 'Hardcover / softcover' },
 ] as const
 
 export type Category = (typeof CATEGORIES)[number]['id']

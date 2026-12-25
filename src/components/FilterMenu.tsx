@@ -176,6 +176,13 @@ export function FilterMenu({ filters, found, books, open, onToggle, onChange, on
     if (next) openComic(next)
   }
 
+  const lists = (...ids: Category[]) =>
+    ids.map((id) => (
+      <Section key={id} name={CATEGORIES.find((c) => c.id === id)!.name} note={filters.picked[id]?.length} {...sectionProps(id)}>
+        <Options category={id} filters={filters} onChange={onChange} />
+      </Section>
+    ))
+
   return (
     <aside
       className="filters"
@@ -187,7 +194,7 @@ export function FilterMenu({ filters, found, books, open, onToggle, onChange, on
       }}
     >
       <button type="button" className="toggle" aria-expanded={open} onClick={() => onToggle(!open)}>
-        <span aria-hidden="true">☰</span> <span className="word">Filters</span>
+        Filters
         {active && <b>{found.length}</b>}
       </button>
       {open && (
@@ -200,49 +207,51 @@ export function FilterMenu({ filters, found, books, open, onToggle, onChange, on
               </button>
             )}
           </header>
-          {/* always there: appearing with the first filter would push the page slider away under the mouse */}
-          <Section name="Comics found" note={active && String(found.length)} {...sectionProps('found')}>
-            <Results found={found} rated={isRatingRange(filters.rating)} onOpen={openComic} />
-          </Section>
-          {CATEGORIES.map(({ id, name }) => (
-            <Section key={id} name={name} note={filters.picked[id]?.length} {...sectionProps(id)}>
-              <Options category={id} filters={filters} onChange={onChange} />
+          <div className="group">
+            {/* always there: appearing with the first filter would push the page slider away under the mouse */}
+            <Section name="Show comics" note={active && String(found.length)} {...sectionProps('found')}>
+              <Results found={found} rated={isRatingRange(filters.rating)} onOpen={openComic} />
             </Section>
-          ))}
-          <Section name="Pages" note={(section === 'pages' || isPageRange(filters.pages)) && filters.pages.join(' to ')} {...sectionProps('pages')}>
-            <div ref={showWhole}>
-              <RangeSlider
-                {...PAGES}
-                value={filters.pages}
-                labels={['Fewest pages', 'Most pages']}
-                onChange={(pages) => onChange({ ...filters, pages })}
-              />
-            </div>
-          </Section>
-          <Section
-            name="Rating"
-            note={(section === 'rating' || isRatingRange(filters.rating)) && filters.rating.map((r) => r.toFixed(1)).join(' to ')}
-            {...sectionProps('rating')}
-          >
-            <div ref={showWhole}>
-              <RangeSlider
-                {...RATINGS}
-                step={0.1}
-                value={filters.rating}
-                labels={['Lowest rating', 'Highest rating']}
-                onChange={(rating) => onChange({ ...filters, rating })}
-              />
-              <ul>
-                <Best name="Best on this shelf" comics={highestRated(books)} onOpen={openId} />
-                <Best name="Best of all" comics={BEST} onOpen={openId} />
-                <li className="none">
-                  <small>
-                    {RATED} of {TOTAL} ratings known
-                  </small>
-                </li>
-              </ul>
-            </div>
-          </Section>
+          </div>
+          <div className="group">
+            {lists('authors', 'illustrators')}
+            <Section
+              name="Rating"
+              note={(section === 'rating' || isRatingRange(filters.rating)) && filters.rating.map((r) => r.toFixed(1)).join(' to ')}
+              {...sectionProps('rating')}
+            >
+              <div ref={showWhole}>
+                <RangeSlider
+                  {...RATINGS}
+                  step={0.1}
+                  value={filters.rating}
+                  labels={['Lowest rating', 'Highest rating']}
+                  onChange={(rating) => onChange({ ...filters, rating })}
+                />
+                <ul>
+                  <Best name="Best on this shelf" comics={highestRated(books)} onOpen={openId} />
+                  <Best name="Best of all" comics={BEST} onOpen={openId} />
+                  <li className="none">
+                    <small>
+                      {RATED} of {TOTAL} ratings known
+                    </small>
+                  </li>
+                </ul>
+              </div>
+            </Section>
+            {lists('original', 'publisher', 'edition', 'language', 'year')}
+            <Section name="Pages" note={(section === 'pages' || isPageRange(filters.pages)) && filters.pages.join(' to ')} {...sectionProps('pages')}>
+              <div ref={showWhole}>
+                <RangeSlider
+                  {...PAGES}
+                  value={filters.pages}
+                  labels={['Fewest pages', 'Most pages']}
+                  onChange={(pages) => onChange({ ...filters, pages })}
+                />
+              </div>
+            </Section>
+            {lists('cover')}
+          </div>
         </div>
       )}
       <ComicDialog comic={comic} label="Comic" onClose={() => setComic(null)} onShow={onShow} />

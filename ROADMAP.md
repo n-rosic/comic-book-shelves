@@ -41,13 +41,13 @@ Adding a level: photos in `photos/`, spine corners in `data/shelves/<rack>-<leve
 
 ## Left menu
 
-- [x] Filters: authors, illustrators, hardcover/softcover, publisher, language, edition year, edition, pages (`src/filters.ts`). Where a Goodreads page is not saved yet, roles come from `data/roles.json` and the language from the ISBN or publisher; the saved page always wins, except that Authors lists only the first name of each comic (the original author, as in the Goodreads list) and further "Author" names get their role from `data/roles.json`
+- [x] Filters: authors, illustrators, rating, original publisher, publisher, edition, language, year, pages, hardcover/softcover (`src/filters.ts`). Where a Goodreads page is not saved yet, roles come from `data/roles.json` and the language from the ISBN or publisher; the saved page always wins, except that Authors lists only the first name of each comic (the original author, as in the Goodreads list) and further "Author" names get their role from `data/roles.json`
 - [x] Edition means the publisher's line, e.g. Stari kontinent 4. It is in `data/editions.json` (comic id: edition), filled on 25 December from the owner's PDF. DC Gold, The Best of Marvel etc. come from Goodreads
 - [ ] Add genres to the filters once most Goodreads pages are saved (easy)
 - [x] Authors and illustrators as separate categories, each with a sliding list (medium)
 - [ ] (works, but the names without a saved Goodreads page are sorted into roles by `data/roles.json`) Choosing Authors opens a sliding window with all of them; selecting one shows where their comics are. Authors get updated on Goodreads, without translators (easy after the data is ready)
 - [x] Page slider: one bar with two handles, from the shortest to the longest comic in the collection (now 40 to 1192, read from the data)
-- [x] Rating slider with two handles, e.g. 4.3 to 5; "Comics found" then starts with the best. Under it: the highest rated comic on the zoomed-in shelf, and of all. Only comics with a saved Goodreads page have a rating (25 of 619)
+- [x] Rating slider with two handles, e.g. 4.3 to 5; "Show comics" then starts with the best. Under it: the highest rated comic on the zoomed-in shelf, and of all. Only comics with a saved Goodreads page have a rating (25 of 619)
 
 ## Right menu
 
