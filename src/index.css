@@ -72,18 +72,15 @@ dd{margin:0;color:#4f4f4d;overflow-wrap:anywhere}
 .notes :is(input,select,textarea){width:100%;min-height:44px;margin:4px 0;padding:0 10px;font:inherit;color:inherit;background:var(--bar);border:1.5px solid color-mix(in srgb,var(--ink) 45%,transparent);border-radius:4px}
 .notes :is(input,select,textarea):focus-visible{outline:3px solid var(--hot);outline-offset:-1px}
 .notes label{display:block;margin:6px}
-.notes footer{display:flex;justify-content:flex-end;gap:8px;margin:6px}
+.notes footer{display:flex;justify-content:flex-end;gap:8px;margin:6px}.notes>footer{flex:none;margin:0;padding:6px;border-top:2px solid var(--line)}
 .notes section{margin-top:8px;border-top:2px solid var(--line);padding-top:4px}
 .notes .row{display:flex;align-items:center;gap:8px;padding-left:6px}.notes .row span{flex:1;line-height:1.25}.notes .row button{width:44px;flex:none;padding:0;text-align:center}
 .notes .main{background:var(--hot);color:light-dark(#fff,#1d0506)}
 .notes .main:hover{background:color-mix(in srgb,var(--hot) 85%,var(--ink))}
-.label .plate{stroke:#14100d;stroke-width:1}
-.label text{font:400 10.5px/1 var(--comic);text-anchor:middle;fill:#14100d}
-.label.collection{pointer-events:none}.label.collection .plate{fill:#ffd23e}.label.count .plate{fill:#fff}.label.n .plate{fill:#c4161c}.label.n text{fill:#fff}
-/* the comic font has no small letters */
-.label:is(.n,.count) text{font:700 11px/1 Barlow,system-ui,sans-serif}
-.label[role=button]{cursor:pointer;outline:none}
-.label[role=button]:is(:hover,[aria-expanded=true]) .plate{stroke-width:2}
+.label .plate{fill:#c4161c;stroke:#14100d;stroke-width:1}
+.label text{font:700 11px/1 Barlow,system-ui,sans-serif;text-anchor:middle;fill:#fff}
+.label{cursor:pointer;outline:none}
+.label:is(:hover,[aria-expanded=true]) .plate{stroke-width:2}
 .label:focus-visible .plate{stroke:var(--hot);stroke-width:2.4}
 .drawn{fill:#f4ecdf;font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-weight:600}
 .filters{position:absolute;top:14px;left:14px;z-index:2}

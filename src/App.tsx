@@ -103,10 +103,10 @@ export default function App() {
     else if (rack !== null && rack !== place.rack) setView(EVERYTHING)
   }
 
-  const openPanel = (toRack: number, toLevel: number, next: Panel) => {
+  const openPanel = (toRack: number, toLevel: number) => {
     const same = rack === toRack && level === toLevel
     setPanelPlace(`${toRack}-${toLevel}`)
-    setPanel(same && panel === next ? null : next)
+    setPanel(same && panel ? null : 'notes')
     setFiltersOpen(false)
     setWasNear(true)
     setView({ rack: toRack, level: toLevel, book: null })
@@ -190,6 +190,7 @@ export default function App() {
             setPanel(null)
             select(next)
           }}
+          onPanel={setPanel}
           onClose={() => setPanel(null)}
         />
       )}

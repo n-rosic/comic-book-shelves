@@ -5,7 +5,7 @@ import { LISTS } from '../lists'
 import type { Comic } from '../pick'
 import { RACKS, levelLabel } from '../racks'
 
-/** What the labels on a shelf open: the list of its comics, or the form for a new one. */
+/** What "n" on a shelf opens: the list of its comics, and from there the form for a new one. */
 export type Panel = 'notes' | 'add'
 
 interface Props {
@@ -13,6 +13,7 @@ interface Props {
   rack: number
   level: number
   onSelect: (book: number) => void
+  onPanel: (panel: Panel) => void
   onClose: () => void
 }
 
@@ -156,7 +157,7 @@ function AddComic({ rack, level }: Pick<Props, 'rack' | 'level'>) {
   )
 }
 
-export function ShelfPanel({ panel, rack, level, onSelect, onClose }: Props) {
+export function ShelfPanel({ panel, rack, level, onSelect, onPanel, onClose }: Props) {
   const count = booksOn(RACKS[rack], level).length
   const name = shelfName(RACKS[rack], level)
   return (
@@ -178,6 +179,17 @@ export function ShelfPanel({ panel, rack, level, onSelect, onClose }: Props) {
       <div className="inside">
         {panel === 'notes' ? <Notes rack={rack} level={level} onSelect={onSelect} /> : <AddComic rack={rack} level={level} />}
       </div>
+      <footer>
+        {panel === 'notes' ? (
+          <button type="button" className="main" onClick={() => onPanel('add')}>
+            Add a comic
+          </button>
+        ) : (
+          <button type="button" onClick={() => onPanel('notes')}>
+            Back to the list
+          </button>
+        )}
+      </footer>
     </aside>
   )
 }
