@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { booksOn, findBook, placeBooks } from './books'
+import { useAdded } from './added'
+import { booksOn, findBook, placeBooks, type Book } from './books'
 import { BookCard } from './components/BookCard'
 import { SoundEffect } from './components/Burst'
 import { Cost, LevelStepper, RackPicker } from './components/Controls'
@@ -10,12 +11,15 @@ import { ListMenu } from './components/ListMenu'
 import { PriceTags } from './components/PriceTags'
 import { RackBack, RackFront } from './components/Rack'
 import { Room } from './components/Room'
-import { ShelfNotes } from './components/ShelfNotes'
+import { ShelfLabels } from './components/ShelfLabels'
+import { ShelfPanel, type Panel } from './components/ShelfPanel'
 import { NO_FILTERS, findComics, isFiltering } from './filters'
 import { WhatToRead } from './components/WhatToRead'
 import type { List } from './lists'
 import { LAST_LEVEL, RACKS } from './racks'
 import { useCamera, type View } from './useCamera'
+
+const NO_BOOKS: Book[] = []
 
 const EVERYTHING: View = { rack: null, level: null, book: null }
 
@@ -28,6 +32,7 @@ const STEPS: Record<string, [rack: number, level: number]> = {
 
 export default function App() {
   const [view, setView] = useState(EVERYTHING)
+  useAdded()
   const [filters, setFilters] = useState(NO_FILTERS)
   const found = useMemo(() => findComics(filters), [filters])
   const matches = useMemo(() => (isFiltering(filters) ? new Set(found.map(({ id }) => id)) : null), [filters, found])
@@ -36,9 +41,17 @@ export default function App() {
   const [lit, setLit] = useState<string | null>(null)
   const shown = useMemo(() => (list && list.name !== 'All' ? new Set(list.comics.map(({ id }) => id)) : null), [list])
   const { rack, level, book } = view
-  const books = rack === null || level === null ? [] : booksOn(RACKS[rack], level)
+  const books = rack === null || level === null ? NO_BOOKS : booksOn(RACKS[rack], level)
   const pulled = rack === null || level === null || book === null ? undefined : placeBooks(RACKS[rack], level)[book]
   const near = level !== null
+  const [panel, setPanel] = useState<Panel | null>(null)
+  // the panel belongs to one level, so it closes when the view moves to another
+  const place = `${rack}-${level}`
+  const [panelPlace, setPanelPlace] = useState(place)
+  if (place !== panelPlace) {
+    setPanelPlace(place)
+    setPanel(null)
+  }
   const [wasNear, setWasNear] = useState(near)
   const [filtersOpen, setFiltersOpen] = useState(window.innerWidth > 1200)
   // zooming in or out puts the left menu back to how it starts
@@ -46,14 +59,12 @@ export default function App() {
     setWasNear(near)
     setFiltersOpen(!near && window.innerWidth > 1200)
   }
-  const svg = useCamera(view, filtersOpen ? (books.length ? 'beside notes' : 'alone') : null, listsOpen)
+  const svg = useCamera(view, panel ? 'panel' : filtersOpen ? 'filters' : null, listsOpen)
   // The card steps through the comics the chosen list leaves on the shelf.
   const steps = useMemo(() => {
     if (view.rack === null || view.level === null) return []
-    return booksOn(RACKS[view.rack], view.level).flatMap(({ id }, i) =>
-      !shown || shown.has(id) || i === view.book ? [i] : [],
-    )
-  }, [view, shown])
+    return books.flatMap(({ id }, i) => (!shown || shown.has(id) || i === view.book ? [i] : []))
+  }, [view, shown, books])
   const step = book === null ? -1 : steps.indexOf(book)
   const select = (next: number | null) => setView({ rack, level, book: next })
 
@@ -61,6 +72,7 @@ export default function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setLit(null)
+        if (panel) return setPanel(null)
         return setView(view.book === null ? EVERYTHING : { ...view, book: null })
       }
       const move = STEPS[e.key]
@@ -78,7 +90,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [view, steps])
+  }, [view, steps, panel])
 
   const light = (id: string) => {
     setLit(id)
@@ -87,6 +99,15 @@ export default function App() {
     // From far away the whole room stays in sight; a zoomed-in view moves to the comic's own level.
     if (level !== null) setView({ ...place, book: null })
     else if (rack !== null && rack !== place.rack) setView(EVERYTHING)
+  }
+
+  const openPanel = (toRack: number, toLevel: number, next: Panel) => {
+    const same = rack === toRack && level === toLevel
+    setPanelPlace(`${toRack}-${toLevel}`)
+    setPanel(same && panel === next ? null : next)
+    setFiltersOpen(false)
+    setWasNear(true)
+    setView({ rack: toRack, level: toLevel, book: null })
   }
 
   const open = (toRack: number, toLevel: number) => {
@@ -126,6 +147,7 @@ export default function App() {
           <RackFront key={r.id} rack={r} />
         ))}
         {rack !== null && level !== null && <PriceTags rack={RACKS[rack]} level={level} matches={matches} shown={shown} />}
+        <ShelfLabels view={view} panel={panel} onOpen={openPanel} />
         {rack !== null && level !== null && !books.length && <EmptyShelf rack={RACKS[rack]} level={level} line={rack * 3 + level} />}
         {pulled && book !== null && <SoundEffect key={pulled.book.id} n={book} x={pulled.place.x + pulled.place.width / 2} y={pulled.place.y + 26} />}
       </svg>
@@ -136,7 +158,10 @@ export default function App() {
         found={found}
         books={books}
         open={filtersOpen}
-        onToggle={setFiltersOpen}
+        onToggle={(next) => {
+          setFiltersOpen(next)
+          if (next) setPanel(null)
+        }}
         onChange={setFilters}
         onShow={setView}
       />
@@ -152,7 +177,19 @@ export default function App() {
         onLight={light}
         onShow={setView}
       />
-      {books.length > 0 && <ShelfNotes key={`${rack}-${level}`} books={books} onSelect={select} />}
+      {panel && rack !== null && level !== null && (
+        <ShelfPanel
+          key={`${place}-${panel}`}
+          panel={panel}
+          rack={rack}
+          level={level}
+          onSelect={(next) => {
+            setPanel(null)
+            select(next)
+          }}
+          onClose={() => setPanel(null)}
+        />
+      )}
       {book !== null && books[book] && (
         <BookCard
           book={books[book]}

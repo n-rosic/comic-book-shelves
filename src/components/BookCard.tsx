@@ -124,7 +124,7 @@ export function BookDetails({ book, spine }: { book: BookInfo; spine: boolean })
 export function BookCard({ book, position, onPrevious, onNext, onClose }: Props) {
   return (
     <section className="card" aria-label="Selected comic">
-      <BookDetails book={book} spine />
+      <BookDetails book={book} spine={book.photo} />
       <footer>
         <button type="button" aria-label="Previous comic" disabled={!onPrevious} onClick={onPrevious}>
           ←

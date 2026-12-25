@@ -41,7 +41,7 @@ export function ComicDialog({ comic, label, caption, onClose, onShow, children }
       {comic && (
         <div>
           {caption && <p className="caption">{caption}</p>}
-          <BookDetails book={infoOf(comic)} spine={place !== null} />
+          <BookDetails book={infoOf(comic)} spine={Boolean(place?.book.photo)} />
           {(children || place) && (
             <footer>
               {children}

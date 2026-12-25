@@ -5,8 +5,11 @@ scheduled yet. Difficulty: easy, medium or hard.
 
 ## Where things stand (24 December 2026, 20:05)
 
-- Left rack, level 1 is filled as a test: 25 spines, redone on 25 December from daylight photos. All other levels are empty.
-- Working for that level: comic card in the Goodreads layout (cover only, no spine beside it, no Goodreads link), number of comics, "n" notes list, prices. On the card the price has its own strip at the bottom, apart from the Goodreads details.
+- `data/shelf-order.json` says which comics stand on which level, in what order, and the collection name of each level. Filled on 25 December from the owner's PDF: 438 of 619 comics. The PDF numbers its shelves row by row across the racks: 1 left, 2 middle, 3 right, 4 left (level 2)... 21 right (level 7). The photo confirms it for 1 and 4.
+- Not in the PDF: shelves 2, 7, 8 and 9 (middle 1, left 3, middle 3, right 3), so they are empty and have no name. 181 comics have no place yet. The BOX list is not used: those issues are not in the Goodreads export.
+- The order follows the PDF, e.g. the Essentials by the years of the stories (`years`). Titles always come from Goodreads, never from the PDF.
+- Left rack, level 1 has 25 real spines, redone on 25 December from daylight photos. Every other comic has a drawn spine (`src/components/DrawnSpine.tsx`) with a thickness guessed from its pages, until its spine is photographed.
+- Working for all levels: comic card in the Goodreads layout (cover only, no spine beside it, no Goodreads link), prices, and three labels on the metal edge above each level: collection, number of comics (press it to add one), "n" for the notes. On the card the price has its own strip at the bottom, apart from the Goodreads details.
 - All 25 have Goodreads details and covers. The last 13 (X-Men 1 to Totalni masakr 2) came on 24 December from text an AI assistant copied from the pages in the owner's browser; their stories were added from Goodreads later that evening, so all 25 have one. What is still empty (some ISBNs, original titles, genres) is empty on Goodreads too.
 - Goodreads often sends a robot check instead of pages (24 December: from 20:25, then again around 22:10 after two pages). Don't try to get past it. For more comics the owner can save the pages in a browser (Cmd+S): put them in `saved-pages/` (Chrome, "Webpage, Complete"), run `tools/fetch-goodreads.py saved`, then `tools/cut-spines.py left-1`.
 - All of this is on GitHub and the live site. On 24 December the owner agreed to make the collection, reading status and prices public.
@@ -15,7 +18,7 @@ scheduled yet. Difficulty: easy, medium or hard.
 
 Photos of shiny black spines: take them from below, looking up, so the shine disappears, plus one straight from the front for the thickness (`wide` in the shelf file).
 
-Adding a level: photos in `photos/`, spine corners in `data/shelves/<rack>-<level>.json`, run `tools/fetch-goodreads.py`, then `tools/cut-spines.py` (Python with Pillow and numpy), then add the new `src/data` file to `SHELVES` in `src/books.ts`. Sizes and prices typed by the owner go in `data/details.json`.
+Adding a level: photos in `photos/`, spine corners in `data/shelves/<rack>-<level>.json`, run `tools/fetch-goodreads.py`, then `tools/cut-spines.py` (Python with Pillow and numpy), and the website finds the new `src/data` file by itself. A comic also needs its place in `data/shelf-order.json`. Sizes and prices typed by the owner go in `data/details.json`.
 
 ## Shelves and books
 
@@ -24,22 +27,22 @@ Adding a level: photos in `photos/`, spine corners in `data/shelves/<rack>-<leve
 - [ ] Cut spines from the photos and put them on the shelves, so it looks exactly like the real ones (medium to hard)
 - [ ] Front photos of the comics with the Sony camera, used together with the spines (easy to add, slow to photograph)
 - [ ] Book thickness from the Goodreads page count, height from the shelf photos or the web (medium)
-- [ ] (works on left level 1) Number of comics shown for each shelf (easy)
-- [ ] Add a new comic by hand between two others, with its details from Goodreads (hard)
-- [ ] (works on left level 1) Notes for each shelf: a small "n" in the left corner opens all its comics in order, first to last, with Goodreads names; new comics are added automatically (easy)
+- [x] Number of comics shown for each shelf (easy)
+- [ ] (works; the Goodreads part needs a new export) Add a new comic by hand between two others: press the number on a shelf. It is kept in that browser (`src/added.ts`); "Copy the list" gives the text for adding it to `data/shelf-order.json`, for everyone. New Goodreads comics and reading status come in with `tools/import-goodreads.py`
+- [x] Notes for each shelf: a small "n" on its metal edge opens all its comics in order, first to last, with Goodreads names; new comics are added automatically (easy)
 - [x] Price above every spine on a zoomed-in level, for the prices known so far (`src/components/PriceTags.tsx`)
 - [ ] Toys copied and placed on the shelves (medium)
-- [x] View shelves by collection: Marvel, DC, Vertigo... This is "Original publisher" in the left menu, also shown on the comic's card. Goodreads doesn't have it, so it is in `data/original-publishers.json` (comic id: publisher), filled in from general knowledge on 25 December 2026 and only partly checked. 14 comics are not known yet; a new comic needs a line there
+- [x] View shelves by collection: Marvel, DC, Vertigo... This is "Original publisher" in the left menu, also shown on the comic's card. Goodreads doesn't have it, so it is in `data/original-publishers.json` (comic id: publisher), filled in from general knowledge on 25 December 2026 and only partly checked. 7 comics are not known yet; a new comic needs a line there
 
 ## Comic details
 
-- [ ] (works on left level 1) Selecting a comic opens all its Goodreads information; the same for a random pick (easy)
+- [ ] (works on every shelf; full details only for the 25 saved Goodreads pages) Selecting a comic opens all its Goodreads information; the same for a random pick (easy)
 - [ ] Stopping the mouse on a spine shows the cover, all covers the same size, from Goodreads (medium: finding covers)
 
 ## Left menu
 
 - [x] Filters: authors, illustrators, hardcover/softcover, publisher, language, edition year, edition, pages (`src/filters.ts`). Where a Goodreads page is not saved yet, roles come from `data/roles.json` and the language from the ISBN or publisher; the saved page always wins, except that Authors lists only the first name of each comic (the original author, as in the Goodreads list) and further "Author" names get their role from `data/roles.json`
-- [ ] Edition means the publisher's line, e.g. Stari kontinent 4. The export and the book pages don't have it, only the "All editions" list on Goodreads. Fill `data/editions.json` (comic id: edition) for the comics that are not in DC Gold, The Best of Marvel etc.
+- [x] Edition means the publisher's line, e.g. Stari kontinent 4. It is in `data/editions.json` (comic id: edition), filled on 25 December from the owner's PDF. DC Gold, The Best of Marvel etc. come from Goodreads
 - [ ] Add genres to the filters once most Goodreads pages are saved (easy)
 - [x] Authors and illustrators as separate categories, each with a sliding list (medium)
 - [ ] (works, but the names without a saved Goodreads page are sorted into roles by `data/roles.json`) Choosing Authors opens a sliding window with all of them; selecting one shows where their comics are. Authors get updated on Goodreads, without translators (easy after the data is ready)
@@ -71,7 +74,6 @@ Adding a level: photos in `photos/`, spine corners in `data/shelves/<rack>-<leve
 
 ## To decide
 
-- How to set the place of a new comic between two others. GitHub Pages can't save changes itself; a positions file in the project may be enough.
 - How updates come from Goodreads: exporting again works; check whether its RSS feeds can do it automatically.
 - The author menu was described on both the left and the right side; it is listed under the left menu here.
 - What replaces mouse hover and double-click on a phone.

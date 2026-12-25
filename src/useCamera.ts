@@ -19,12 +19,12 @@ function cardSpace() {
   return { top: Math.min(400, Math.max(240, innerHeight - 400)) + 78, side: 0 }
 }
 
-/** The open left menu: moved over by the notes button, by itself, or closed. */
-export type LeftMenu = 'beside notes' | 'alone' | null
+/** What is open on the left: the filters, or the panel of a shelf. */
+export type LeftMenu = 'filters' | 'panel' | null
 
-/** Space an open menu takes. Matches .menu, .filters and .lists in index.css. */
+/** Space an open menu and a shelf's panel take. Matches .menu, .filters, .lists and .notes in index.css. */
 const MENU = 292
-const NOTES = 52
+const PANEL = 356
 /** With less room than this for the shelf, the left menu lies over it. */
 const MIN_SHELF = 400
 
@@ -34,7 +34,7 @@ function fitLevel(x: number, y: number, width: number, height: number, card: boo
   // on narrow screens the menus lie over the shelf
   const wide = innerWidth > 1000
   const { top, side } = card ? cardSpace() : { top: 24, side: wide && rightMenu ? MENU : 0 }
-  const menu = wide && leftMenu ? MENU + (leftMenu === 'beside notes' ? NOTES : 0) : 0
+  const menu = wide && leftMenu ? (leftMenu === 'panel' ? PANEL : MENU) : 0
   const left = innerWidth - side - menu >= MIN_SHELF ? menu : 0
   const roomX = innerWidth - side - left
   const roomY = Math.max(120, innerHeight - top - 140)

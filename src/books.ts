@@ -1,8 +1,12 @@
-import left1 from './data/left-1.json'
+import comics from '../data/comics.json'
+import order from '../data/shelf-order.json'
+import { addedComics, type Added } from './added'
 import { peopleOf } from './people'
+import { infoOf, type Comic } from './pick'
 import { CM, LAST_LEVEL, POST_WIDTH, RACKS, levelBox, type Rack } from './racks'
 
-export interface Book {
+/** What a comic's card shows. */
+export interface BookInfo {
   /** Goodreads book id */
   id: string
   title: string
@@ -33,20 +37,102 @@ export interface Book {
   size: string | null
   /** shop price in Serbian dinars */
   rsd: number | null
+}
+
+/** A comic standing on a shelf. */
+export interface Book extends BookInfo {
   /** size of the spine in cm */
   height: number
   width: number
+  /** false while there is no photo of its spine: it is drawn, with a size guessed from the pages */
+  photo: boolean
+  /** when the stories first came out, as in the owner's list */
+  years: string | null
 }
 
-/** What a comic's card shows; the size of its spine only matters on a shelf. */
-export type BookInfo = Omit<Book, 'height' | 'width'>
+// Spines cut from the photos, with their sizes. Made by tools/cut-spines.py.
+const SPINES = new Map(
+  Object.values(
+    import.meta.glob<{ id: string; height: number; width: number }[]>('./data/*.json', { eager: true, import: 'default' }),
+  )
+    .flat()
+    .map(({ id, height, width }) => [id, { height, width }]),
+)
 
-// Books on each level, left to right. Made by tools/cut-spines.py.
-const SHELVES: Record<string, Book[]> = {
-  'left-1': left1,
+interface Shelf {
+  /** the collection on it, e.g. MARVEL; empty while not known */
+  name: string
+  /** left to right */
+  comics: { id: string; years?: string }[]
 }
 
-export const booksOn = (rack: Rack, level: number): Book[] => SHELVES[`${rack.id}-${level}`] ?? []
+// Which comics stand on which level, and in what order. Titles always come from Goodreads.
+const ORDER: Record<string, Shelf> = order
+const COMICS = new Map(comics.map((comic) => [comic.id, comic]))
+
+export const shelfId = (rack: Rack, level: number) => `${rack.id}-${level}`
+
+/** The collection on a level, e.g. MARVEL. */
+export const shelfName = (rack: Rack, level: number) => ORDER[shelfId(rack, level)]?.name ?? ''
+
+/** Free space between two books and after the last one, in cm. */
+const GAP = 0.3
+/** Height of a drawn spine, in cm, where the level is tall enough for it. */
+const DRAWN_HEIGHT = 26
+
+/** Guesses the size of a spine from the pages, like the spines measured so far. */
+function drawnSize({ pages, binding }: Comic, rack: Rack, level: number) {
+  const width = /hard/i.test(binding) ? 0.55 + pages * 0.0055 : 0.1 + pages * 0.006
+  return { width, height: Math.min(DRAWN_HEIGHT, levelBox(rack, level).height / CM - 1.5) }
+}
+
+function fillLevel(rack: Rack, level: number, entries: Shelf['comics']): Book[] {
+  const books = entries.flatMap(({ id, years }): Book[] => {
+    const comic = COMICS.get(id)
+    if (!comic) return []
+    const spine = SPINES.get(id)
+    return [{ ...infoOf(comic), ...(spine ?? drawnSize(comic, rack, level)), photo: Boolean(spine), years: years ?? null }]
+  })
+  // Guessed sizes can add up to more than the shelf is wide; then the drawn spines get thinner.
+  const width = (photo: boolean) => books.reduce((sum, book) => sum + (book.photo === photo ? book.width : 0), 0)
+  const free = levelBox(rack, level).width / CM - GAP * (books.length + 1) - width(true)
+  const squeeze = Math.min(1, Math.max(0.2, free / width(false)))
+  return books.map((book) => (book.photo ? book : { ...book, width: book.width * squeeze }))
+}
+
+function fillShelves(added: readonly Added[]) {
+  const entries = new Map(Object.entries(ORDER).map(([shelf, { comics }]) => [shelf, [...comics]]))
+  const placed = new Set([...entries.values()].flat().map(({ id }) => id))
+  for (const { id, shelf, after } of added) {
+    const level = entries.get(shelf)
+    // once a comic is in data/shelf-order.json, its place there counts
+    if (!level || placed.has(id)) continue
+    placed.add(id)
+    const before = level.findIndex((comic) => comic.id === after)
+    level.splice(after === null ? 0 : before < 0 ? level.length : before + 1, 0, { id })
+  }
+  const shelves = new Map<string, Book[]>()
+  for (const rack of RACKS) {
+    for (let level = 1; level <= LAST_LEVEL; level++) {
+      const id = shelfId(rack, level)
+      shelves.set(id, fillLevel(rack, level, entries.get(id) ?? []))
+    }
+  }
+  return shelves
+}
+
+let filled: { added: readonly Added[]; shelves: Map<string, Book[]> } | null = null
+
+/** Books on a level, left to right. */
+export function booksOn(rack: Rack, level: number): Book[] {
+  const added = addedComics()
+  if (filled?.added !== added) filled = { added, shelves: fillShelves(added) }
+  return filled.shelves.get(shelfId(rack, level)) ?? []
+}
+
+/** True for a comic with a place in data/shelf-order.json, for every visitor. */
+const PUBLISHED = new Set(Object.values(ORDER).flatMap(({ comics }) => comics.map(({ id }) => id)))
+export const isPublished = (id: string) => PUBLISHED.has(id)
 
 /** Where a comic stands, or null while its level is not filled yet. */
 export function findBook(id: string) {
@@ -83,9 +169,6 @@ export function credits(book: BookInfo) {
   for (const { name, role } of peopleOf(book)) roles.set(role, [...(roles.get(role) ?? []), name])
   return [...roles].map(([role, names]) => ({ role, names: names.join(', ') }))
 }
-
-/** Free space between two books and after the last one, in cm. */
-const GAP = 0.3
 
 /** Where each book stands, in drawing units. */
 export function placeBooks(rack: Rack, level: number) {

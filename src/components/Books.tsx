@@ -1,5 +1,6 @@
 import { placeBooks, spineUrl } from '../books'
 import { CM, type Rack } from '../racks'
+import { DrawnSpine } from './DrawnSpine'
 
 interface Props {
   rack: Rack
@@ -56,7 +57,7 @@ export function Books({ rack, level, active, matches, shown, lit, selected, onSe
         >
           {active && <title>{book.title}</title>}
           <rect {...place} fill="#0d0a08" />
-          <image {...place} href={spineUrl(book)} preserveAspectRatio="none" />
+          {book.photo ? <image {...place} href={spineUrl(book)} preserveAspectRatio="none" /> : <DrawnSpine book={book} place={place} />}
           <rect {...place} fill="url(#round)" />
         </g>
       ))}
