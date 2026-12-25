@@ -11,12 +11,14 @@ import { ListMenu } from './components/ListMenu'
 import { PriceTags } from './components/PriceTags'
 import { RackBack, RackFront } from './components/Rack'
 import { Room } from './components/Room'
+import { Toys } from './components/Toys'
 import { ShelfLabels } from './components/ShelfLabels'
 import { ShelfPanel, type Panel } from './components/ShelfPanel'
 import { NO_FILTERS, findComics, isFiltering } from './filters'
 import { WhatToRead } from './components/WhatToRead'
 import type { List } from './lists'
 import { LAST_LEVEL, RACKS } from './racks'
+import { toysOn } from './toys'
 import { useCamera, type View } from './useCamera'
 
 const NO_BOOKS: Book[] = []
@@ -146,9 +148,10 @@ export default function App() {
         {RACKS.map((r) => (
           <RackFront key={r.id} rack={r} />
         ))}
+        <Toys />
         {rack !== null && level !== null && <PriceTags rack={RACKS[rack]} level={level} matches={matches} shown={shown} />}
         <ShelfLabels view={view} panel={panel} onOpen={openPanel} />
-        {rack !== null && level !== null && !books.length && <EmptyShelf rack={RACKS[rack]} level={level} line={rack * 3 + level} />}
+        {rack !== null && level !== null && !books.length && !toysOn(RACKS[rack], level).length && <EmptyShelf rack={RACKS[rack]} level={level} line={rack * 3 + level} />}
         {pulled && book !== null && <SoundEffect key={pulled.book.id} n={book} x={pulled.place.x + pulled.place.width / 2} y={pulled.place.y + 26} />}
       </svg>
       <FilterMenu

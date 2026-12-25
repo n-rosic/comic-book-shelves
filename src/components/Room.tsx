@@ -16,12 +16,12 @@ const RAYS = Array.from({ length: 18 }, (_, i) => {
   return `M836 1150L${836 + 8000 * Math.cos(a)} ${1150 + 8000 * Math.sin(a)}L${836 + 8000 * Math.cos(b)} ${1150 + 8000 * Math.sin(b)}Z`
 }).join('')
 
-/** The title painted on the wall above the racks. */
+/** The title painted on the wall, above the toys on top of the racks. */
 function Masthead({ visible }: { visible: boolean }) {
   return (
     <g className="masthead" opacity={visible ? 1 : 0} aria-hidden="true">
-      <text x={837} y={499} className="shadow">My comic shelves</text>
-      <text x={830} y={492}>My comic shelves</text>
+      <text x={837} y={377} className="shadow">My comic shelves</text>
+      <text x={830} y={370}>My comic shelves</text>
     </g>
   )
 }

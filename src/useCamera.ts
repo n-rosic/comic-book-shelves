@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { FOOT, RACKS, levelBox } from './racks'
+import { toysOn } from './toys'
 
 /** What the viewer is looking at: everything, one rack, one level of a rack, or one book on it. */
 export interface View {
@@ -52,12 +53,14 @@ function boxFor({ rack, level, book }: View, leftMenu: LeftMenu, rightMenu: bool
   if (rack === null) {
     // on a narrow screen "What to read?" and the cost stand in a second row
     const buttons = window.innerWidth > 760 ? 76 : 138
-    return [0, 340, 1659, Math.max(1925, FOOT - 320 + (buttons * 1659) / window.innerWidth)]
+    return [0, 225, 1659, Math.max(2040, FOOT - 205 + (buttons * 1659) / window.innerWidth)]
   }
   const r = RACKS[rack]
   if (level === null) return [r.x0 - 30, 350, r.x1 - r.x0 + 60, 1905]
   const top = level ? r.boards[level - 1] : levelBox(r, 0).y
-  return fitLevel(r.x0 - 14, top - 8, r.x1 - r.x0 + 28, r.boards[level] - top + 36, book !== null, leftMenu, rightMenu)
+  // a toy may stick out past its rack
+  const right = Math.max(r.x1, ...toysOn(r, level).map(({ place }) => place.x + place.width))
+  return fitLevel(r.x0 - 14, top - 8, right - r.x0 + 28, r.boards[level] - top + 36, book !== null, leftMenu, rightMenu)
 }
 
 /** Moves the SVG's viewBox to the current view. It bypasses React state so a zoom renders nothing. */

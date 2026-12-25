@@ -31,7 +31,7 @@ Adding a level: photos in `photos/`, spine corners in `data/shelves/<rack>-<leve
 - [ ] (works; the Goodreads part needs a new export) Add a new comic by hand between two others: press the number on a shelf. It is kept in that browser (`src/added.ts`); "Copy the list" gives the text for adding it to `data/shelf-order.json`, for everyone. New Goodreads comics and reading status come in with `tools/import-goodreads.py`
 - [x] Notes for each shelf: a small "n" on its metal edge opens all its comics in order, first to last, with Goodreads names; new comics are added automatically (easy)
 - [x] Price above every spine on a zoomed-in level, for the prices known so far (`src/components/PriceTags.tsx`)
-- [ ] Toys copied and placed on the shelves (medium)
+- [ ] (the four LEGO sets on top of the left rack are done, 25 December; Agent Scully in her X-Files box is still missing, she needs a photo of the whole box) Toys copied and placed on the shelves. Photos in `photos/`, outlines and places in cm in `data/toys.json`, then `tools/cut-toys.py`
 - [x] View shelves by collection: Marvel, DC, Vertigo... This is "Original publisher" in the left menu, also shown on the comic's card. Goodreads doesn't have it, so it is in `data/original-publishers.json` (comic id: publisher), filled in from general knowledge on 25 December 2026 and only partly checked. 7 comics are not known yet; a new comic needs a line there
 
 ## Comic details

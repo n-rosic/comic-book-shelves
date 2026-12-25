@@ -1,5 +1,6 @@
 import { booksOn, priceLabel } from '../books'
 import { COST } from '../lists'
+import { toysOn } from '../toys'
 import { LAST_LEVEL, RACKS, levelLabel } from '../racks'
 import type { View } from '../useCamera'
 
@@ -33,6 +34,7 @@ export function LevelStepper({ view, onChange }: Props) {
   const { rack, level } = view
   if (rack === null || level === null) return null
   const count = booksOn(RACKS[rack], level).length
+  const toys = toysOn(RACKS[rack], level).length
   return (
     <nav className="step" aria-label="Step between levels">
       <button
@@ -45,7 +47,7 @@ export function LevelStepper({ view, onChange }: Props) {
       </button>
       <output aria-live="polite">
         {levelLabel(RACKS[rack], level)}
-        <small>{count ? `${count} comics` : 'No comics yet'}</small>
+        <small>{count ? `${count} comics` : toys ? `${toys} toys` : 'No comics yet'}</small>
       </output>
       <button
         type="button"
