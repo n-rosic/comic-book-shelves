@@ -6,9 +6,11 @@ Reads data/toys.json: each toy with its photo, the part of the photo it is in
 "rack" says otherwise) and "cm", its own width. macOS finds the outline; "keep"
 and "remove" are shapes, in pixels of the crop, that correct it by hand. "body" is
 where the toy itself starts and ends in the crop, without figures beside it, and
-"glass" are see-through parts. "flatten" is for photos taken from above, where the
-back corners stand higher than the front: below that height the toy is stretched
-until its bottom is one straight line. Writes public/toys/ and src/toys.json.
+"glass" are see-through parts. "floor" is the line where the
+toy touches the shelf, made straight; "flatten" is for photos taken from above: only
+the part below that height is stretched to do it. "paint" covers reflections with the
+color of another place ("like").
+Writes public/toys/ and src/toys.json.
 """
 import io, json, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -28,22 +30,19 @@ def shapes(size, polygons):
     return mask
 
 
-def flatten(image, start, end, top):
-    """Stretch every column below `top` so that the bottom of the toy becomes straight."""
+def level(image, floor, top):
+    """Move every column so that the line `floor` along the bottom of the toy becomes straight,
+    and cut off what is below it. With `top`, only the part below that height is stretched."""
     pixels = np.asarray(image).astype(float)
-    solid = pixels[..., 3] > 128
-    height, width = solid.shape
-    bottom = height - 1 - solid[::-1].argmax(0).astype(float)
-    # the rounded ends, and figures beside the toy, follow the corner next to them
-    inset = 45
-    bottom[: start + inset] = bottom[start + inset]
-    bottom[end - inset :] = bottom[end - inset]
-    around = 30
-    padded = np.pad(bottom, around, mode="edge")
-    bottom = np.convolve(padded, np.ones(2 * around + 1) / (2 * around + 1), "valid")
-    floor = bottom.max()
-    y = np.arange(height)[:, None]
-    source = np.where(y > top, top + (y - top) * (bottom - top) / (floor - top), y).clip(0, height - 1.001)
+    height, width = pixels.shape[:2]
+    line = np.interp(np.arange(width), *zip(*floor))
+    end = line.max()
+    y = np.arange(int(end) + 1)[:, None]
+    if top is None:
+        source = y - end + line
+    else:
+        source = np.where(y > top, top + (y - top) * (line - top) / (end - top), y)
+    source = source.clip(0, height - 1.001)
     row = source.astype(int)
     part = (source - row)[..., None]
     column = np.arange(width)[None, :]
@@ -70,14 +69,17 @@ def cut(toy, tmp, finder):
         wall = Image.fromarray((wall * 255).astype("uint8")).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(13))
         keep = ImageChops.subtract(keep, wall)
     glass = shapes(photo.size, toy.get("glass", []))
+    for spot in toy.get("paint", []):
+        color = tuple(int(v) for v in np.median(np.asarray(photo.crop(spot["like"])).reshape(-1, 3), axis=0))
+        area = shapes(photo.size, [spot["shape"]]).filter(ImageFilter.GaussianBlur(1.5))
+        photo.paste(color, mask=area)
     # a hair smaller, so no wall is left along the edge
     keep = keep.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(1.2))
     keep = Image.composite(Image.new("L", photo.size, 150), keep, glass)
     photo = photo.point(lambda v: min(255, round(v * LIGHT)))
     photo.putalpha(keep)
-    if "flatten" in toy:
-        box = keep.point(lambda v: 255 if v > 40 else 0).getbbox()
-        photo = flatten(photo, *toy.get("body", (box[0], box[2])), toy["flatten"])
+    if "floor" in toy:
+        photo = level(photo, toy["floor"], toy.get("flatten"))
         keep = photo.getchannel("A")
     left, top, right, bottom = keep.point(lambda v: 255 if v > 40 else 0).getbbox()
     start, end = toy.get("body", (left, right))
