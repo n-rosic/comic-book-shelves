@@ -15,4 +15,4 @@ export type List = { name: string; comics: Comic[] }
 const prices = ALL.map((comic) => infoOf(comic).rsd).filter((rsd) => rsd !== null)
 
 /** What the collection cost, from the prices known so far. */
-export const COST = { rsd: prices.reduce((sum, rsd) => sum + rsd, 0), known: prices.length, total: ALL.length }
+export const COST = { rsd: prices.reduce((sum, rsd) => sum + rsd, 0) }

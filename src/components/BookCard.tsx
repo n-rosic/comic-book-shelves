@@ -100,7 +100,7 @@ export function BookDetails({ book, spine }: { book: BookInfo; spine: boolean })
         <h3>This edition</h3>
         <Facts
           facts={[
-            ['Format', [book.pages && `${book.pages} pages`, book.binding].filter(Boolean).join(', ')],
+            ['Format', [book.pages && `${book.pages} pages`, book.binding?.toLowerCase()].filter(Boolean).join(', ')],
             ['Published', [longDate(book.published) ?? book.year, book.publisher && `by ${book.publisher}`].filter(Boolean).join(' ')],
             ['Edition', edition && [edition.name, edition.number].filter(Boolean).join(' ')],
             ['Size', book.size],

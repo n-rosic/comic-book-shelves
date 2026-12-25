@@ -105,7 +105,7 @@ function AddComic({ rack, level }: Pick<Props, 'rack' | 'level'>) {
         <label>
           Put it after
           <select value={after} onChange={(e) => setAfter(e.target.value)}>
-            <option value="">Nothing, it goes first</option>
+            <option value="">nothing, it goes first</option>
             {books.map(({ id, title }, i) => (
               <option key={id} value={id}>
                 {i + 1}. {title}

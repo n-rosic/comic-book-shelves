@@ -43,7 +43,7 @@ export const RACKS: Rack[] = SPECS.map(({ id, name, cm, holes }, i) => {
 export const LAST_LEVEL = 7
 
 export const levelLabel = (rack: Rack, level: number) =>
-  `${rack.name} rack, ${level ? `level ${level} of ${LAST_LEVEL}` : 'top'}`
+  `${rack.name.toLowerCase()} rack, ${level ? `level ${level} of ${LAST_LEVEL}` : 'top'}`
 
 /** The open space above a board. */
 export function levelBox(rack: Rack, level: number) {

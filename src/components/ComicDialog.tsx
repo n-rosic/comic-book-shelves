@@ -8,7 +8,7 @@ interface Props {
   /** The comic to show; null keeps the dialog closed. */
   comic: Comic | null
   label: string
-  /** A line in the yellow box above the details. */
+  /** A line above the details. */
   caption?: string
   onClose: () => void
   onShow: (view: View) => void

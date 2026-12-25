@@ -65,7 +65,7 @@ function Options({ category, filters, onChange }: { category: Category } & Pick<
           onChange={(e) => setSearch(e.target.value)}
         />
       )}
-      <ul>
+      <ul data-category={category}>
         {shown.map(({ value, count }) => (
           <li key={value}>
             <label>
@@ -75,7 +75,7 @@ function Options({ category, filters, onChange }: { category: Category } & Pick<
             </label>
           </li>
         ))}
-        {!shown.length && <li className="none">Nothing found. It must be wearing a mask.</li>}
+        {!shown.length && <li className="none">Nothing found</li>}
       </ul>
     </>
   )
@@ -151,7 +151,7 @@ function Results({ found, rated, onOpen }: { found: Comic[]; rated: boolean; onO
           </li>
         )
       })}
-      {!found.length && <li className="none">No match. Even the world's greatest detective gave up.</li>}
+      {!found.length && <li className="none">No match. Try fewer filters.</li>}
     </ul>
   )
 }

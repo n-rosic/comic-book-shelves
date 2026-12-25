@@ -15,7 +15,7 @@ type Box = [x: number, y: number, width: number, height: number]
 /** Space the comic card takes from the shelf. Matches the .card sizes in index.css. */
 function cardSpace() {
   const { innerWidth, innerHeight } = window
-  if (innerWidth > 1000) return { top: 24, side: 548 }
+  if (innerWidth > 1000) return { top: 24, side: 468 }
   if (innerWidth > 640) return { top: 386, side: 0 }
   return { top: Math.min(400, Math.max(240, innerHeight - 400)) + 78, side: 0 }
 }
@@ -24,8 +24,8 @@ function cardSpace() {
 export type LeftMenu = 'filters' | 'panel' | null
 
 /** Space an open menu and a shelf's panel take. Matches .menu, .filters, .lists and .notes in index.css. */
-const MENU = 292
-const PANEL = 356
+const MENU = 252
+const PANEL = 316
 /** With less room than this for the shelf, the left menu lies over it. */
 const MIN_SHELF = 400
 

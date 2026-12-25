@@ -66,9 +66,6 @@ export function Cost() {
   return (
     <p className="cost">
       Cost: <strong>{priceLabel(COST)}</strong>
-      <small>
-        {COST.known} of {COST.total} prices known
-      </small>
     </p>
   )
 }

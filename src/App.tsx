@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useAdded } from './added'
-import { booksOn, findBook, placeBooks, type Book } from './books'
+import { booksOn, findBook, type Book } from './books'
 import { BookCard } from './components/BookCard'
-import { SoundEffect } from './components/Burst'
 import { Cost, LevelStepper, RackPicker } from './components/Controls'
 import { Defs } from './components/Defs'
-import { EmptyShelf } from './components/EmptyShelf'
 import { FilterMenu } from './components/FilterMenu'
 import { ListMenu } from './components/ListMenu'
 import { PriceTags } from './components/PriceTags'
@@ -18,7 +16,6 @@ import { NO_FILTERS, findComics, isFiltering } from './filters'
 import { WhatToRead } from './components/WhatToRead'
 import type { List } from './lists'
 import { LAST_LEVEL, RACKS } from './racks'
-import { toysOn } from './toys'
 import { useCamera, type View } from './useCamera'
 
 const NO_BOOKS: Book[] = []
@@ -44,7 +41,6 @@ export default function App() {
   const shown = useMemo(() => (list && list.name !== 'All' ? new Set(list.comics.map(({ id }) => id)) : null), [list])
   const { rack, level, book } = view
   const books = rack === null || level === null ? NO_BOOKS : booksOn(RACKS[rack], level)
-  const pulled = rack === null || level === null || book === null ? undefined : placeBooks(RACKS[rack], level)[book]
   const near = level !== null
   const [panel, setPanel] = useState<Panel | null>(null)
   // the panel belongs to one level, so it closes when the view moves to another
@@ -128,7 +124,7 @@ export default function App() {
         onClick={() => rack !== null && setView(EVERYTHING)}
       >
         <Defs />
-        <Room masthead={rack === null} />
+        <Room />
         {/* every rack's back is painted before any rack's front */}
         {RACKS.map((r, i) => (
           <RackBack
@@ -151,8 +147,6 @@ export default function App() {
         <Toys />
         {rack !== null && level !== null && <PriceTags rack={RACKS[rack]} level={level} matches={matches} shown={shown} />}
         <ShelfLabels view={view} panel={panel} onOpen={openPanel} />
-        {rack !== null && level !== null && !books.length && !toysOn(RACKS[rack], level).length && <EmptyShelf rack={RACKS[rack]} level={level} line={rack * 3 + level} />}
-        {pulled && book !== null && <SoundEffect key={pulled.book.id} n={book} x={pulled.place.x + pulled.place.width / 2} y={pulled.place.y + 26} />}
       </svg>
       <FilterMenu
         // zooming in or out also closes its sections

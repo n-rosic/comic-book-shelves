@@ -1,5 +1,3 @@
-import { DOTS, HALFTONE } from './halftone'
-
 type Stop = [offset: number, color: string, opacity?: number]
 
 function Gradient({ id, across = false, stops }: { id: string; across?: boolean; stops: Stop[] }) {
@@ -16,16 +14,18 @@ function Gradient({ id, across = false, stops }: { id: string; across?: boolean;
 export function Defs() {
   return (
     <defs>
-      <Gradient id="lip" stops={[[0, '#dfe3e4'], [0.3, '#b4babd'], [0.75, '#8d9497'], [1, '#666c70']]} />
-      <Gradient id="post" across stops={[[0, '#d3d8da'], [0.18, '#aeb4b7'], [0.7, '#9aa1a4'], [1, '#6f7579']]} />
-      <Gradient id="rear" across stops={[[0, '#7f8588'], [1, '#575c5f']]} />
-      <Gradient id="under" stops={[[0, '#3f4447'], [1, '#777e81']]} />
-      <Gradient id="deck" stops={[[0, '#7d8487'], [1, '#c3c9cb']]} />
-      <Gradient id="shade" stops={[[0, '#120d0a', 0.5], [0.4, '#120d0a', 0.22], [1, '#120d0a', 0.1]]} />
+      <Gradient id="rear" across stops={[[0, '#a2a8aa'], [0.5, '#858b8d'], [1, '#64696b']]} />
+      <Gradient id="under" stops={[[0, '#2c2f31'], [0.6, '#54595b'], [1, '#7d8486']]} />
+      <Gradient id="deck" stops={[[0, '#6f7577'], [0.5, '#a5abad'], [1, '#d0d5d6']]} />
+      <Gradient id="shade" stops={[[0, '#17120e', 0.52], [0.3, '#17120e', 0.22], [1, '#17120e', 0.1]]} />
       <Gradient id="drop" stops={[[0, '#000', 0.45], [1, '#000', 0]]} />
       <Gradient id="round" across stops={[[0, '#000', 0.35], [0.12, '#fff', 0.07], [0.8, '#000', 0], [1, '#000', 0.4]]} />
       <Gradient id="contact" stops={[[0, '#000', 0], [1, '#000', 0.5]]} />
-      <Gradient id="plank" stops={[[0, 'var(--floor2)'], [0.35, 'var(--floor)'], [1, 'var(--floor)']]} />
+      <Gradient id="skirting" stops={[[0, 'var(--base)'], [0.05, '#fff'], [0.1, 'var(--base)'], [0.2, 'var(--base)'], [0.23, 'var(--base2)'], [0.28, 'var(--base)'], [0.92, 'var(--base)'], [1, 'var(--base2)']]} />
+      <Gradient id="fold" across stops={[[0, '#fff', 0.55], [0.05, '#fff', 0.12], [0.12, '#fff', 0], [0.86, '#000', 0], [0.95, '#000', 0.14], [1, '#000', 0.42]]} />
+      <Gradient id="edge" stops={[[0, '#fff', 0.85], [0.08, '#fff', 0.25], [0.16, '#fff', 0], [0.78, '#000', 0], [0.92, '#000', 0.2], [1, '#000', 0.5]]} />
+      <Gradient id="side" across stops={[[0, '#000', 0.4], [1, '#000', 0]]} />
+      <Gradient id="mirror" stops={[[0, '#d9dde0', 0.35], [1, '#d9dde0', 0]]} />
       <radialGradient id="lamp" gradientUnits="userSpaceOnUse" cx="836" cy="250" r="1500">
         <stop offset="0" stopColor="var(--glow)" />
         <stop offset="1" stopColor="var(--glow)" stopOpacity="0" />
@@ -34,14 +34,8 @@ export function Defs() {
         <stop offset="0" stopColor="#f7f9f9" />
         <stop offset="1" stopColor="#82898c" />
       </radialGradient>
-      <pattern id="halftone" y={HALFTONE.y} width={HALFTONE.width} height={HALFTONE.height} patternUnits="userSpaceOnUse">
-        {DOTS.map(({ x, y, r }) => (
-          <circle key={`${x} ${y}`} cx={x} cy={y} r={r} fill="var(--dot)" />
-        ))}
-      </pattern>
-      <pattern id="zinc" width="58" height="46" patternUnits="userSpaceOnUse">
-        <path d="M0 0l17 5 8 14-15 9L0 20zM30 24l19-8 9 12-12 16-14-5z" fill="#fff" opacity=".08" />
-        <path d="M25 0l20 3 4 11-19 8zM4 30l15-4 9 12-12 8H0z" fill="#20282c" opacity=".05" />
+      <pattern id="plaster" width="640" height="640" patternUnits="userSpaceOnUse">
+        <image href={`${import.meta.env.BASE_URL}room/wall.webp`} width="640" height="640" />
       </pattern>
       <filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
         <feGaussianBlur stdDeviation="16" />

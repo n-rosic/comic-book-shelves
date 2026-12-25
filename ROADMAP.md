@@ -62,7 +62,8 @@ Adding a level: photos in `photos/`, spine corners in `data/shelves/<rack>-<leve
 
 - [x] Icon: a metal gray rectangle with two vertical lines inside, like the three racks: 80/100/80 cm (`public/favicon.svg`)
 
-- [x] Comic style around the shelves: dotted wall with rays, title above the racks, thick black outlines, a "POW!" when a comic is chosen, a spider with a joke on empty levels, a funny line above each "What to read?" pick. The racks and spines stay realistic. The jokes are in `src/components/EmptyShelf.tsx`, `WhatToRead.tsx` and `Burst.tsx`
+- [x] Technical style on the controls (25 December, instead of the comic lettering, "POW!" and the spider): no title on the wall, small typewriter text (Courier Prime) in small letters, capitals only in names and titles, no boxes around text: it stands on the wall and the floor, with a soft haze behind it only over the comics. Buttons get taller on touch screens (`--tap`)
+- [x] The room and the racks are as real as possible (25 December, after the owner's first photo): white plaster wall, white skirting board, pine floor with knots, steel cut from the photos, and slots that lean left and right in turn. The textures are in `public/room/`, made by `tools/make-textures.py`
 
 ## Decided
 
