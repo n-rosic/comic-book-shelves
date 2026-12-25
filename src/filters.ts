@@ -82,8 +82,8 @@ function valuesOf(comic: Comic): Record<Category, string[]> {
   return {
     // only the original author, the one Goodreads shows in a list of books
     authors: people.slice(0, 1).map((p) => p.name),
-    // Goodreads roles are typed by hand, e.g. "Illustator"
-    illustrators: [...new Set(people.filter((p) => /illust|artist|pencil|ink/i.test(p.role)).map((p) => p.name))],
+    // colorists too, but no letterers, editors or introductions; Goodreads roles are typed by hand, e.g. "Illustator"
+    illustrators: [...new Set(people.filter((p) => /illust|artist|pencil|ink|colou?r/i.test(p.role)).map((p) => p.name))],
     cover: [comic.binding === 'Paperback' ? 'Softcover' : comic.binding],
     original: originals.length ? originals : [UNKNOWN],
     publisher: comic.publisher.split(' / '),
