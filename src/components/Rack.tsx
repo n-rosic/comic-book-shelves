@@ -35,20 +35,34 @@ function Slots({ x, rear = false }: { x: number; rear?: boolean }) {
   )
 }
 
-const hexagon = (x: number, y: number, r: number) =>
-  `M${[0, 1, 2, 3, 4, 5]
-    .map((i) => (i * Math.PI) / 3 + 0.3)
-    .map((a) => `${x + r * Math.cos(a)} ${y + r * Math.sin(a)}`)
-    .join('L')}Z`
+const BOLT = 5.6
 
-function Bolt({ x, y }: { x: number; y: number }) {
+/** Corners of a hexagon; every bolt stopped turning at its own angle. */
+const corners = (turn: number) =>
+  Array.from({ length: 6 }, (_, i) => {
+    const a = (i * Math.PI) / 3 + turn
+    return [BOLT * Math.cos(a), BOLT * Math.sin(a)]
+  })
+
+/** A flat zinc bolt head like the owner's: a round face, bevelled corners and a thin side, in the steel of the posts. */
+function Bolt({ x, y, turn }: { x: number; y: number; turn: number }) {
+  const points = corners(turn)
+  const head = `M${points.map((p) => p.join(' ')).join('L')}Z`
   return (
-    <>
-      <path d={hexagon(x + 1.2, y + 1.9, 5.8)} fill="#1c1e1f" opacity=".5" />
-      <path d={hexagon(x, y, 5.5)} fill="#7d8486" stroke="#4d5355" strokeWidth=".5" />
-      <path d={hexagon(x - 0.3, y - 0.4, 4.7)} fill="url(#bolt)" />
-      <circle cx={x - 0.3} cy={y - 0.4} r="3.4" fill="none" stroke="#8f9698" strokeWidth=".45" />
-    </>
+    <g transform={`translate(${x} ${y})`}>
+      <circle cx="1.3" cy="2" r="8" fill="url(#bolt-shadow)" />
+      {/* the side of the head, seen a little from above */}
+      <path d={head} fill="#565c5e" stroke="#565c5e" strokeWidth=".5" strokeLinejoin="round" transform="translate(.5 1)" />
+      <path d={head} fill="url(#zinc)" stroke="#6d7375" strokeWidth=".3" strokeLinejoin="round" />
+      {points.map(([px, py], i) => {
+        const [qx, qy] = points[(i + 1) % 6]
+        // the light comes from the upper left: 1 faces it, -1 faces away
+        const light = -((px + qx) * 0.55 + (py + qy) * 0.83) / (BOLT * 1.74)
+        return <path key={i} d={`M0 0L${px} ${py}L${qx} ${qy}Z`} fill={light > 0 ? '#fff' : '#000'} opacity={Math.abs(light) * (light > 0 ? 0.55 : 0.42)} />
+      })}
+      <circle r={BOLT * 0.84} fill="url(#zinc)" />
+      <circle r={BOLT * 0.84} fill="url(#bolt-face)" stroke="#5c6264" strokeOpacity=".45" strokeWidth=".3" />
+    </g>
   )
 }
 
@@ -171,8 +185,8 @@ function FrontPost({ x, boards }: { x: number; boards: number[] }) {
       <rect x={x} y={HEAD} width={POST_WIDTH} height={POST_HEIGHT} fill="url(#fold)" />
       <rect x={x} y={HEAD} width={POST_WIDTH} height={1.2} fill="#fff" opacity=".7" />
       <Slots x={x} />
-      {boards.map((y) => (
-        <Bolt key={y} x={x + POST_WIDTH * 0.48} y={y + LIP / 2 + 2.4} />
+      {boards.map((y, n) => (
+        <Bolt key={y} x={x + POST_WIDTH * 0.48} y={y + LIP / 2 + 2.4} turn={(x * 0.37 + n * 0.61) % (Math.PI / 3)} />
       ))}
     </>
   )

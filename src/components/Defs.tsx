@@ -30,10 +30,18 @@ export function Defs() {
         <stop offset="0" stopColor="var(--glow)" />
         <stop offset="1" stopColor="var(--glow)" stopOpacity="0" />
       </radialGradient>
-      <radialGradient id="bolt" cx=".35" cy=".3">
-        <stop offset="0" stopColor="#f7f9f9" />
-        <stop offset="1" stopColor="#82898c" />
+      <radialGradient id="bolt-shadow">
+        <stop offset=".55" stopColor="#15181a" stopOpacity=".6" />
+        <stop offset="1" stopColor="#15181a" stopOpacity="0" />
       </radialGradient>
+      <linearGradient id="bolt-face" x1=".2" y1="0" x2=".8" y2="1">
+        <stop offset="0" stopColor="#fff" stopOpacity=".2" />
+        <stop offset="1" stopColor="#000" stopOpacity=".14" />
+      </linearGradient>
+      {/* the steel of the posts, for the bolts; from the middle of the picture, so it doesn't line up with the post behind */}
+      <pattern id="zinc" width="16" height="16" x="-8" y="-8" patternUnits="userSpaceOnUse">
+        <image href={`${import.meta.env.BASE_URL}room/post.webp`} x="-4" y="-160" width="24.128" height="377" preserveAspectRatio="none" />
+      </pattern>
       <pattern id="plaster" width="640" height="640" patternUnits="userSpaceOnUse">
         <image href={`${import.meta.env.BASE_URL}room/wall.webp`} width="640" height="640" />
       </pattern>
