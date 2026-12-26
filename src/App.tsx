@@ -160,7 +160,7 @@ export default function App() {
         {RACKS.map((r) => (
           <RackFront key={r.id} rack={r} />
         ))}
-        <Toys />
+        <Toys view={view} />
         {rack !== null && level !== null && <PriceTags rack={RACKS[rack]} level={level} matches={matches} shown={shown} />}
         <ShelfLabels view={view} panel={panel} onOpen={openPanel} />
       </svg>
