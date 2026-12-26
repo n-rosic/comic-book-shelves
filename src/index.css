@@ -135,7 +135,7 @@ dd{margin:0;color:#4f4f4d;overflow-wrap:anywhere}
 .lists li.lit{background:var(--tint)}
 .lists li .info{position:absolute;top:0;right:0;width:44px;padding:0;text-align:center;color:inherit;font:500 14px/1 var(--mono)}
 .lists li button:focus-visible{outline-offset:-3px}
-.cost{position:absolute;right:14px;bottom:14px;margin:0;padding:5px 10px;font-size:13px;line-height:16px;font-weight:500;white-space:nowrap}
+.cost{position:absolute;right:14px;bottom:14px;margin:0;padding:5px 10px;font-size:14px;line-height:calc(var(--tap) - 6px);font-weight:500;white-space:nowrap}
 .cost strong{font-weight:inherit}
 .prices .sticker{fill:#f3f3f2;stroke:#0004;stroke-width:.2}
 .prices .lines{fill:none;stroke:#e0474c;stroke-width:.35}
@@ -177,8 +177,8 @@ button.pick img{flex:none;width:60px;height:60px;border-radius:50%}
 #root:not(:has(.step)) .cost{isolation:isolate}
 #root:not(:has(.step)) .cost::before{content:"";position:absolute;inset:4px;z-index:-1;background:var(--wood);opacity:.85;filter:blur(6px)}
 /* typewriter letters are wide: on a phone the price takes a line of its own */
-@media(max-width:760px){.cost{font-size:12px}.cost strong{display:block}button.pick{gap:8px;padding-right:0}}
-@media(max-width:389px){.cost{font-size:11px}button.pick{gap:6px}button.pick img{width:38px;height:38px}}
+@media(max-width:760px){.cost{line-height:16px}.cost strong{display:block}button.pick{gap:8px;padding-right:0}}
+@media(max-width:389px){button.pick{gap:6px}button.pick img{width:38px;height:38px}}
 @media(max-width:350px){button.pick{white-space:normal;width:120px;text-align:left}}
 /* The search bar, between the two menu buttons: only a word like them, until it is used. */
 .search{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:3;width:90px}
