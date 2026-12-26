@@ -108,3 +108,5 @@ with tempfile.TemporaryDirectory() as name:
             print(toy)
 rows = [json.dumps(done[t["id"]], ensure_ascii=False) for t in toys if t["id"] in done]
 target.write_text("[\n" + ",\n".join(rows) + "\n]\n", "utf-8")
+# the copies for phones
+subprocess.run([sys.executable, ROOT / "tools/make-small.py"], check=True)

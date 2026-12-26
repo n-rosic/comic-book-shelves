@@ -38,6 +38,8 @@ function Slots({ x, rear = false }: { x: number; rear?: boolean }) {
 }
 
 const BOLT = 5.6
+/** Place of the bolts' steel, made by tools/make-shadows.py. */
+const STEEL = { x: -8, y: -8, width: 16, height: 16 }
 
 /** Corners of a hexagon; every bolt stopped turning at its own angle. */
 const corners = (turn: number) =>
@@ -55,14 +57,15 @@ function Bolt({ x, y, turn }: { x: number; y: number; turn: number }) {
       <circle cx="1.3" cy="2" r="8" fill="url(#bolt-shadow)" />
       {/* the side of the head, seen a little from above */}
       <path d={head} fill="#565c5e" stroke="#565c5e" strokeWidth=".5" strokeLinejoin="round" transform="translate(.5 1)" />
-      <path d={head} fill="url(#zinc)" stroke="#6d7375" strokeWidth=".3" strokeLinejoin="round" />
+      <image {...STEEL} href={steel('bolt-head')} transform={`rotate(${(turn * 180) / Math.PI})`} />
+      <path d={head} fill="none" stroke="#6d7375" strokeWidth=".3" strokeLinejoin="round" />
       {points.map(([px, py], i) => {
         const [qx, qy] = points[(i + 1) % 6]
         // the light comes from the upper left: 1 faces it, -1 faces away
         const light = -((px + qx) * 0.55 + (py + qy) * 0.83) / (BOLT * 1.74)
         return <path key={i} d={`M0 0L${px} ${py}L${qx} ${qy}Z`} fill={light > 0 ? '#fff' : '#000'} opacity={Math.abs(light) * (light > 0 ? 0.55 : 0.42)} />
       })}
-      <circle r={BOLT * 0.84} fill="url(#zinc)" />
+      <image {...STEEL} href={steel('bolt-face')} />
       <circle r={BOLT * 0.84} fill="url(#bolt-face)" stroke="#5c6264" strokeOpacity=".45" strokeWidth=".3" />
     </g>
   )

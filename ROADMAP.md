@@ -20,6 +20,8 @@ Photos of shiny black spines: take them from below, looking up, so the shine dis
 
 Adding a level: photos in `photos/`, spine corners in `data/shelves/<rack>-<level>.json`, run `tools/fetch-goodreads.py`, then `tools/cut-spines.py` (Python with Pillow, numpy and opencv-python-headless), and the website finds the new `src/data` file by itself. A comic also needs its place in `data/shelf-order.json`. Sizes and prices typed by the owner go in `data/details.json`.
 
+Speed on phones (26 December): Safari draws the whole room again after every move, so nothing in it may be slow. No SVG blur filters, patterns or blend modes; soft shadows and the bolts' steel are ready pictures from `tools/make-shadows.py`. Phones get small copies of the spines, toys and floor from `public/small/`, made by `tools/make-small.py` (the cutting tools run it by themselves).
+
 ## Shelves and books
 
 - [x] Same racks as the real ones: Bauhaus posts, 62 holes, same distance in holes between boards (check the board positions once more; e.g. from the top board to the next there are 6 free holes)

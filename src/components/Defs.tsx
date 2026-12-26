@@ -39,16 +39,6 @@ export const Defs = memo(function Defs() {
         <stop offset="0" stopColor="#fff" stopOpacity=".2" />
         <stop offset="1" stopColor="#000" stopOpacity=".14" />
       </linearGradient>
-      {/* the steel of the posts, for the bolts; from the middle of the picture, so it doesn't line up with the post behind */}
-      <pattern id="zinc" width="16" height="16" x="-8" y="-8" patternUnits="userSpaceOnUse">
-        <image href={`${import.meta.env.BASE_URL}room/post.webp`} x="-4" y="-160" width="24.128" height="377" preserveAspectRatio="none" />
-      </pattern>
-      <pattern id="plaster" width="640" height="640" patternUnits="userSpaceOnUse">
-        <image href={`${import.meta.env.BASE_URL}room/wall.webp`} width="640" height="640" />
-      </pattern>
-      <filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
-        <feGaussianBlur stdDeviation="16" />
-      </filter>
     </defs>
   )
 })

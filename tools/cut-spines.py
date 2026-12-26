@@ -14,7 +14,7 @@ that light in the room does not make one book greener than the next. Writes the 
 each spine to src/data/<level>.json. The order on the shelf and the details are
 read by the website itself, from data/shelf-order.json and the Goodreads data.
 """
-import io, json, math, sys
+import io, json, math, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import cv2
@@ -136,3 +136,5 @@ with ThreadPoolExecutor(4) as pool:
     books = list(pool.map(cut_book, shelf))
 (ROOT / f"src/data/{level}.json").write_text("[\n" + ",\n".join(map(json.dumps, books)) + "\n]\n", "utf-8")
 print(len(books), "spines,", round(sum(b["width"] for b in books), 1), "cm wide in total")
+# the copies for phones
+subprocess.run([sys.executable, ROOT / "tools/make-small.py"], check=True)

@@ -1,6 +1,7 @@
 import comics from '../data/comics.json'
 import order from '../data/shelf-order.json'
 import { addedComics, type Added } from './added'
+import { imageUrl } from './images'
 import { peopleOf } from './people'
 import { infoOf, type Comic } from './pick'
 import { CM, LAST_LEVEL, POST_WIDTH, RACKS, levelBox, type Rack } from './racks'
@@ -148,7 +149,7 @@ export function findBook(id: string) {
 
 export const coverUrl = (book: BookInfo) => `${import.meta.env.BASE_URL}covers/${book.id}.webp`
 
-export const spineUrl = (book: BookInfo) => `${import.meta.env.BASE_URL}spines/${book.id}.webp`
+export const spineUrl = (book: BookInfo) => imageUrl(`spines/${book.id}.webp`)
 
 const RSD_PER_EUR = 117.2
 const euros = new Intl.NumberFormat('en', { style: 'currency', currency: 'EUR' })

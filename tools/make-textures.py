@@ -129,8 +129,8 @@ def floor():
 def wall():
     n = noise(640, 640, 1.3, 1.3) * 0.8 + noise(640, 640, 3.5, 3.5) + noise(640, 640, 90, 90) * 0.5
     light = np.gradient(n, axis=0) - np.gradient(n, axis=1) * 0.6
-    # gray around the middle, laid over the wall color
-    save(np.repeat((244 + light / light.std() * 2.6 + n * 0.5)[..., None], 3, axis=2), "wall.webp", 80)
+    # in the wall color, --wall in src/index.css
+    save((244 + light / light.std() * 2.6 + n * 0.5)[..., None] * np.array([247, 245, 241]) / 255, "wall.webp", 90)
 
 
 OUT.mkdir(parents=True, exist_ok=True)
