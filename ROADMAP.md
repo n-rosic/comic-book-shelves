@@ -28,6 +28,7 @@ Phone held sideways (26 December): the buttons stand in columns at the sides, so
 
 - [x] Same racks as the real ones: Bauhaus posts, 62 holes, same distance in holes between boards (check the board positions once more; e.g. from the top board to the next there are 6 free holes)
 - [x] Selecting a shelf zooms in on it
+- [x] Search bar at the top (26 December): finds a comic by title, series, original title or people, always in the whole collection, and opens it on its shelf (`src/search.ts`, `src/components/Search.tsx`)
 - [x] Zoomed in on one shelf, the filters, My comics, "What to read?" and the cost are only about its comics (26 December); from further away, also with one rack chosen, they are about the whole collection
 - [ ] Cut spines from the photos and put them on the shelves, so it looks exactly like the real ones (medium to hard)
 - [ ] Front photos of the comics with the Sony camera, used together with the spines (easy to add, slow to photograph)

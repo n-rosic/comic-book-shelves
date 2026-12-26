@@ -9,6 +9,7 @@ import { ListMenu } from './components/ListMenu'
 import { PriceTags } from './components/PriceTags'
 import { RackBack, RackFront } from './components/Rack'
 import { Room } from './components/Room'
+import { Search } from './components/Search'
 import { Toys } from './components/Toys'
 import { ShelfLabels } from './components/ShelfLabels'
 import { ShelfPanel, type Panel } from './components/ShelfPanel'
@@ -220,6 +221,13 @@ export default function App() {
           onClose={() => select(null)}
         />
       )}
+      <Search
+        onShow={(next) => {
+          setLit(null)
+          setPanel(null)
+          setView(next)
+        }}
+      />
       <WhatToRead on={on} onShow={setView} />
       <Cost shelf={near ? books : null} />
       <RackPicker view={view} onChange={setView} />

@@ -180,6 +180,27 @@ button.pick img{flex:none;width:60px;height:60px;border-radius:50%}
 @media(max-width:760px){.cost{font-size:12px}.cost strong{display:block}button.pick{gap:8px;padding-right:0}}
 @media(max-width:389px){.cost{font-size:11px}button.pick{gap:6px}button.pick img{width:38px;height:38px}}
 @media(max-width:350px){button.pick{white-space:normal;width:120px;text-align:left}}
+/* The search bar, between the two menu buttons: only a word like them, until it is used. */
+.search{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:3;width:90px}
+.search:focus-within{width:min(260px,calc(100% - 300px))}
+.search input{display:block;width:100%;height:var(--tap);padding:0 10px;font:inherit;color:inherit;background:none;border:0;border-radius:0;text-align:center;text-overflow:ellipsis}
+.search input::placeholder{text-transform:lowercase;color:inherit;opacity:.6}
+.search input:hover{background:var(--tint)}
+#root:has(.step) .search input{background:var(--mist)}
+#root .search input:focus{background:var(--bar);text-align:left}
+.search:not(:focus-within) input::-webkit-search-cancel-button{display:none}
+.search input:placeholder-shown::-webkit-search-cancel-button{display:none}
+.search input:focus-visible{outline:none}
+.results{position:absolute;top:100%;left:0;right:0;margin-top:2px;display:flex;flex-direction:column;max-height:min(420px,calc(100dvh - 160px));background:var(--bar);box-shadow:var(--pop)}
+.results ul{list-style:none;margin:0;padding:3px;overflow:auto;overscroll-behavior:contain}
+.results li{min-height:var(--tap);padding:6px 10px;line-height:1.25;overflow-wrap:anywhere;cursor:pointer}
+.results li:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.results li[aria-selected=true]{background:var(--tint);box-shadow:inset 2px 0 var(--hot)}
+.results small{display:block;font-size:12px;line-height:1.4;opacity:.7;text-transform:lowercase}
+.results p{flex:none;margin:0;padding:7px 13px;font-size:12px;opacity:.75;text-transform:lowercase}
+/* between the filters and the card */
+@media(min-width:1001px) and (min-height:501px){#root:has(.card) .search{left:calc(50% - 108px)}#root:has(.card) .search:focus-within{width:min(260px,calc(100% - 740px))}}
+@media(max-width:640px){.search{width:80px}.search input{font-size:16px}.search:focus-within{width:calc(100% - 28px)}.results{max-height:min(420px,45dvh)}}
 /* Phones and tablets: no blur behind the buttons and no pulsing light, both of which make them work all the time. */
 @media(pointer:coarse){:root{--mist:color-mix(in srgb,light-dark(#f7f5f1,#3b3733) 94%,transparent)}#root :is(nav,.toggle,.menu,.cost,button.pick){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
 /* A phone held sideways: the buttons stand in a column on each side, so the shelf gets the whole height. The same condition is in turned.ts. */
@@ -200,4 +221,12 @@ nav output small{font-size:11px}
 .text header{gap:14px}
 dl div{grid-template-columns:104px minmax(0,1fr)}
 #root:has(.card) nav:not(.step){display:none}
+/* in the left column: under the filters, or under the level buttons */
+.search{top:58px;left:6px;transform:none;width:82px}
+#root:has(.step) .search{top:auto;bottom:8px;left:2px;width:62px}
+#root:has(.step) .search:not(:focus-within) input{padding:0}
+#root:has(.filters .menu) .search{display:none}
+.search input{font-size:16px}
+#root .search:focus-within{top:8px;bottom:auto;left:50%;transform:translateX(-50%);width:min(360px,calc(100% - 24px))}
+.results{max-height:calc(100dvh - 70px)}
 }
