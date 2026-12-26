@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { FOOT, RACKS, levelBox } from './racks'
 import { toysOn } from './toys'
+import { isTurned } from './turned'
 
 /** What the viewer is looking at: everything, one rack, one level of a rack, or one book on it. */
 export interface View {
@@ -29,9 +30,18 @@ const PANEL = 316
 /** With less room than this for the shelf, the left menu lies over it. */
 const MIN_SHELF = 400
 
+/** On a phone held sideways the buttons stand in a column on each side, and the card on the right. */
+const COLUMN = 66
+const SIDE_CARD = 336
+
 /** Fits a level into the part of the screen that the buttons and the card leave free. */
 function fitLevel(x: number, y: number, width: number, height: number, card: boolean, leftMenu: LeftMenu, rightMenu: boolean): Box {
   const { innerWidth, innerHeight } = window
+  if (isTurned()) {
+    const roomX = innerWidth - COLUMN - (card ? SIDE_CARD : COLUMN)
+    const scale = Math.min(roomX / width, innerHeight / height)
+    return [x + width / 2 - (COLUMN + roomX / 2) / scale, y + height / 2 - innerHeight / 2 / scale, innerWidth / scale, innerHeight / scale]
+  }
   // on narrow screens the menus lie over the shelf
   const wide = innerWidth > 1000
   const { top, side } = card ? cardSpace() : { top: 24, side: wide && rightMenu ? MENU : 0 }
@@ -51,11 +61,14 @@ function fitLevel(x: number, y: number, width: number, height: number, card: boo
 function boxFor({ rack, level, book }: View, leftMenu: LeftMenu, rightMenu: boolean): Box {
   // The full view leaves floor below the racks for the buttons, however narrow the screen.
   if (rack === null) {
+    // no buttons below the racks there, so they get the whole height
+    if (isTurned()) return [0, 375, 1659, FOOT + 25 - 375]
     // on a narrow screen "What to read?" and the cost stand in a second row
     const buttons = window.innerWidth > 760 ? 76 : 138
     return [0, 225, 1659, Math.max(2040, FOOT - 205 + (buttons * 1659) / window.innerWidth)]
   }
   const r = RACKS[rack]
+  if (level === null && isTurned()) return [r.x0 - 30, 375, r.x1 - r.x0 + 60, FOOT + 25 - 375]
   if (level === null) return [r.x0 - 30, 350, r.x1 - r.x0 + 60, 1905]
   const top = level ? r.boards[level - 1] : levelBox(r, 0).y
   // a toy may stick out past its rack

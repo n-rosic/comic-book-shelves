@@ -22,6 +22,8 @@ Adding a level: photos in `photos/`, spine corners in `data/shelves/<rack>-<leve
 
 Speed on phones (26 December): Safari draws the whole room again after every move, so nothing in it may be slow. No SVG blur filters, patterns or blend modes; soft shadows and the bolts' steel are ready pictures from `tools/make-shadows.py`. Phones get small copies of the spines, toys and floor from `public/small/`, made by `tools/make-small.py` (the cutting tools run it by themselves).
 
+Phone held sideways (26 December): the buttons stand in columns at the sides, so the shelf gets the whole height, the prices lie flat and the comic card is on the right. Upright stays as it was. The condition is in `src/turned.ts` and at the end of `src/index.css`.
+
 ## Shelves and books
 
 - [x] Same racks as the real ones: Bauhaus posts, 62 holes, same distance in holes between boards (check the board positions once more; e.g. from the top board to the next there are 6 free holes)

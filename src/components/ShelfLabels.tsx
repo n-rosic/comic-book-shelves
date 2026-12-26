@@ -1,6 +1,7 @@
 import type { KeyboardEvent } from 'react'
 import type { Panel } from './ShelfPanel'
 import { LAST_LEVEL, LIP, POST_WIDTH, RACKS, levelLabel, type Rack } from '../racks'
+import { useTurned } from '../turned'
 import type { View } from '../useCamera'
 
 /** Size of a label, in drawing units; it fits on the metal edge of a board. */
@@ -24,8 +25,9 @@ function NotesLabel({ rack, level, active, open, onOpen }: {
   onOpen: () => void
 }) {
   const name = `All comics in order: ${levelLabel(rack, level)}`
-  // on a phone a zoomed-in shelf is still small
-  const scale = active && window.innerWidth <= 640 ? 2 : 1
+  // on an upright phone a zoomed-in shelf is still small
+  const turned = useTurned()
+  const scale = active && !turned && window.innerWidth <= 640 ? 2 : 1
   return (
     <g
       className="label"

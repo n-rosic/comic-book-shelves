@@ -180,3 +180,22 @@ button.pick img{flex:none;width:60px;height:60px;border-radius:50%}
 @media(max-width:350px){button.pick{white-space:normal;width:120px;text-align:left}}
 /* Phones and tablets: no blur behind the buttons and no pulsing light, both of which make them work all the time. */
 @media(pointer:coarse){:root{--mist:color-mix(in srgb,light-dark(#f7f5f1,#3b3733) 94%,transparent)}#root :is(nav,.toggle,.menu,.cost,button.pick){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.glow{animation:none;filter:none}}
+/* A phone held sideways: the buttons stand in a column on each side, so the shelf gets the whole height. The same condition is in turned.ts. */
+@media(orientation:landscape) and (max-height:500px) and (min-width:560px) and (pointer:coarse){
+#root nav{left:auto;right:6px;top:58px;bottom:auto;transform:none;flex-direction:column;align-items:stretch}
+#root nav.step{left:6px;right:auto;width:60px;align-items:center}
+nav button{padding:0 4px}
+nav output{min-width:0;padding:3px 0;font-size:11px;line-height:1.25;white-space:normal}
+nav output small{font-size:11px}
+:is(.filters,.lists){top:8px}.filters{left:6px}.lists{right:6px}
+#root:has(.step) :is(.pick,.cost){display:none}
+#root:has(.step) .menu{max-height:calc(100dvh - 66px)}
+:is(button.pick,.cost){bottom:8px}
+.notes{top:8px;left:94px;max-height:calc(100dvh - 16px)}
+.card{top:8px;right:8px;bottom:8px;left:auto;transform:none;width:320px;height:auto}
+.cover{height:130px}
+.text{--title:18px/23px;--sub:14px/18px;padding:14px}
+.text header{gap:14px}
+dl div{grid-template-columns:104px minmax(0,1fr)}
+#root:has(.card) nav:not(.step){display:none}
+}
