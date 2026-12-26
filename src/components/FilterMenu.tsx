@@ -1,9 +1,9 @@
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import comics from '../../data/comics.json'
-import { findBook, type Book } from '../books'
+import { findBook } from '../books'
 import {
-  BEST, CATEGORIES, NO_FILTERS, PAGES, RATED, RATINGS, TOTAL, highestRated, isFiltering, isPageRange, isRatingRange,
-  optionsFor, ratingOf, searchKey, type Category, type Filters, type Range,
+  CATEGORIES, NO_FILTERS, PAGES, RATINGS, isFiltering, isPageRange, isRatingRange, optionsFor, ratingOf, searchKey,
+  summaryOf, type Category, type Filters, type OnShelf, type Range,
 } from '../filters'
 import type { Comic } from '../pick'
 import { RACKS, levelLabel } from '../racks'
@@ -14,8 +14,8 @@ interface Props {
   filters: Filters
   /** The comics the filters leave. */
   found: Comic[]
-  /** The comics on the zoomed-in level. */
-  books: Book[]
+  /** The comics on the zoomed-in shelf: the menu is then only about them. */
+  on: OnShelf
   open: boolean
   onToggle: (open: boolean) => void
   onChange: (filters: Filters) => void
@@ -45,9 +45,9 @@ export function Section({ name, note, open, onToggle, children }: SectionProps) 
 /** Lists longer than this get a search box. */
 const LONG = 12
 
-function Options({ category, filters, onChange }: { category: Category } & Pick<Props, 'filters' | 'onChange'>) {
+function Options({ category, filters, on, onChange }: { category: Category } & Pick<Props, 'filters' | 'on' | 'onChange'>) {
   const [search, setSearch] = useState('')
-  const options = optionsFor(category, filters)
+  const options = optionsFor(category, filters, on)
   const picked = filters.picked[category] ?? []
   const shown = options.filter(({ value }) => searchKey(value).includes(searchKey(search.trim())))
   const toggle = (value: string) => {
@@ -97,7 +97,7 @@ interface SliderProps {
 /** One slider with two handles: the lowest and the highest value. */
 function RangeSlider({ min, max, step = 1, value: [from, to], labels, onChange }: SliderProps) {
   const limits = { min, max, step }
-  const share = (value: number) => (value - min) / (max - min)
+  const share = (value: number) => (max > min ? (value - min) / (max - min) : 0)
   return (
     <div className="range" style={{ '--f': share(from), '--t': share(to) }}>
       <input
@@ -117,6 +117,42 @@ function RangeSlider({ min, max, step = 1, value: [from, to], labels, onChange }
         onChange={(e) => onChange([from, Math.max(+e.target.value, from)])}
       />
     </div>
+  )
+}
+
+interface Limits {
+  min: number
+  max: number
+}
+
+/** The ends of a slider that were not moved, shown as the shortest and longest (or lowest and highest) on this shelf. */
+const within = ([from, to]: Range, all: Limits, here: Limits): Range => [
+  from === all.min ? here.min : from,
+  to === all.max ? here.max : to,
+]
+
+interface ShelfSliderProps extends Omit<SliderProps, 'min' | 'max'> {
+  /** The ends for the whole collection, which mean "no filter", and for the comics the menu is about. */
+  all: Limits
+  here: Limits
+}
+
+/** A slider from the lowest to the highest value on the shelf. A handle at its end filters nothing on other shelves either. */
+function ShelfSlider({ all, here, value, onChange, ...rest }: ShelfSliderProps) {
+  const clamp = (v: number) => Math.min(here.max, Math.max(here.min, v))
+  const [from, to] = within(value, all, here).map(clamp)
+  return (
+    <RangeSlider
+      {...here}
+      {...rest}
+      value={[from, to]}
+      onChange={([nextFrom, nextTo]) =>
+        onChange([
+          nextFrom === from ? value[0] : nextFrom === here.min ? all.min : nextFrom,
+          nextTo === to ? value[1] : nextTo === here.max ? all.max : nextTo,
+        ])
+      }
+    />
   )
 }
 
@@ -157,10 +193,11 @@ function Results({ found, rated, onOpen }: { found: Comic[]; rated: boolean; onO
 }
 
 /** The menu on the left: pick authors, illustrators, pages... and see which comics are left. */
-export function FilterMenu({ filters, found, books, open, onToggle, onChange, onShow }: Props) {
+export function FilterMenu({ filters, found, on, open, onToggle, onChange, onShow }: Props) {
   const [section, setSection] = useState<Category | 'pages' | 'rating' | 'found' | null>(null)
   const [comic, setComic] = useState<Comic | null>(null)
   const active = isFiltering(filters)
+  const { total, rated, best, pages, ratings } = useMemo(() => summaryOf(on), [on])
 
   const sectionProps = (id: NonNullable<typeof section>) => ({
     open: section === id,
@@ -179,7 +216,7 @@ export function FilterMenu({ filters, found, books, open, onToggle, onChange, on
   const lists = (...ids: Category[]) =>
     ids.map((id) => (
       <Section key={id} name={CATEGORIES.find((c) => c.id === id)!.name} note={filters.picked[id]?.length} {...sectionProps(id)}>
-        <Options category={id} filters={filters} onChange={onChange} />
+        <Options category={id} filters={filters} on={on} onChange={onChange} />
       </Section>
     ))
 
@@ -200,7 +237,7 @@ export function FilterMenu({ filters, found, books, open, onToggle, onChange, on
       {open && (
         <div className="menu">
           <header>
-            <span aria-live="polite">{active ? `${found.length} of ${TOTAL} comics` : `${TOTAL} comics`}</span>
+            <span aria-live="polite">{active ? `${found.length} of ${total} comics` : `${total} comics`}</span>
             {active && (
               <button type="button" onClick={() => onChange(NO_FILTERS)}>
                 Clear
@@ -217,33 +254,34 @@ export function FilterMenu({ filters, found, books, open, onToggle, onChange, on
             {lists('authors', 'illustrators')}
             <Section
               name="Rating"
-              note={(section === 'rating' || isRatingRange(filters.rating)) && filters.rating.map((r) => r.toFixed(1)).join(' to ')}
+              note={(section === 'rating' || isRatingRange(filters.rating)) && within(filters.rating, RATINGS, ratings).map((r) => r.toFixed(1)).join(' to ')}
               {...sectionProps('rating')}
             >
               <div ref={showWhole}>
-                <RangeSlider
-                  {...RATINGS}
+                <ShelfSlider
+                  all={RATINGS}
+                  here={ratings}
                   step={0.1}
                   value={filters.rating}
                   labels={['Lowest rating', 'Highest rating']}
                   onChange={(rating) => onChange({ ...filters, rating })}
                 />
                 <ul>
-                  <Best name="Best on this shelf" comics={highestRated(books)} onOpen={openId} />
-                  <Best name="Best of all" comics={BEST} onOpen={openId} />
+                  <Best name={on ? 'Best on this shelf' : 'Best of all'} comics={best} onOpen={openId} />
                   <li className="none">
                     <small>
-                      {RATED} of {TOTAL} ratings known
+                      {rated} of {total} ratings known
                     </small>
                   </li>
                 </ul>
               </div>
             </Section>
             {lists('original', 'publisher', 'edition', 'language', 'year')}
-            <Section name="Pages" note={(section === 'pages' || isPageRange(filters.pages)) && filters.pages.join(' to ')} {...sectionProps('pages')}>
+            <Section name="Pages" note={(section === 'pages' || isPageRange(filters.pages)) && within(filters.pages, PAGES, pages).join(' to ')} {...sectionProps('pages')}>
               <div ref={showWhole}>
-                <RangeSlider
-                  {...PAGES}
+                <ShelfSlider
+                  all={PAGES}
+                  here={pages}
                   value={filters.pages}
                   labels={['Fewest pages', 'Most pages']}
                   onChange={(pages) => onChange({ ...filters, pages })}

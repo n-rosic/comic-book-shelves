@@ -26,8 +26,6 @@ const ratings = new Map(comics.map((comic) => [comic.id, infoOf(comic).rating]))
 export const ratingOf = ({ id }: { id: string }) => ratings.get(id) ?? null
 
 const known = [...ratings.values()].filter((rating) => rating !== null)
-/** How many comics have a rating: only those with a saved Goodreads page. */
-export const RATED = known.length
 /** From just under the lowest rating in the collection to the highest one possible. */
 export const RATINGS = { min: Math.floor(Math.min(5, ...known) * 10) / 10, max: 5 }
 
@@ -36,8 +34,6 @@ export function highestRated<T extends { id: string }>(from: T[]): T[] {
   const best = Math.max(...from.map((comic) => ratingOf(comic) ?? 0))
   return best > 0 ? from.filter((comic) => ratingOf(comic) === best) : []
 }
-
-export const BEST = highestRated(comics)
 
 export type Range = [from: number, to: number]
 
@@ -95,7 +91,22 @@ function valuesOf(comic: Comic): Record<Category, string[]> {
 
 const ALL = comics.map((comic) => ({ comic, values: valuesOf(comic) }))
 
-export const TOTAL = ALL.length
+/** The comics on the zoomed-in shelf, by id; null from further away, for the whole collection. */
+export type OnShelf = ReadonlySet<string> | null
+
+/** What the menu says about the comics it is for: how many, their best, and where the sliders start and end. */
+export function summaryOf(on: OnShelf) {
+  const from = on ? comics.filter(({ id }) => on.has(id)) : comics
+  const pages = from.map((comic) => comic.pages)
+  const stars = from.map(ratingOf).filter((rating) => rating !== null)
+  return {
+    total: from.length,
+    rated: stars.length,
+    best: highestRated(from),
+    pages: pages.length ? { min: Math.min(...pages), max: Math.max(...pages) } : PAGES,
+    ratings: stars.length ? { min: Math.floor(Math.min(...stars) * 10) / 10, max: RATINGS.max } : RATINGS,
+  }
+}
 
 export const isPageRange = ([from, to]: Range) => from > PAGES.min || to < PAGES.max
 export const isRatingRange = ([from, to]: Range) => from > RATINGS.min || to < RATINGS.max
@@ -104,7 +115,7 @@ export const isFiltering = ({ picked, pages, rating }: Filters) =>
   Object.values(picked).some((values) => values.length) || isPageRange(pages) || isRatingRange(rating)
 
 /** Any of the values picked in one list, but something from every list used. */
-function matching({ picked, pages: [from, to], rating }: Filters, except?: Category) {
+function matching({ picked, pages: [from, to], rating }: Filters, on: OnShelf, except?: Category) {
   const byRating = isRatingRange(rating)
   // a comic without a known rating is left out as soon as the rating slider is used
   const wellRated = (comic: Comic) => {
@@ -113,6 +124,7 @@ function matching({ picked, pages: [from, to], rating }: Filters, except?: Categ
   }
   return ALL.filter(
     ({ comic, values }) =>
+      (!on || on.has(comic.id)) &&
       comic.pages >= from &&
       comic.pages <= to &&
       wellRated(comic) &&
@@ -124,8 +136,8 @@ function matching({ picked, pages: [from, to], rating }: Filters, except?: Categ
 }
 
 /** The comics the filters leave; the best come first once the rating slider is used. */
-export function findComics(filters: Filters): Comic[] {
-  const found = matching(filters).map(({ comic }) => comic)
+export function findComics(filters: Filters, on: OnShelf = null): Comic[] {
+  const found = matching(filters, on).map(({ comic }) => comic)
   if (!isRatingRange(filters.rating)) return found
   return found.sort((a, b) => (ratingOf(b) ?? 0) - (ratingOf(a) ?? 0))
 }
@@ -133,9 +145,9 @@ export function findComics(filters: Filters): Comic[] {
 const { compare } = new Intl.Collator('sr-Latn')
 
 /** What can be picked in a list, with how many comics each choice would show. */
-export function optionsFor(category: Category, filters: Filters) {
+export function optionsFor(category: Category, filters: Filters, on: OnShelf) {
   const counts = new Map((filters.picked[category] ?? []).map((value) => [value, 0]))
-  for (const { values } of matching(filters, category)) {
+  for (const { values } of matching(filters, on, category)) {
     for (const value of values[category]) counts.set(value, (counts.get(value) ?? 0) + 1)
   }
   const options = [...counts].map(([value, count]) => ({ value, count }))

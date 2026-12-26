@@ -1,5 +1,5 @@
-import { booksOn, priceLabel } from '../books'
-import { COST } from '../lists'
+import { booksOn, priceLabel, type Book } from '../books'
+import { COST, costOf } from '../lists'
 import { toysOn } from '../toys'
 import { LAST_LEVEL, RACKS, levelLabel } from '../racks'
 import type { View } from '../useCamera'
@@ -61,11 +61,11 @@ export function LevelStepper({ view, onChange }: Props) {
   )
 }
 
-/** What the collection cost, in the bottom right corner. */
-export function Cost() {
+/** What the comics on the zoomed-in shelf cost, or the whole collection, in the bottom right corner. */
+export function Cost({ shelf }: { shelf: Book[] | null }) {
   return (
     <p className="cost">
-      Cost: <strong>{priceLabel(COST)}</strong>
+      Cost: <strong>{priceLabel(shelf ? costOf(shelf) : COST) ?? 'not known yet'}</strong>
     </p>
   )
 }

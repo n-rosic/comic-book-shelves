@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { findBook } from '../books'
-import { LISTS, type List } from '../lists'
+import type { OnShelf } from '../filters'
+import { LISTS } from '../lists'
 import type { Comic } from '../pick'
 import { RACKS, levelLabel } from '../racks'
 import type { View } from '../useCamera'
@@ -10,9 +11,11 @@ import { Section } from './FilterMenu'
 interface Props {
   open: boolean
   onToggle: (open: boolean) => void
-  /** The chosen list; only its comics stay on the shelves. */
-  list: List | null
-  onList: (list: List | null) => void
+  /** The comics on the zoomed-in shelf: the lists then have only them. */
+  on: OnShelf
+  /** Name of the chosen list; only its comics stay on the shelves. */
+  list: string | null
+  onList: (list: string | null) => void
   /** id of the comic lit up on the shelf */
   lit: string | null
   onLight: (id: string) => void
@@ -20,8 +23,9 @@ interface Props {
 }
 
 /** The menu on the right: read and unread comics by name. */
-export function ListMenu({ open, onToggle, list, onList, lit, onLight, onShow }: Props) {
+export function ListMenu({ open, onToggle, on, list, onList, lit, onLight, onShow }: Props) {
   const [comic, setComic] = useState<Comic | null>(null)
+  const lists = on ? LISTS.map((l) => ({ ...l, comics: l.comics.filter(({ id }) => on.has(id)) })) : LISTS
   return (
     <aside
       className="lists"
@@ -37,12 +41,12 @@ export function ListMenu({ open, onToggle, list, onList, lit, onLight, onShow }:
       </button>
       {open && (
         <div className="menu">
-          {LISTS.map((l) => (
+          {lists.map((l) => (
             <Section
               key={l.name}
               name={`${l.name} (${l.comics.length})`}
-              open={list === l}
-              onToggle={() => onList(list === l ? null : l)}
+              open={list === l.name}
+              onToggle={() => onList(list === l.name ? null : l.name)}
             >
               <ul>
                 {l.comics.map((c) => {

@@ -12,7 +12,11 @@ export const LISTS = ['All', 'Want to read', 'Currently reading', 'Read', 'Did n
 
 export type List = { name: string; comics: Comic[] }
 
-const prices = ALL.map((comic) => infoOf(comic).rsd).filter((rsd) => rsd !== null)
+/** What these comics cost, from the prices known so far; null while none is known. */
+export function costOf(comics: { rsd: number | null }[]) {
+  const prices = comics.map(({ rsd }) => rsd).filter((rsd) => rsd !== null)
+  return { rsd: prices.length ? prices.reduce((sum, rsd) => sum + rsd, 0) : null }
+}
 
-/** What the collection cost, from the prices known so far. */
-export const COST = { rsd: prices.reduce((sum, rsd) => sum + rsd, 0) }
+/** What the whole collection cost. */
+export const COST = costOf(ALL.map(infoOf))

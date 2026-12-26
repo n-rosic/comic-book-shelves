@@ -14,7 +14,7 @@ import { ShelfLabels } from './components/ShelfLabels'
 import { ShelfPanel, type Panel } from './components/ShelfPanel'
 import { NO_FILTERS, findComics, isFiltering } from './filters'
 import { WhatToRead } from './components/WhatToRead'
-import type { List } from './lists'
+import { LISTS } from './lists'
 import { LAST_LEVEL, RACKS } from './racks'
 import { useCamera, type View } from './useCamera'
 
@@ -36,15 +36,24 @@ export default function App() {
   const [view, setView] = useState(EVERYTHING)
   useAdded()
   const [filters, setFilters] = useState(NO_FILTERS)
-  const found = useMemo(() => findComics(filters), [filters])
-  const matches = useMemo(() => (isFiltering(filters) ? new Set(found.map(({ id }) => id)) : null), [filters, found])
+  // the shelves in the room keep showing every match, also those beside the zoomed-in one
+  const matches = useMemo(
+    () => (isFiltering(filters) ? new Set(findComics(filters).map(({ id }) => id)) : null),
+    [filters],
+  )
   const [listsOpen, setListsOpen] = useState(window.innerWidth > 1200)
-  const [list, setList] = useState<List | null>(null)
+  const [list, setList] = useState<string | null>(null)
   const [lit, setLit] = useState<string | null>(null)
-  const shown = useMemo(() => (list && list.name !== 'All' ? new Set(list.comics.map(({ id }) => id)) : null), [list])
+  const shown = useMemo(() => {
+    const chosen = list === 'All' ? null : LISTS.find(({ name }) => name === list)
+    return chosen ? new Set(chosen.comics.map(({ id }) => id)) : null
+  }, [list])
   const { rack, level, book } = view
   const books = rack === null || level === null ? NO_BOOKS : booksOn(RACKS[rack], level)
   const near = level !== null
+  // zoomed in on a shelf, the menus, "What to read?" and the cost are only about its comics
+  const on = useMemo(() => (near ? new Set(books.map(({ id }) => id)) : null), [near, books])
+  const found = useMemo(() => findComics(filters, on), [filters, on])
   const [panel, setPanel] = useState<Panel | null>(null)
   // the panel belongs to one level, so it closes when the view moves to another
   const place = `${rack}-${level}`
@@ -159,7 +168,7 @@ export default function App() {
         key={near ? 'near' : 'far'}
         filters={filters}
         found={found}
-        books={books}
+        on={on}
         open={filtersOpen}
         onToggle={(next) => {
           setFiltersOpen(next)
@@ -178,6 +187,7 @@ export default function App() {
             setPanel(null)
           }
         }}
+        on={on}
         list={list}
         onList={(next) => {
           setLit(null)
@@ -210,8 +220,8 @@ export default function App() {
           onClose={() => select(null)}
         />
       )}
-      <WhatToRead onShow={setView} />
-      <Cost />
+      <WhatToRead on={on} onShow={setView} />
+      <Cost shelf={near ? books : null} />
       <RackPicker view={view} onChange={setView} />
       <LevelStepper view={view} onChange={setView} />
     </>

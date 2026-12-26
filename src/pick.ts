@@ -67,9 +67,12 @@ export function readyToRead(all: Comic[]): Comic[] {
 
 const READY = readyToRead(comics)
 
+/** The comics that can be started now, on one shelf or, without `on`, in the whole collection. */
+export const readyOn = (on: ReadonlySet<string> | null) => (on ? READY.filter(({ id }) => on.has(id)) : READY)
+
 /** A random comic to read next, different from the one just shown. */
-export function pickComic(previous: Comic | null): Comic | null {
-  const choices = READY.length > 1 ? READY.filter((comic) => comic !== previous) : READY
+export function pickComic(ready: Comic[], previous: Comic | null): Comic | null {
+  const choices = ready.length > 1 ? ready.filter((comic) => comic !== previous) : ready
   return choices[Math.floor(Math.random() * choices.length)] ?? null
 }
 
