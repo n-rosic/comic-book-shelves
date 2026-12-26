@@ -6,9 +6,10 @@ import type { View } from '../useCamera'
 type Toy = (typeof TOYS)[number]
 
 /** The letters of a name on the screen, in pixels; a typewriter letter is 0.6 as wide as it is high. */
-const LETTERS = 14
+const LETTERS = 11
 const LETTER_WIDTH = 0.6
-const PLATE = { height: 26, side: 9, gap: 4 }
+/** Between the name and the toy. */
+const GAP = 6
 
 /** A name that is shown: how large a pixel is in the drawing now, and the middle of the name. */
 interface Shown {
@@ -18,26 +19,27 @@ interface Shown {
   x: number
 }
 
-const plateWidth = (name: string) => name.length * LETTERS * LETTER_WIDTH + 2 * PLATE.side
 
 /** Finds the place for the name over the toy, as large on the screen from far away as from near, and never past its sides. */
 function measure(toy: Toy, view: View, element: SVGGraphicsElement): Shown {
   const { a = 1, e = 0 } = element.getScreenCTM() ?? {}
-  const half = plateWidth(toy.name) / 2 + 4
+  const half = (toy.name.length * LETTERS * LETTER_WIDTH) / 2 + 8
   const middle = (toy.place.x + toy.place.width / 2) * a + e
   const x = Math.max(half, Math.min(window.innerWidth - half, middle))
   return { toy, view, pixel: 1 / a, x: (x - e) / a }
 }
 
 function Name({ toy, pixel, x }: Shown) {
-  const width = plateWidth(toy.name)
   return (
-    <g className="toy-name" transform={`translate(${x} ${toy.place.y}) scale(${pixel})`} aria-hidden="true">
-      <rect x={-width / 2} y={-PLATE.height - PLATE.gap} width={width} height={PLATE.height} />
-      <text y={-PLATE.height / 2 - PLATE.gap + 1} fontSize={LETTERS} dominantBaseline="central">
-        {toy.name}
-      </text>
-    </g>
+    <text
+      className="toy-name"
+      transform={`translate(${x} ${toy.place.y}) scale(${pixel})`}
+      y={-GAP}
+      fontSize={LETTERS}
+      aria-hidden="true"
+    >
+      {toy.name}
+    </text>
   )
 }
 

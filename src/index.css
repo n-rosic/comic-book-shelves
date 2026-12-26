@@ -83,9 +83,8 @@ dd{margin:0;color:#4f4f4d;overflow-wrap:anywhere}
 /* the name of a toy, over it after a click */
 .toy{cursor:pointer;outline:none}
 .toy:focus-visible{outline:2px solid var(--hot)}
-.toy-name{pointer-events:none}
-.toy-name rect{fill:var(--bar)}
-.toy-name text{font-family:var(--sans);font-weight:500;text-anchor:middle;fill:var(--ink)}
+/* an edge in the color of the wall keeps it readable over the toy beside it */
+.toy-name{pointer-events:none;font-family:var(--sans);font-weight:500;text-anchor:middle;fill:var(--ink);stroke:var(--wall);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
 /* geometricPrecision: the letters are measured once, not again at every size */
 .drawn{text-rendering:geometricPrecision;font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-weight:500}
 .filters{position:absolute;top:14px;left:14px;z-index:2}
