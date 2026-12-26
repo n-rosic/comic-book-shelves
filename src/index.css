@@ -173,9 +173,6 @@ button.pick img{flex:none;width:60px;height:60px;border-radius:50%}
 :is(nav,nav button,.toggle,.cost,button.pick,.caption,.price,.menu header,.menu header button,.menu section>button,.menu .none,.menu li small,.menu [data-category=cover],.text h3,.text dt,.text .status,.text ul,.people span,.card footer,.suggestion footer,.suggestion footer button){text-transform:lowercase}
 .notes :is(.inside>p:not(.done),section h3,section p,label,.none,.main,footer button),:is(.notes,.menu) input::placeholder{text-transform:lowercase}
 .notes select{text-transform:none}
-/* a soft patch of plain wood under the price, over the gap between two boards */
-#root:not(:has(.step)) .cost{isolation:isolate}
-#root:not(:has(.step)) .cost::before{content:"";position:absolute;inset:4px;z-index:-1;background:var(--wood);opacity:.85;filter:blur(6px)}
 /* typewriter letters are wide: on a phone the price takes a line of its own */
 @media(max-width:760px){.cost{line-height:16px}.cost strong{display:block}button.pick{gap:8px;padding-right:0}}
 @media(max-width:389px){button.pick{gap:6px}button.pick img{width:38px;height:38px}}
