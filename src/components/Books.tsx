@@ -24,7 +24,6 @@ export function Books({ rack, level, active, matches, shown, lit, selected, onSe
   const last = books[books.length - 1].place
   const right = last.x + last.width
   const lowest = Math.max(...books.map(({ place }) => place.y))
-  const litPlace = books.find(({ book }) => book.id === lit)?.place
   return (
     <>
       {/* the dark gaps between the books */}
@@ -38,7 +37,7 @@ export function Books({ rack, level, active, matches, shown, lit, selected, onSe
       {books.map(({ book, place }, i) => shown && !shown.has(book.id) && selected !== i ? null : (
         <g
           key={book.id}
-          className={`book${selected === i ? ' selected' : ''}${(selected !== null ? selected !== i : lit !== null && lit !== book.id) ? ' dimmed' : ''}${matches && !matches.has(book.id) && selected !== i ? ' out' : ''}`}
+          className={`book${selected === i ? ' selected' : selected === null && lit === book.id ? ' lit' : ''}${(selected !== null ? selected !== i : lit !== null && lit !== book.id) ? ' dimmed' : ''}${matches && !matches.has(book.id) && selected !== i ? ' out' : ''}`}
           {...(active && {
             role: 'button',
             tabIndex: 0,
@@ -57,11 +56,15 @@ export function Books({ rack, level, active, matches, shown, lit, selected, onSe
         >
           {active && <title>{book.title}</title>}
           <rect {...place} fill="#0d0a08" />
-          {book.photo ? <image {...place} href={spineUrl(book)} preserveAspectRatio="none" /> : <DrawnSpine book={book} place={place} />}
-          <rect {...place} fill="url(#round)" />
+          {/* dimming fades only this, so the dark behind it shows and not the pale wall */}
+          <g className="spine">
+            {book.photo ? <image {...place} href={spineUrl(book)} preserveAspectRatio="none" /> : <DrawnSpine book={book} place={place} />}
+            <rect {...place} fill="url(#round)" />
+          </g>
+          {/* from further away the lift is too small to find the comic */}
+          {!active && lit === book.id && <rect {...place} className="outline" />}
         </g>
       ))}
-      {litPlace && selected === null && <rect {...litPlace} className="glow" />}
       {!shown && <rect x={first.x} y={first.y + first.height - 0.5 * CM} width={right - first.x} height={0.5 * CM} fill="url(#contact)" pointerEvents="none" />}
     </>
   )

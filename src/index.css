@@ -24,11 +24,13 @@ output small{display:block;font:400 12px/1.3 var(--mono);opacity:.7}
 .bay.active .book{cursor:pointer;outline:none}
 .bay.active .book:hover{transform:translateY(-2px)}
 .bay.active .book:focus-visible image{outline:2px solid var(--hot)}
-.book.dimmed{opacity:.35}
-.book.dimmed:hover{opacity:.8}
+.spine{transition:opacity .2s}
+.outline{fill:none;stroke:#d9d9d6;stroke-width:1.5px;vector-effect:non-scaling-stroke;pointer-events:none}
+.book.dimmed .spine{opacity:.55}
+.book.dimmed:hover .spine{opacity:.85}
 .book.out{opacity:.12}
 .book.out:hover{opacity:.5}
-.bay.active .book.selected{transform:translateY(-3.5px)}
+.book.lit,.bay.active .book:is(.selected,.lit){transform:translateY(-3.5px)}
 .card{position:absolute;top:14px;right:14px;bottom:14px;width:440px;display:flex;flex-direction:column;background:var(--bar);border-radius:0;box-shadow:0 8px 40px #0003}
 :is(.card,.suggestion){color-scheme:light;--bar:#f9f8f5;--ink:#1d1f21;--hot:#1d1f21;color:var(--ink)}
 /* text sizes: computer and tablet, phone */
@@ -127,7 +129,7 @@ dd{margin:0;color:#4f4f4d;overflow-wrap:anywhere}
 .lists li button:first-child{padding-right:48px;user-select:none;-webkit-user-select:none;touch-action:manipulation;background:none;color:inherit}
 .lists li small{font:400 12px/1.4 var(--sans);white-space:nowrap}
 .lists li:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
-.lists li.lit{background:#ffe48a;color:#1d1f21}
+.lists li.lit{background:var(--tint)}
 .lists li .info{position:absolute;top:0;right:0;width:44px;padding:0;text-align:center;color:inherit;font:500 14px/1 var(--mono)}
 .lists li button:focus-visible{outline-offset:-3px}
 .cost{position:absolute;right:14px;bottom:14px;margin:0;padding:5px 10px;font-size:13px;line-height:16px;font-weight:500;white-space:nowrap}
@@ -135,9 +137,6 @@ dd{margin:0;color:#4f4f4d;overflow-wrap:anywhere}
 .prices .sticker{fill:#f3f3f2;stroke:#0004;stroke-width:.2}
 .prices .lines{fill:none;stroke:#e0474c;stroke-width:.35}
 .prices text{fill:#4a4a4a;font:400 7px "Barlow Condensed",Barlow,system-ui,sans-serif;text-anchor:middle}
-.glow{fill:#ffd23e;fill-opacity:.25;stroke:#ffd23e;stroke-width:3px;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 10px #ffd23e) drop-shadow(0 0 22px #ffb800);pointer-events:none}
-@media(prefers-reduced-motion:no-preference){.glow{animation:glow 1s ease-in-out infinite alternate}}
-@keyframes glow{from{fill-opacity:.1}to{fill-opacity:.4}}
 button.pick{position:absolute;left:14px;bottom:14px;height:calc(var(--tap) + 6px);padding:0 16px;font-weight:700;white-space:nowrap}
 button.pick:hover{background:none}
 .suggestion button.main:hover{background:color-mix(in srgb,var(--ink) 16%,transparent)}
@@ -179,7 +178,7 @@ button.pick img{flex:none;width:60px;height:60px;border-radius:50%}
 @media(max-width:389px){.cost{font-size:11px}button.pick{gap:6px}button.pick img{width:38px;height:38px}}
 @media(max-width:350px){button.pick{white-space:normal;width:120px;text-align:left}}
 /* Phones and tablets: no blur behind the buttons and no pulsing light, both of which make them work all the time. */
-@media(pointer:coarse){:root{--mist:color-mix(in srgb,light-dark(#f7f5f1,#3b3733) 94%,transparent)}#root :is(nav,.toggle,.menu,.cost,button.pick){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.glow{animation:none;filter:none}}
+@media(pointer:coarse){:root{--mist:color-mix(in srgb,light-dark(#f7f5f1,#3b3733) 94%,transparent)}#root :is(nav,.toggle,.menu,.cost,button.pick){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
 /* A phone held sideways: the buttons stand in a column on each side, so the shelf gets the whole height. The same condition is in turned.ts. */
 @media(orientation:landscape) and (max-height:500px) and (min-width:560px) and (pointer:coarse){
 #root nav{left:auto;right:6px;top:58px;bottom:auto;transform:none;flex-direction:column;align-items:stretch}
