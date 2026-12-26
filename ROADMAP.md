@@ -38,7 +38,8 @@ Phone held sideways (26 December): the buttons stand in columns at the sides, so
 - [x] Notes for each shelf: a small "n" on its metal edge opens all its comics in order, first to last, with Goodreads names; new comics are added automatically (easy)
 - [x] Price above every spine on a zoomed-in level, for the prices known so far (`src/components/PriceTags.tsx`)
 - [ ] (the four LEGO sets on top of the left rack are done, 25 December; Agent Scully in her X-Files box is still missing, she needs a photo of the whole box) Toys copied and placed on the shelves. Photos in `photos/`, outlines and places in cm in `data/toys.json`, then `tools/cut-toys.py`
-- [x] View shelves by collection: Marvel, DC, Vertigo... This is "Original publisher" in the left menu, also shown on the comic's card. Goodreads doesn't have it, so it is in `data/original-publishers.json` (comic id: publisher), filled in from general knowledge on 25 December 2026 and only partly checked. 7 comics are not known yet; a new comic needs a line there
+- [x] View shelves by collection: Marvel, DC, Vertigo... This is "Original publisher" in the left menu, also shown on the comic's card. Goodreads doesn't have it, so it is in `data/original-publishers.json` (comic id: publisher). Emptied on 26 December 2026, because the names filled in from general knowledge were wrong; see the next task
+- [ ] (shelf 1 is done: all 25 are Marvel) Original publishers again, step by step: one shelf at a time, all 21, together with adding its comics. Only names the owner gave or confirmed go in `data/original-publishers.json`, two names as `A / B`; the others stay "Not known yet"
 
 ## Comic details
 
