@@ -1,7 +1,8 @@
+import { memo } from 'react'
 import { TOYS } from '../toys'
 
 /** The toys. One may stand across two racks, so they are painted after all racks. */
-export function Toys() {
+export const Toys = memo(function Toys() {
   return (
     <g pointerEvents="none">
       {/* their shadows on the metal edge */}
@@ -13,4 +14,4 @@ export function Toys() {
       ))}
     </g>
   )
-}
+})

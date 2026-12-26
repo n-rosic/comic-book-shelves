@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAdded } from './added'
 import { booksOn, findBook, type Book } from './books'
 import { BookCard } from './components/BookCard'
@@ -112,17 +112,22 @@ export default function App() {
     setView({ rack: toRack, level: toLevel, book: null })
   }
 
-  const open = (toRack: number, toLevel: number) => {
-    if (rack !== toRack || level !== toLevel) setView({ rack: toRack, level: toLevel, book: null })
-    else if (book !== null) select(null)
-    else setView(EVERYTHING)
-  }
+  // These two never change, so a rack is drawn again only when something on it does.
+  const open = useCallback((toRack: number, toLevel: number) => {
+    setView((now) => {
+      if (now.rack !== toRack || now.level !== toLevel) return { rack: toRack, level: toLevel, book: null }
+      return now.book !== null ? { ...now, book: null } : EVERYTHING
+    })
+  }, [])
+  const pick = useCallback((toRack: number, toLevel: number, next: number) => {
+    setLit(null)
+    setView((now) => ({ rack: toRack, level: toLevel, book: now.book === next ? null : next }))
+  }, [])
 
   return (
     <>
       <svg
         ref={svg}
-        preserveAspectRatio={level === null ? 'xMidYMax meet' : 'xMidYMid meet'}
         role="group"
         aria-label="Three steel shelving racks"
         onClick={() => rack !== null && setView(EVERYTHING)}
@@ -133,16 +138,13 @@ export default function App() {
         {RACKS.map((r, i) => (
           <RackBack
             key={r.id}
-            rack={r}
+            index={i}
             view={rack === i ? view : null}
             matches={matches}
             shown={shown}
             lit={lit}
-            onOpen={(toLevel) => open(i, toLevel)}
-            onSelect={(toLevel, next) => {
-              setLit(null)
-              setView({ rack: i, level: toLevel, book: view.book === next ? null : next })
-            }}
+            onOpen={open}
+            onSelect={pick}
           />
         ))}
         {RACKS.map((r) => (

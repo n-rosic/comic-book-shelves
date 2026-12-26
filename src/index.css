@@ -3,7 +3,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body,#root{height:100%}
 body{margin:0;background:var(--wall);color:var(--ink);font:400 14px/1.4 var(--sans);overflow:hidden;position:relative}
-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+svg{position:absolute;inset:0;width:100%;height:100%;display:block;transform-origin:0 0}
 nav{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;padding:2px;max-width:calc(100% - 24px)}
 nav.step{bottom:60px}
 button{font:500 14px/1 var(--sans);color:var(--ink);background:none;border:0;border-radius:2px;min-height:var(--tap);min-width:var(--tap);padding:0 12px;cursor:pointer}
@@ -81,7 +81,8 @@ dd{margin:0;color:#4f4f4d;overflow-wrap:anywhere}
 .label{cursor:pointer;outline:none}
 .label:is(:hover,[aria-expanded=true]) .plate{fill:#1d1f2126}
 .label:focus-visible .plate{stroke:#1d1f21;stroke-width:1.5}
-.drawn{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-weight:500}
+/* geometricPrecision: the letters are measured once, not again at every size */
+.drawn{text-rendering:geometricPrecision;font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-weight:500}
 .filters{position:absolute;top:14px;left:14px;z-index:2}
 :is(.filters,.lists) .toggle{font-weight:700}
 :is(.filters,.lists) .toggle:hover{background:var(--tint)}
@@ -178,3 +179,5 @@ button.pick img{flex:none;width:60px;height:60px;border-radius:50%}
 @media(max-width:760px){.cost{font-size:12px}.cost strong{display:block}button.pick{gap:8px;padding-right:0}}
 @media(max-width:389px){.cost{font-size:11px}button.pick{gap:6px}button.pick img{width:38px;height:38px}}
 @media(max-width:350px){button.pick{white-space:normal;width:120px;text-align:left}}
+/* Phones and tablets: no blur behind the buttons and no pulsing light, both of which make them work all the time. */
+@media(pointer:coarse){:root{--mist:color-mix(in srgb,light-dark(#f7f5f1,#3b3733) 94%,transparent)}#root :is(nav,.toggle,.menu,.cost,button.pick){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.glow{animation:none;filter:none}}

@@ -1,3 +1,4 @@
+import { memo } from 'react'
 type Stop = [offset: number, color: string, opacity?: number]
 
 function Gradient({ id, across = false, stops }: { id: string; across?: boolean; stops: Stop[] }) {
@@ -11,7 +12,7 @@ function Gradient({ id, across = false, stops }: { id: string; across?: boolean;
 }
 
 /** Steel, wood and light used by the rest of the drawing. */
-export function Defs() {
+export const Defs = memo(function Defs() {
   return (
     <defs>
       <Gradient id="rear" across stops={[[0, '#a2a8aa'], [0.5, '#858b8d'], [1, '#64696b']]} />
@@ -50,4 +51,4 @@ export function Defs() {
       </filter>
     </defs>
   )
-}
+})

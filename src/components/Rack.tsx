@@ -1,5 +1,7 @@
+import { memo } from 'react'
+import { useAdded } from '../added'
 import {
-  DEPTH, EYE, FOOT, HEAD, HOLES, LIP, POST_HEIGHT, POST_WIDTH, backX, backY, holeY,
+  DEPTH, EYE, FOOT, HEAD, HOLES, LIP, POST_HEIGHT, POST_WIDTH, RACKS, backX, backY, holeY,
   type Rack,
 } from '../racks'
 import type { View } from '../useCamera'
@@ -82,7 +84,8 @@ function BoardFace({ rack, y }: { rack: Rack; y: number }) {
 }
 
 interface BackProps {
-  rack: Rack
+  /** which rack, 0 is the left one */
+  index: number
   /** The current view, if it is on this rack. */
   view: View | null
   /** ids of the comics the filters leave, or null without filters */
@@ -91,12 +94,15 @@ interface BackProps {
   shown: ReadonlySet<string> | null
   /** id of the comic to light up */
   lit: string | null
-  onOpen: (level: number) => void
-  onSelect: (level: number, book: number) => void
+  onOpen: (rack: number, level: number) => void
+  onSelect: (rack: number, level: number, book: number) => void
 }
 
 /** Rear posts, boards and the levels with their contents. */
-export function RackBack({ rack, view, matches, shown, lit, onOpen, onSelect }: BackProps) {
+export const RackBack = memo(function RackBack({ index, view, matches, shown, lit, onOpen, onSelect }: BackProps) {
+  // comics added by hand appear at once
+  useAdded()
+  const rack = RACKS[index]
   const { x0, x1, boards } = rack
   const width = POST_WIDTH * DEPTH
   return (
@@ -116,7 +122,7 @@ export function RackBack({ rack, view, matches, shown, lit, onOpen, onSelect }: 
       {boards.map((y, level) => {
         const active = view?.level === level
         return (
-          <Level key={y} rack={rack} level={level} active={active} onOpen={() => onOpen(level)}>
+          <Level key={y} rack={rack} level={level} active={active} onOpen={() => onOpen(index, level)}>
             <Books
               rack={rack}
               level={level}
@@ -125,14 +131,14 @@ export function RackBack({ rack, view, matches, shown, lit, onOpen, onSelect }: 
               shown={shown}
               lit={lit}
               selected={active ? view.book : null}
-              onSelect={(book) => onSelect(level, book)}
+              onSelect={(book) => onSelect(index, level, book)}
             />
           </Level>
         )
       })}
     </g>
   )
-}
+})
 
 /** The folded front edge of a board. `flip` turns the photo around, so that not every edge shines in the same place. */
 function BoardLip({ rack, y, flip }: { rack: Rack; y: number; flip: boolean }) {
@@ -193,7 +199,7 @@ function FrontPost({ x, boards }: { x: number; boards: number[] }) {
 }
 
 /** Board edges and front posts, painted over everything standing in the rack. */
-export function RackFront({ rack }: { rack: Rack }) {
+export const RackFront = memo(function RackFront({ rack }: { rack: Rack }) {
   return (
     <g>
       {rack.boards.map((y, level) => (
@@ -203,4 +209,4 @@ export function RackFront({ rack }: { rack: Rack }) {
       <FrontPost x={rack.x1 - POST_WIDTH} boards={rack.boards} />
     </g>
   )
-}
+})

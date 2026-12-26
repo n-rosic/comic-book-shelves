@@ -19,9 +19,10 @@ const [X, Y] = [LENGTH / 2, HEIGHT / 2]
 const STICKER = `M${-X} ${-Y}H-1A1 1 0 0 0 1 ${-Y}H${X}V${Y}H1A1 1 0 0 0 -1 ${Y}H${-X}Z`
 const LINES = `M${1 - X} ${1.2 - Y}H${X - 1}M${1 - X} ${Y - 1.2}H${X - 1}`
 
-/** Room between two tags, and the smallest size at which a price can still be read. */
+/** Room between two tags. */
 const GAP = 0.8
-const SMALLEST = 0.7
+/** The smallest size at which a price can still be read, and the largest. */
+const SIZES = { phone: [1.5, 2], computer: [0.7, 1] }
 
 /** Prices above the spines of the zoomed-in level. Painted over the board above, as tall books leave little room. */
 export function PriceTags({ rack, level, matches, shown }: Props) {
@@ -32,19 +33,20 @@ export function PriceTags({ rack, level, matches, shown }: Props) {
   )
   // all tags of a level have one size: the largest at which neighbors don't touch
   const nearest = Math.min(...priced.slice(1).map(({ x }, i) => x - priced[i].x))
-  const size = Math.max(SMALLEST, Math.min(1, (nearest - GAP) / LENGTH))
+  const [across, tall] = phone ? [HEIGHT, LENGTH] : [LENGTH, HEIGHT]
+  const [smallest, largest] = phone ? SIZES.phone : SIZES.computer
+  const size = Math.max(smallest, Math.min(largest, (nearest - GAP) / across))
   // where many thin spines stand together, a tag without room goes one row higher
   const ends = [-Infinity, -Infinity]
   return (
     <g className="prices" pointerEvents="none">
       {priced.map(({ id, rsd, place, x }) => {
-        const scale = phone ? Math.min(2, (place.width + 1) / HEIGHT) : size
-        const half = (LENGTH * size) / 2
-        const row = !phone && x - half < ends[0] ? 1 : 0
+        const half = (across * size) / 2
+        const row = x - half < ends[0] ? 1 : 0
         ends[row] = x + half
-        const lift = 1 + ((phone ? LENGTH : HEIGHT) * scale) / 2 + row * (HEIGHT * scale + GAP)
+        const lift = 1 + (tall * size) / 2 + row * (tall * size + GAP)
         return (
-          <g key={id} transform={`translate(${x} ${place.y - lift}) rotate(${phone ? -90 : 0}) scale(${scale})`}>
+          <g key={id} transform={`translate(${x} ${place.y - lift}) rotate(${phone ? -90 : 0}) scale(${size})`}>
             <path className="sticker" d={STICKER} />
             <path className="lines" d={LINES} />
             <text dominantBaseline="central">{priceTag(rsd)}</text>

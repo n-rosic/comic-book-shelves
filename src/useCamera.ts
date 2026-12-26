@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { FOOT, RACKS, levelBox } from './racks'
 import { toysOn } from './toys'
 
@@ -63,39 +63,86 @@ function boxFor({ rack, level, book }: View, leftMenu: LeftMenu, rightMenu: bool
   return fitLevel(r.x0 - 14, top - 8, right - r.x0 + 28, r.boards[level] - top + 36, book !== null, leftMenu, rightMenu)
 }
 
-/** Moves the SVG's viewBox to the current view. It bypasses React state so a zoom renders nothing. */
+/** The part of the drawing the whole screen shows for a box: centered, and from far away standing on the lower edge. */
+function fillScreen([x, y, width, height]: Box, far: boolean): Box {
+  const { innerWidth, innerHeight } = window
+  const scale = Math.min(innerWidth / width, innerHeight / height)
+  const [w, h] = [innerWidth / scale, innerHeight / scale]
+  return [x + (width - w) / 2, y + (height - h) * (far ? 1 : 0.5), w, h]
+}
+
+/** The smallest box in the shape of the screen that holds both. */
+function around(a: Box, b: Box): Box {
+  const x = Math.min(a[0], b[0])
+  const y = Math.min(a[1], b[1])
+  const width = Math.max(a[0] + a[2], b[0] + b[2]) - x
+  const height = Math.max(a[1] + a[3], b[1] + b[3]) - y
+  return fillScreen([x, y, width, height], false)
+}
+
+/** The CSS transform that makes a drawing of `drawn` show only `box`. */
+const showing = (drawn: Box, box: Box) => {
+  const scale = window.innerWidth / box[2]
+  return `translate(${(drawn[0] - box[0]) * scale}px, ${(drawn[1] - box[1]) * scale}px) scale(${drawn[2] / box[2]})`
+}
+
+/**
+ * Moves the SVG to the current view. Drawing the room takes a phone too long to do for every frame, so it is
+ * drawn once with both the old and the new view in it, moved as a picture, and drawn sharp again at the end.
+ * It bypasses React state so a zoom renders nothing.
+ */
 export function useCamera(view: View, leftMenu: LeftMenu, rightMenu: boolean) {
   const svg = useRef<SVGSVGElement>(null)
-  const box = useRef<Box | null>(null)
+  const drawn = useRef<Box | null>(null)
+  const motion = useRef<Animation | null>(null)
 
-  useEffect(() => {
-    let frame = 0
-    const place = (next: Box) => {
-      box.current = next
-      svg.current?.setAttribute('viewBox', next.join(' '))
+  useLayoutEffect(() => {
+    const element = svg.current
+    if (!element) return
+    const target = () => fillScreen(boxFor(view, leftMenu, rightMenu), view.level === null)
+    const draw = (next: Box) => {
+      drawn.current = next
+      element.setAttribute('viewBox', next.join(' '))
     }
-    const from = box.current
-    const to = boxFor(view, leftMenu, rightMenu)
-    if (!from || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      place(to)
+    /** What the screen shows now, also in the middle of a move. */
+    const current = (): Box | null => {
+      if (!drawn.current || !motion.current) return drawn.current
+      const [x, y, width, height] = drawn.current
+      const { a, e, f } = new DOMMatrix(getComputedStyle(element).transform)
+      const unit = width / window.innerWidth
+      return [x - (e / a) * unit, y - (f / a) * unit, width / a, height / a]
+    }
+    const stop = () => {
+      motion.current?.cancel()
+      motion.current = null
+    }
+    const settle = () => {
+      stop()
+      draw(target())
+    }
+
+    const from = current()
+    const to = target()
+    const still = from?.every((v, i) => Math.abs(v - to[i]) < 0.01)
+    if (!from || still || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      settle()
     } else {
-      const start = performance.now()
-      const tick = (now: number) => {
-        const k = Math.min(1, Math.max(0, (now - start) / 480))
-        const eased = 1 - (1 - k) ** 3
-        place(from.map((v, i) => v + (to[i] - v) * eased) as Box)
-        if (k < 1) frame = requestAnimationFrame(tick)
-      }
-      frame = requestAnimationFrame(tick)
+      stop()
+      const both = around(from, to)
+      draw(both)
+      const move = element.animate([{ transform: showing(both, from) }, { transform: showing(both, to) }], {
+        duration: 480,
+        easing: 'cubic-bezier(.33, 1, .68, 1)',
+        // holds the last frame until the sharp drawing takes over
+        fill: 'forwards',
+      })
+      move.onfinish = settle
+      motion.current = move
     }
-    const onResize = () => {
-      cancelAnimationFrame(frame)
-      place(boxFor(view, leftMenu, rightMenu))
-    }
-    window.addEventListener('resize', onResize)
+    window.addEventListener('resize', settle)
     return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener('resize', onResize)
+      if (motion.current) motion.current.onfinish = null
+      window.removeEventListener('resize', settle)
     }
   }, [view, leftMenu, rightMenu])
 

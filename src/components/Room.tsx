@@ -1,3 +1,4 @@
+import { memo } from 'react'
 const FLOOR = 1965
 const SKIRTING = 1899
 // Wall and floor reach far past the racks so they fill any screen shape.
@@ -9,7 +10,7 @@ const texture = (name: string) => `${import.meta.env.BASE_URL}room/${name}.webp`
 const BOARDS = { width: 3500, height: 1025 }
 
 /** White plaster wall, skirting board and pine floor like the owner's, and the shadows the racks cast on them. */
-export function Room() {
+export const Room = memo(function Room() {
   return (
     <>
       <rect {...wide} y={-6000} height={FLOOR + 6000} fill="var(--wall)" />
@@ -32,4 +33,4 @@ export function Room() {
       <rect x={44} y={2088} width={1570} height={120} fill="url(#mirror)" opacity=".35" />
     </>
   )
-}
+})
