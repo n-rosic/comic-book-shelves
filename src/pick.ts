@@ -82,7 +82,6 @@ interface GoodreadsPage {
   description: string | null
   people: BookInfo['people']
   language: string | null
-  genres: string[]
   rating: number | null
   ratings: number | null
   reviews: number | null
@@ -115,7 +114,6 @@ export function infoOf({ authors, series, number, ...comic }: Comic): BookInfo {
     ratings: page?.ratings ?? null,
     reviews: page?.reviews ?? null,
     cover: Boolean(page?.cover),
-    genres: page?.genres ?? [],
     allSeries: page?.series ?? (series ? [{ name: series, number }] : []),
     originalTitle: page?.originalTitle ?? null,
     firstPublished: page?.firstPublished ?? null,

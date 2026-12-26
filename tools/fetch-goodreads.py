@@ -52,7 +52,6 @@ def details(page, book_id):
         "people": [{"name": re.sub(r"\s+", " ", state[e["node"]["__ref"]]["name"]), "role": e["role"]} for e in edges if e],
         "language": (info.get("language") or {}).get("name"),
         "format": info.get("format"),
-        "genres": [g["genre"]["name"] for g in book.get("bookGenres") or []],
         "rating": stats.get("averageRating"),
         "ratings": stats.get("ratingsCount"),
         "reviews": stats.get("textReviewsCount"),

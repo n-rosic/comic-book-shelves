@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { coverUrl, credits, longDate, priceLabel, spineUrl, type Book, type BookInfo } from '../books'
+import { coverUrl, credits, longDate, spineUrl, type Book, type BookInfo } from '../books'
 import { editionOf } from '../editions'
 import { originalPublishers } from '../publishers'
 
@@ -49,74 +49,58 @@ export function BookDetails({ book, spine }: { book: BookInfo; spine: boolean })
   const numbered = book.allSeries.map(({ name, number }) => (number ? `${name} (#${number})` : name))
   const [main] = book.allSeries
   const edition = editionOf(book)
-  const price = priceLabel(book)
+  // the key starts each comic at the top of its text
   return (
-    <>
-      {/* the key starts each comic at the top of its text */}
-      <div className="text" key={book.id} tabIndex={0} role="region" aria-label="Details">
-        <header>
-          {/* the spine only stands in while there is no cover */}
-          {(book.cover || spine) && (
-            <img
-              className="cover"
-              src={book.cover ? coverUrl(book) : spineUrl(book)}
-              alt={book.cover ? `Cover of ${book.title}` : `Spine of ${book.title}`}
-            />
-          )}
-          <div>
-            {main && (
-              <p className="series">
-                {main.name} {main.number && `#${main.number}`}
-              </p>
-            )}
-            <h2>{book.title}</h2>
-            {credits(book).map(({ role, names }, i, all) => (
-              <p className="people" key={role}>
-                {names}
-                {role !== 'Author' && <span> ({role})</span>}
-                {i < all.length - 1 && ','}
-              </p>
-            ))}
-            <Rating book={book} />
-            {book.status && <p className="status">{book.status}</p>}
-          </div>
-        </header>
-        {book.description && <p className="story">{book.description}</p>}
-        {book.genres.length > 0 && (
-          <ul aria-label="Genres">
-            {book.genres.map((genre) => (
-              <li key={genre}>{genre}</li>
-            ))}
-          </ul>
+    <div className="text" key={book.id} tabIndex={0} role="region" aria-label="Details">
+      <header>
+        {/* the spine only stands in while there is no cover */}
+        {(book.cover || spine) && (
+          <img
+            className="cover"
+            src={book.cover ? coverUrl(book) : spineUrl(book)}
+            alt={book.cover ? `Cover of ${book.title}` : `Spine of ${book.title}`}
+          />
         )}
-        <Facts
-          facts={[
-            ['First published', longDate(book.firstPublished)],
-            ['Original title', book.originalTitle],
-            ['Original publisher', originalPublishers(book.id).join(', ')],
-            ['Series', numbered.join(', ')],
-          ]}
-        />
-        <h3>This edition</h3>
-        <Facts
-          facts={[
-            ['Format', [book.pages && `${book.pages} pages`, book.binding?.toLowerCase()].filter(Boolean).join(', ')],
-            ['Published', [longDate(book.published) ?? book.year, book.publisher && `by ${book.publisher}`].filter(Boolean).join(' ')],
-            ['Edition', edition && [edition.name, edition.number].filter(Boolean).join(' ')],
-            ['Size', book.size],
-            ['ISBN', book.isbn && <>{book.isbn}{book.isbn10 && <span> (ISBN10: {book.isbn10})</span>}</>],
-            ['ASIN', book.asin !== book.isbn10 && book.asin],
-            ['Language', book.language],
-          ]}
-        />
-      </div>
-      {/* the price is not from Goodreads, so it stays apart from the rest */}
-      {price && (
-        <p className="price">
-          Price <strong>{price}</strong>
-        </p>
-      )}
-    </>
+        <div>
+          {main && (
+            <p className="series">
+              {main.name} {main.number && `#${main.number}`}
+            </p>
+          )}
+          <h2>{book.title}</h2>
+          {credits(book).map(({ role, names }, i, all) => (
+            <p className="people" key={role}>
+              {names}
+              {role !== 'Author' && <span> ({role})</span>}
+              {i < all.length - 1 && ','}
+            </p>
+          ))}
+          <Rating book={book} />
+          {book.status && <p className="status">{book.status}</p>}
+        </div>
+      </header>
+      {book.description && <p className="story">{book.description}</p>}
+      <Facts
+        facts={[
+          ['First published', longDate(book.firstPublished)],
+          ['Original title', book.originalTitle],
+          ['Original publisher', originalPublishers(book.id).join(', ')],
+          ['Series', numbered.join(', ')],
+        ]}
+      />
+      <h3>This edition</h3>
+      <Facts
+        facts={[
+          ['Format', [book.pages && `${book.pages} pages`, book.binding?.toLowerCase()].filter(Boolean).join(', ')],
+          ['Published', [longDate(book.published) ?? book.year, book.publisher && `by ${book.publisher}`].filter(Boolean).join(' ')],
+          ['Edition', edition && [edition.name, edition.number].filter(Boolean).join(' ')],
+          ['Size', book.size],
+          ['ISBN', book.isbn && <>{book.isbn}{book.isbn10 && <span> (ISBN10: {book.isbn10})</span>}</>],
+          ['ASIN', book.asin !== book.isbn10 && book.asin],
+          ['Language', book.language],
+        ]}
+      />
+    </div>
   )
 }
 

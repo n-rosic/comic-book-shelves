@@ -48,13 +48,10 @@ output small{display:block;font:400 12px/1.3 var(--mono);opacity:.7}
 .text :is(.series,.people){font:400 var(--sub) var(--sans)}.rating strong{font:500 var(--score)/1 var(--mono)}.text .rating{margin-top:10px}.text .rating small{display:block;margin-top:6px;opacity:1}
 .stars{font-size:var(--star);line-height:1;letter-spacing:.3em;margin-right:-.1em;color:transparent;background:linear-gradient(90deg,#1d1f21 var(--part),#c5c8d0 var(--part));background-clip:text;-webkit-background-clip:text}
 .text .status{display:inline-block;font:400 12px/1.5 var(--mono)}
-.text ul{list-style:none;display:flex;flex-wrap:wrap;gap:2px 14px;color:var(--soft);margin:16px 0 0;padding:0}
-.text li{font-size:13px}
 dl{font-size:13px;line-height:17px;margin:14px 0 0;display:grid;gap:7px}
 dl div{display:grid;grid-template-columns:146px minmax(0,1fr);gap:12px}
 dt,dd span{color:var(--soft)}
 dd{margin:0;color:#4f4f4d;overflow-wrap:anywhere}
-.price{flex:none;display:flex;justify-content:space-between;gap:12px;margin:0;padding:9px 20px;font-size:14px}
 :is(.card,.suggestion) footer{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;padding:4px}
 .close{position:absolute;top:4px;right:4px;background:var(--bar)}
 .notes{position:absolute;top:calc(var(--tap) + 24px);left:14px;z-index:1;width:min(290px,calc(100vw - 28px));max-height:calc(100dvh - 220px);display:flex;flex-direction:column;background:var(--bar);border-radius:0;}
@@ -170,7 +167,7 @@ button.pick img{flex:none;width:60px;height:60px;border-radius:50%}
 @media(max-width:760px){button.pick{bottom:66px}button.pick img{width:50px;height:50px}}
 @media(max-width:380px){button.pick{gap:6px;padding-right:6px}button.pick img{width:38px;height:38px}}
 /* The site's own words are in small letters. Titles, people, publishers and stories keep their capitals. */
-:is(nav,nav button,.toggle,.cost,button.pick,.caption,.price,.menu header,.menu header button,.menu section>button,.menu .none,.menu li small,.menu [data-category=cover],.text h3,.text dt,.text .status,.text ul,.people span,.card footer,.suggestion footer,.suggestion footer button){text-transform:lowercase}
+:is(nav,nav button,.toggle,.cost,button.pick,.caption,.menu header,.menu header button,.menu section>button,.menu .none,.menu li small,.menu [data-category=cover],.text h3,.text dt,.text .status,.people span,.card footer,.suggestion footer,.suggestion footer button){text-transform:lowercase}
 .notes :is(.inside>p:not(.done),section h3,section p,label,.none,.main,footer button),:is(.notes,.menu) input::placeholder{text-transform:lowercase}
 .notes select{text-transform:none}
 /* typewriter letters are wide: on a phone the price takes a line of its own */

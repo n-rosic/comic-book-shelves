@@ -19,7 +19,6 @@ export interface BookInfo {
   ratings: number | null
   reviews: number | null
   cover: boolean
-  genres: string[]
   allSeries: { name: string; number: string | null }[]
   originalTitle: string | null
   /** dates as YYYY-MM-DD */
