@@ -180,9 +180,7 @@ button.pick img{flex:none;width:60px;height:60px;border-radius:50%}
 .search:focus-within{width:min(260px,calc(100% - 300px))}
 .search input{display:block;width:100%;height:var(--tap);padding:0 10px;font:inherit;color:inherit;background:none;border:0;border-radius:0;text-align:center;text-overflow:ellipsis}
 .search input::placeholder{text-transform:lowercase;color:inherit;opacity:.6}
-.search input:hover{background:var(--tint)}
-#root:has(.step) .search input{background:var(--mist)}
-#root .search input:focus{background:var(--bar);text-align:left}
+#root .search input:focus{background:var(--bar);box-shadow:var(--pop);text-align:left}
 .search:not(:focus-within) input::-webkit-search-cancel-button{display:none}
 .search input:placeholder-shown::-webkit-search-cancel-button{display:none}
 .search input:focus-visible{outline:none}
