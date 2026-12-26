@@ -13,7 +13,9 @@ for a toy with a floor inside, seen from above: "back" and "front" are the edges
 floor and "rim" the upper edge of the base below it. The front and the rim become straight
 and the floor `depth` times as deep, as if seen from the height of the shelf. The "things"
 standing on it, from the front one to the back one, keep their form: each is a shape and
-the height of its "feet". "paint" covers reflections with the
+the height of its "feet". "squeeze" makes parts of the base that show only from above
+thinner, each between an "upper" and a "lower" line, and everything over them comes down;
+its "things" keep their form too. "paint" covers reflections with the
 color of another place ("like").
 Writes public/toys/ and src/toys.json.
 """
@@ -113,6 +115,35 @@ def lower(image, room, floor, top):
     return Image.fromarray(result.round().astype("uint8"))
 
 
+def squeeze(image, bands, things):
+    """Make each band, between two lines, `depth` times as high. What is over it moves down."""
+    pixels = np.asarray(image).astype(float)
+    height, width = pixels.shape[:2]
+    x, y = np.arange(width), np.arange(height)[:, None]
+    lines = [(np.interp(x, *zip(*b["upper"])), np.interp(x, *zip(*b["lower"])), b["depth"]) for b in bands]
+
+    def down(y):
+        """How far a height moves down."""
+        return sum((1 - deep) * (low - np.clip(y, up, low)) for up, low, deep in lines)
+
+    layers = []
+    for thing in things:
+        shape = shapes(image.size, [thing["shape"]])
+        soft = np.asarray(shape.filter(ImageFilter.GaussianBlur(1.2))).astype(float)
+        foot_x, foot_y = thing["foot"]
+        layers.append((np.dstack([pixels, soft]), down(np.full(width, foot_y))[foot_x]))
+        pixels = fill(pixels, np.asarray(shape.filter(ImageFilter.MaxFilter(9))) > 0)
+    rows = np.arange(height)
+    new = rows[:, None] + down(rows[:, None])
+    source = np.stack([np.interp(rows, new[:, c], rows, left=0) for c in x], axis=1)
+    result = pick(pixels, source.clip(0, height - 1.001))
+    for layer, move in layers:
+        moved = pick(layer, np.broadcast_to(y - move, (height, width)))
+        alpha = moved[..., -1:] / 255
+        result = result * (1 - alpha) + moved[..., :-1] * alpha
+    return Image.fromarray(result.round().astype("uint8"))
+
+
 def cut(toy, tmp, finder):
     photo = Image.open(ROOT / "photos" / toy["photo"])
     profile = ImageCms.ImageCmsProfile(io.BytesIO(photo.info["icc_profile"]))
@@ -141,6 +172,9 @@ def cut(toy, tmp, finder):
     keep = Image.composite(Image.new("L", photo.size, 150), keep, glass)
     photo = photo.point(lambda v: min(255, round(v * LIGHT)))
     photo.putalpha(keep)
+    if "squeeze" in toy:
+        photo = squeeze(photo, **toy["squeeze"])
+        keep = photo.getchannel("A")
     if "floor" in toy:
         if "room" in toy:
             photo = lower(photo, toy["room"], toy["floor"], toy["flatten"])
