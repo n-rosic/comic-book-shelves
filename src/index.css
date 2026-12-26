@@ -136,7 +136,7 @@ dd{margin:0;color:#4f4f4d;overflow-wrap:anywhere}
 .lists li .info{position:absolute;top:0;right:0;width:44px;padding:0;text-align:center;color:inherit;font:500 14px/1 var(--mono)}
 .lists li button:focus-visible{outline-offset:-3px}
 .cost{position:absolute;right:14px;bottom:14px;margin:0;padding:5px 10px;font-size:13px;line-height:16px;font-weight:500;white-space:nowrap}
-.cost strong{font-weight:700}
+.cost strong{font-weight:inherit}
 .prices .sticker{fill:#f3f3f2;stroke:#0004;stroke-width:.2}
 .prices .lines{fill:none;stroke:#e0474c;stroke-width:.35}
 .prices text{fill:#4a4a4a;font:400 7px "Barlow Condensed",Barlow,system-ui,sans-serif;text-anchor:middle}

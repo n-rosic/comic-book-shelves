@@ -151,15 +151,14 @@ export const coverUrl = (book: BookInfo) => `${import.meta.env.BASE_URL}covers/$
 
 export const spineUrl = (book: BookInfo) => imageUrl(`spines/${book.id}.webp`)
 
-const RSD_PER_EUR = 117.2
+/** National Bank of Serbia's official middle rate, 26 December 2026. */
+const RSD_PER_EUR = 117.779
 const euros = new Intl.NumberFormat('en', { style: 'currency', currency: 'EUR' })
-const dinars = new Intl.NumberFormat('sr-Latn', { maximumFractionDigits: 0 })
 
-export const priceLabel = ({ rsd }: Pick<BookInfo, 'rsd'>) =>
-  rsd === null ? null : `${euros.format(rsd / RSD_PER_EUR)} (${dinars.format(rsd)} din)`
-
-/** The short price above a spine. */
+/** A price in dinars, shown in euros. */
 export const priceTag = (rsd: number) => euros.format(rsd / RSD_PER_EUR)
+
+export const priceLabel = ({ rsd }: Pick<BookInfo, 'rsd'>) => (rsd === null ? null : priceTag(rsd))
 
 const longFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' })
 export const longDate = (date: string | null) => (date ? longFormat.format(new Date(date)) : null)
