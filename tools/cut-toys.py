@@ -8,7 +8,12 @@ and "remove" are shapes, in pixels of the crop, that correct it by hand. "body" 
 where the toy itself starts and ends in the crop, without figures beside it, and
 "glass" are see-through parts. "floor" is the line where the
 toy touches the shelf, made straight; "flatten" is for photos taken from above: only
-the part below that height is stretched to do it. "paint" covers reflections with the
+the part below that height is stretched to do it. "room" is
+for a toy with a floor inside, seen from above: "back" and "front" are the edges of that
+floor and "rim" the upper edge of the base below it. The front and the rim become straight
+and the floor `depth` times as deep, as if seen from the height of the shelf. The "things"
+standing on it, from the front one to the back one, keep their form: each is a shape and
+the height of its "feet". "paint" covers reflections with the
 color of another place ("like").
 Writes public/toys/ and src/toys.json.
 """
@@ -42,11 +47,69 @@ def level(image, floor, top):
         source = y - end + line
     else:
         source = np.where(y > top, top + (y - top) * (line - top) / (end - top), y)
+    return Image.fromarray(pick(pixels, source).round().astype("uint8"))
+
+
+def pick(pixels, source):
+    """The picture whose every pixel comes from the height `source` in its own column."""
+    height, width = pixels.shape[:2]
     source = source.clip(0, height - 1.001)
     row = source.astype(int)
     part = (source - row)[..., None]
     column = np.arange(width)[None, :]
-    result = pixels[row, column] * (1 - part) + pixels[row + 1, column] * part
+    return pixels[row, column] * (1 - part) + pixels[row + 1, column] * part
+
+
+def fill(pixels, mask):
+    """Cover the masked part with the colors to the left and right of it."""
+    result = pixels.copy()
+    for y in np.flatnonzero(mask.any(1)):
+        hidden = mask[y]
+        for channel in range(pixels.shape[2]):
+            result[y, hidden, channel] = np.interp(np.flatnonzero(hidden), np.flatnonzero(~hidden), pixels[y, ~hidden, channel])
+    return result
+
+
+def lower(image, room, floor, top):
+    """Show the floor inside a toy as if seen from the height of the shelf."""
+    pixels = np.asarray(image).astype(float)
+    height, width = pixels.shape[:2]
+    x = np.arange(width)
+    back, front, rim, line = (np.interp(x, *zip(*points)) for points in (room["back"], room["front"], room["rim"], floor))
+    end, edge = line.max(), rim.max()
+    lip = edge - (rim - front).min()  # the new height of the front of the floor
+    deep = room["depth"]
+    wall = lip - (front - back) * deep
+
+    things = []
+    for thing in room["things"]:
+        shape = shapes(image.size, [thing["shape"]])
+        soft = np.asarray(shape.filter(ImageFilter.GaussianBlur(1.2))).astype(float) / 255
+        things.append((thing, pixels, soft))
+        pixels = fill(pixels, np.asarray(shape.filter(ImageFilter.MaxFilter(9))) > 0)
+
+    y = np.arange(int(end) + 1)[:, None]
+    # from the old heights to the new ones, column by column
+    old = [np.full(width, top), back, front, rim, line]
+    new = [np.full(width, top), wall, np.full(width, lip), np.full(width, edge), np.full(width, end)]
+    source = np.broadcast_to(y, (len(y), width)).astype(float)
+    for a, b, c, d in zip(old, old[1:], new, new[1:]):
+        source = np.where(y > c, a + (y - c) * (b - a) / np.maximum(d - c, 1e-6), source)
+    result = pick(pixels, source)
+
+    for thing, before, soft in reversed(things):
+        # each foot goes to its new place on the floor; "legs" is where longer legs may start
+        feet = np.interp(x, *zip(*thing["feet"]))
+        place = lip - (front - feet) * deep
+        low = min(thing["feet"], key=lambda foot: place[foot[0]] - foot[1])[0]
+        move = place[low] - feet[low]
+        legs = thing.get("legs", height)
+        source = y - move
+        source = np.where(source > legs, legs + (source - legs) * (feet - legs) / np.maximum(place - legs - move, 1), source)
+        layer = np.dstack([before, soft * 255])
+        layer = pick(layer, source)
+        alpha = layer[..., -1:] / 255
+        result = result * (1 - alpha) + layer[..., :-1] * alpha
     return Image.fromarray(result.round().astype("uint8"))
 
 
@@ -79,7 +142,10 @@ def cut(toy, tmp, finder):
     photo = photo.point(lambda v: min(255, round(v * LIGHT)))
     photo.putalpha(keep)
     if "floor" in toy:
-        photo = level(photo, toy["floor"], toy.get("flatten"))
+        if "room" in toy:
+            photo = lower(photo, toy["room"], toy["floor"], toy["flatten"])
+        else:
+            photo = level(photo, toy["floor"], toy.get("flatten"))
         keep = photo.getchannel("A")
     left, top, right, bottom = keep.point(lambda v: 255 if v > 40 else 0).getbbox()
     start, end = toy.get("body", (left, right))

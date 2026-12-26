@@ -1,6 +1,6 @@
 [
 {"id": "imperial-hotel", "name": "Imperial Hotel", "rack": "left", "x": 0.1, "width": 28.8, "height": 7.91},
 {"id": "guggenheim", "name": "Solomon R. Guggenheim Museum", "rack": "left", "x": 31.0, "width": 19.2, "height": 10.36},
-{"id": "scully-lab", "name": "Dana Scully's lab", "rack": "left", "x": 51.7, "width": 11.2, "height": 7.99},
-{"id": "x-files", "name": "The X-Files", "rack": "left", "x": 63.32, "width": 27.54, "height": 31.6}
+{"id": "scully-lab", "name": "The X-Files: Scully's Lab", "rack": "left", "x": 51.7, "width": 11.2, "height": 7.99},
+{"id": "x-files", "name": "The X-Files", "rack": "left", "x": 63.32, "width": 27.54, "height": 31.58}
 ]
