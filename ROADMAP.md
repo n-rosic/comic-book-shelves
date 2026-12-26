@@ -52,7 +52,7 @@ Phone held sideways (26 December): the buttons stand in columns at the sides, so
 - [x] Authors and illustrators as separate categories, each with a sliding list (medium)
 - [ ] (works, but the names without a saved Goodreads page are sorted into roles by `data/roles.json`) Choosing Authors opens a sliding window with all of them; selecting one shows where their comics are. Authors get updated on Goodreads, without translators (easy after the data is ready)
 - [x] Page slider: one bar with two handles, from the shortest to the longest comic in the collection (now 40 to 1192, read from the data)
-- [x] Rating slider with two handles, e.g. 4.3 to 5; "Show comics" then starts with the best. Under it: the highest rated comic on the zoomed-in shelf, and of all. Only comics with a saved Goodreads page have a rating (25 of 619)
+- [x] Rating slider with two handles, e.g. 4.3 to 5; "Show comics" then starts with the best. Under it, only when zoomed in on a shelf: its highest rated comic. Only comics with a saved Goodreads page have a rating (25 of 619)
 
 ## Right menu
 

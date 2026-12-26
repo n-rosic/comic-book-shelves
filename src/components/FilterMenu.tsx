@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import comics from '../../data/comics.json'
 import { findBook } from '../books'
 import {
-  CATEGORIES, NO_FILTERS, PAGES, RATINGS, isFiltering, isPageRange, isRatingRange, optionsFor, ratingOf, searchKey,
+  CATEGORIES, NO_FILTERS, PAGES, RATINGS, UNKNOWN, isFiltering, isPageRange, isRatingRange, optionsFor, ratingOf, searchKey,
   summaryOf, type Category, type Filters, type OnShelf, type Range,
 } from '../filters'
 import type { Comic } from '../pick'
@@ -48,6 +48,8 @@ const LONG = 12
 function Options({ category, filters, on, onChange }: { category: Category } & Pick<Props, 'filters' | 'on' | 'onChange'>) {
   const [search, setSearch] = useState('')
   const options = optionsFor(category, filters, on)
+  // "Not known yet" is in the list, but it is not a publisher
+  const names = options.filter(({ value }) => value !== UNKNOWN).length
   const picked = filters.picked[category] ?? []
   const shown = options.filter(({ value }) => searchKey(value).includes(searchKey(search.trim())))
   const toggle = (value: string) => {
@@ -59,7 +61,7 @@ function Options({ category, filters, on, onChange }: { category: Category } & P
       {(options.length > LONG || search) && (
         <input
           type="search"
-          placeholder={`Search ${options.length} names`}
+          placeholder={`Search ${names} ${category === 'original' ? 'publishers' : 'names'}`}
           aria-label="Search this list"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -158,7 +160,7 @@ function ShelfSlider({ all, here, value, onChange, ...rest }: ShelfSliderProps) 
 
 const stars = (comic: { id: string }) => `★ ${ratingOf(comic)?.toFixed(2)}`
 
-/** The highest rated comic of a shelf or of the whole collection. */
+/** The highest rated comic of a shelf. */
 function Best({ name, comics, onOpen }: { name: string; comics: { id: string; title: string }[]; onOpen: (id: string) => void }) {
   return comics.map(({ id, title }) => (
     <li key={id}>
@@ -197,7 +199,7 @@ export function FilterMenu({ filters, found, on, open, onToggle, onChange, onSho
   const [section, setSection] = useState<Category | 'pages' | 'rating' | 'found' | null>(null)
   const [comic, setComic] = useState<Comic | null>(null)
   const active = isFiltering(filters)
-  const { total, rated, best, pages, ratings } = useMemo(() => summaryOf(on), [on])
+  const { total, rated, originals, best, pages, ratings } = useMemo(() => summaryOf(on), [on])
 
   const sectionProps = (id: NonNullable<typeof section>) => ({
     open: section === id,
@@ -216,6 +218,15 @@ export function FilterMenu({ filters, found, on, open, onToggle, onChange, onSho
   const lists = (...ids: Category[]) =>
     ids.map((id) => (
       <Section key={id} name={CATEGORIES.find((c) => c.id === id)!.name} note={filters.picked[id]?.length} {...sectionProps(id)}>
+        {id === 'original' && (
+          <ul>
+            <li className="none">
+              <small>
+                {originals} of {total} comics known
+              </small>
+            </li>
+          </ul>
+        )}
         <Options category={id} filters={filters} on={on} onChange={onChange} />
       </Section>
     ))
@@ -267,7 +278,7 @@ export function FilterMenu({ filters, found, on, open, onToggle, onChange, onSho
                   onChange={(rating) => onChange({ ...filters, rating })}
                 />
                 <ul>
-                  <Best name={on ? 'Best on this shelf' : 'Best of all'} comics={best} onOpen={openId} />
+                  {on && <Best name="Best on this shelf" comics={best} onOpen={openId} />}
                   <li className="none">
                     <small>
                       {rated} of {total} ratings known

@@ -67,7 +67,7 @@ function guessLanguage({ isbn, publisher }: Comic) {
   return /Verl/.test(publisher) ? 'German' : 'English'
 }
 
-const UNKNOWN = 'Not known yet'
+export const UNKNOWN = 'Not known yet'
 
 function valuesOf(comic: Comic): Record<Category, string[]> {
   const info = infoOf(comic)
@@ -102,6 +102,8 @@ export function summaryOf(on: OnShelf) {
   return {
     total: from.length,
     rated: stars.length,
+    /** How many have a known original publisher. */
+    originals: from.filter(({ id }) => originalPublishers(id).length).length,
     best: highestRated(from),
     pages: pages.length ? { min: Math.min(...pages), max: Math.max(...pages) } : PAGES,
     ratings: stars.length ? { min: Math.floor(Math.min(...stars) * 10) / 10, max: RATINGS.max } : RATINGS,
