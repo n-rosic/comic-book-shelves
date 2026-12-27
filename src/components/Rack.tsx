@@ -98,11 +98,14 @@ interface BackProps {
   /** id of the comic to light up */
   lit: string | null
   onOpen: (rack: number, level: number) => void
-  onSelect: (rack: number, level: number, book: number) => void
+  /** id of the comic that is off the shelf, on its way to the card */
+  taken: string | null
+  /** `from` is where its spine is on the screen */
+  onSelect: (rack: number, level: number, book: number, from: DOMRect) => void
 }
 
 /** Rear posts, boards and the levels with their contents. */
-export const RackBack = memo(function RackBack({ index, view, matches, shown, lit, onOpen, onSelect }: BackProps) {
+export const RackBack = memo(function RackBack({ index, view, matches, shown, lit, taken, onOpen, onSelect }: BackProps) {
   // comics added by hand appear at once
   useAdded()
   const rack = RACKS[index]
@@ -133,8 +136,9 @@ export const RackBack = memo(function RackBack({ index, view, matches, shown, li
               matches={matches}
               shown={shown}
               lit={lit}
+              taken={taken}
               selected={active ? view.book : null}
-              onSelect={(book) => onSelect(index, level, book)}
+              onSelect={(book, from) => onSelect(index, level, book, from)}
             />
           </Level>
         )

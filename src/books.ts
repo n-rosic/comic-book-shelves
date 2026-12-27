@@ -148,6 +148,14 @@ export function findBook(id: string) {
 
 export const coverUrl = (book: BookInfo) => `${import.meta.env.BASE_URL}covers/${book.id}.webp`
 
+/** Loads a cover, ready to be shown at once. */
+export async function loadCover(book: BookInfo) {
+  const image = new Image()
+  image.src = coverUrl(book)
+  await image.decode()
+  return image
+}
+
 export const spineUrl = (book: BookInfo) => imageUrl(`spines/${book.id}.webp`)
 
 /** National Bank of Serbia's official middle rate, 26 December 2026. */

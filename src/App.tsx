@@ -11,6 +11,7 @@ import { RackBack, RackFront } from './components/Rack'
 import { Room } from './components/Room'
 import { Search } from './components/Search'
 import { Toys } from './components/Toys'
+import { TakeOut } from './components/TakeOut'
 import { ShelfLabels } from './components/ShelfLabels'
 import { ShelfPanel, type Panel } from './components/ShelfPanel'
 import { NO_FILTERS, findComics, isFiltering } from './filters'
@@ -23,6 +24,13 @@ const NO_BOOKS: Book[] = []
 
 /** On a phone the two menus don't fit side by side, so opening one closes the other. */
 const oneMenu = () => window.innerWidth <= 640
+
+/** A comic on its way from the shelf to its card, and where its spine was on the screen. */
+interface Taken {
+  id: string
+  from: DOMRect
+  landing: boolean
+}
 
 const EVERYTHING: View = { rack: null, level: null, book: null }
 
@@ -51,6 +59,14 @@ export default function App() {
   }, [list])
   const { rack, level, book } = view
   const books = rack === null || level === null ? NO_BOOKS : booksOn(RACKS[rack], level)
+  const [taken, setTaken] = useState<Taken | null>(null)
+  // closing the card or going to another comic also ends the flight
+  if (taken && (book === null || books[book]?.id !== taken.id)) setTaken(null)
+  // the shelf stays where it is until the comic is out, and only then makes room for the card
+  const [cardRoom, setCardRoom] = useState(false)
+  const makeRoom = book !== null && (cardRoom || !taken || taken.landing)
+  if (makeRoom !== cardRoom) setCardRoom(makeRoom)
+  const shot = useMemo(() => (makeRoom ? view : { ...view, book: null }), [view, makeRoom])
   const near = level !== null
   // zoomed in on a shelf, the menus, "What to read?" and the cost are only about its comics
   const on = useMemo(() => (near ? new Set(books.map(({ id }) => id)) : null), [near, books])
@@ -70,7 +86,7 @@ export default function App() {
     setWasNear(near)
     setFiltersOpen(!near && window.innerWidth > 1200)
   }
-  const svg = useCamera(view, panel ? 'panel' : filtersOpen ? 'filters' : null, listsOpen)
+  const svg = useCamera(shot, panel ? 'panel' : filtersOpen ? 'filters' : null, listsOpen)
   // The card steps through the comics the chosen list leaves on the shelf.
   const steps = useMemo(() => {
     if (view.rack === null || view.level === null) return []
@@ -129,8 +145,10 @@ export default function App() {
       return now.book !== null ? { ...now, book: null } : EVERYTHING
     })
   }, [])
-  const pick = useCallback((toRack: number, toLevel: number, next: number) => {
+  const pick = useCallback((toRack: number, toLevel: number, next: number, from: DOMRect) => {
     setLit(null)
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    setTaken(still ? null : { id: booksOn(RACKS[toRack], toLevel)[next].id, from, landing: false })
     setView((now) => ({ rack: toRack, level: toLevel, book: now.book === next ? null : next }))
   }, [])
 
@@ -153,6 +171,7 @@ export default function App() {
             matches={matches}
             shown={shown}
             lit={lit}
+            taken={taken?.id ?? null}
             onOpen={open}
             onSelect={pick}
           />
@@ -215,10 +234,20 @@ export default function App() {
       {book !== null && books[book] && (
         <BookCard
           book={books[book]}
+          arrival={taken ? (taken.landing ? 'landing' : makeRoom ? 'waiting' : 'waiting first') : undefined}
           position={`${step + 1} of ${steps.length}`}
           onPrevious={step > 0 ? () => select(steps[step - 1]) : undefined}
           onNext={step < steps.length - 1 ? () => select(steps[step + 1]) : undefined}
           onClose={() => select(null)}
+        />
+      )}
+      {taken && book !== null && books[book] && (
+        <TakeOut
+          key={taken.id}
+          book={books[book]}
+          from={taken.from}
+          onLanding={() => setTaken({ ...taken, landing: true })}
+          onLanded={() => setTaken(null)}
         />
       )}
       <Search

@@ -1,4 +1,4 @@
-import { placeBooks, spineUrl } from '../books'
+import { loadCover, placeBooks, spineUrl } from '../books'
 import { CM, type Rack } from '../racks'
 import { DrawnSpine } from './DrawnSpine'
 
@@ -14,10 +14,16 @@ interface Props {
   /** id of the comic to light up */
   lit: string | null
   selected: number | null
-  onSelect: (book: number) => void
+  /** id of the comic that is off the shelf, on its way to the card */
+  taken: string | null
+  /** `from` is where its spine is on the screen */
+  onSelect: (book: number, from: DOMRect) => void
 }
 
-export function Books({ rack, level, active, matches, shown, lit, selected, onSelect }: Props) {
+/** The first shape of a comic is the dark behind its spine, exactly as large. */
+const spineOnScreen = (comic: Element) => (comic.querySelector('rect') ?? comic).getBoundingClientRect()
+
+export function Books({ rack, level, active, matches, shown, lit, selected, taken, onSelect }: Props) {
   const books = placeBooks(rack, level)
   if (!books.length) return null
   const first = books[0].place
@@ -37,20 +43,24 @@ export function Books({ rack, level, active, matches, shown, lit, selected, onSe
       {books.map(({ book, place }, i) => shown && !shown.has(book.id) && selected !== i ? null : (
         <g
           key={book.id}
-          className={`book${selected === i ? ' selected' : selected === null && lit === book.id ? ' lit' : ''}${(selected !== null ? selected !== i : lit !== null && lit !== book.id) ? ' dimmed' : ''}${matches && !matches.has(book.id) && selected !== i ? ' out' : ''}`}
+          className={`book${selected === i ? ' selected' : selected === null && lit === book.id ? ' lit' : ''}${(selected !== null ? selected !== i : lit !== null && lit !== book.id) ? ' dimmed' : ''}${matches && !matches.has(book.id) && selected !== i ? ' out' : ''}${taken === book.id ? ' taken' : ''}`}
           {...(active && {
             role: 'button',
             tabIndex: 0,
             'aria-label': book.title,
             onClick: (e) => {
               e.stopPropagation()
-              onSelect(i)
+              onSelect(i, spineOnScreen(e.currentTarget))
+            },
+            // so that the cover is there when the comic is taken out
+            onPointerEnter: () => {
+              if (book.cover) loadCover(book).catch(() => {})
             },
             onKeyDown: (e) => {
               if (e.key !== 'Enter' && e.key !== ' ') return
               e.preventDefault()
               e.stopPropagation()
-              onSelect(i)
+              onSelect(i, spineOnScreen(e.currentTarget))
             },
           })}
         >

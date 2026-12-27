@@ -6,6 +6,11 @@ import { originalPublishers } from '../publishers'
 interface Props {
   book: Book
   position: string
+  /**
+   * While the comic flies from the shelf, the card waits; as it lands, only the cover is still missing.
+   * The first card also takes no room yet: the buttons move aside when it appears.
+   */
+  arrival?: 'waiting first' | 'waiting' | 'landing'
   onPrevious?: () => void
   onNext?: () => void
   onClose: () => void
@@ -105,9 +110,9 @@ export function BookDetails({ book, spine }: { book: BookInfo; spine: boolean })
 }
 
 /** The card of the comic selected on a shelf. */
-export function BookCard({ book, position, onPrevious, onNext, onClose }: Props) {
+export function BookCard({ book, position, arrival, onPrevious, onNext, onClose }: Props) {
   return (
-    <section className="card" aria-label="Selected comic">
+    <section className={arrival ? `card ${arrival}` : 'card'} aria-label="Selected comic">
       <BookDetails book={book} spine={book.photo} />
       <footer>
         <button type="button" aria-label="Previous comic" disabled={!onPrevious} onClick={onPrevious}>
