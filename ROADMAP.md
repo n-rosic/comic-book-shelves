@@ -66,7 +66,7 @@ Phone held sideways (26 December): the buttons stand in columns at the sides, so
 
 ## Look
 
-- [x] Icon: a metal gray rectangle with two vertical lines inside, like the three racks: 80/100/80 cm (`public/favicon.svg`)
+- [x] Icon: a metal gray rectangle with two vertical lines inside, like the three racks: 80/100/80 cm (`public/favicon.svg`; the PNGs for phones are made by `tools/make-icons.py`)
 
 - [x] Technical style on the controls (25 December, instead of the comic lettering, "POW!" and the spider): no title on the wall, small typewriter text (Courier Prime) in small letters, capitals only in names and titles, no boxes around text: it stands on the wall and the floor, with a soft haze behind it only over the comics. Buttons get taller on touch screens (`--tap`)
 - [x] The room and the racks are as real as possible (25 December, after the owner's first photo): white plaster wall, white skirting board, pine floor with knots, steel cut from the photos, and slots that lean left and right in turn. The textures are in `public/room/`, made by `tools/make-textures.py`
