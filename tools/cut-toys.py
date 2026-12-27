@@ -13,7 +13,8 @@ for a toy with a floor inside, seen from above: "back" and "front" are the edges
 floor and "rim" the upper edge of the base below it. The front and the rim become straight
 and the floor `depth` times as deep, as if seen from the height of the shelf. The "things"
 standing on it, from the front one to the back one, keep their form: each is a shape and
-the height of its "feet". "squeeze" makes parts of the base that show only from above
+the height of its "feet"; "size" makes one smaller that was nearer to the camera, and what
+is at its "side" stays where it is. "squeeze" makes parts of the base that show only from above
 thinner, each between an "upper" and a "lower" line, and everything over them comes down;
 its "things" keep their form too. "paint" covers reflections with the
 color of another place ("like").
@@ -109,6 +110,10 @@ def lower(image, room, floor, top):
         source = y - move
         source = np.where(source > legs, legs + (source - legs) * (feet - legs) / np.maximum(place - legs - move, 1), source)
         layer = np.dstack([before, soft * 255])
+        if "size" in thing:
+            source = feet[low] + (source - feet[low]) / thing["size"]
+            across = thing["side"] + (x - thing["side"]) / thing["size"]
+            layer = pick(layer.transpose(1, 0, 2), np.broadcast_to(across[:, None], (width, height))).transpose(1, 0, 2)
         layer = pick(layer, source)
         alpha = layer[..., -1:] / 255
         result = result * (1 - alpha) + layer[..., :-1] * alpha
