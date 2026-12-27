@@ -17,7 +17,10 @@ the height of its "feet"; "size" makes one smaller that was nearer to the camera
 is at its "side" stays where it is. "squeeze" makes parts of the base that show only from above
 thinner, each between an "upper" and a "lower" line, and everything over them comes down;
 its "things" keep their form too. "paint" covers reflections with the
-color of another place ("like").
+color of another place ("like"). "matte" makes the bricks less shiny, in pixels of the finished
+picture: in its "areas" (shapes, or boxes of 4 numbers) what is brighter than the place "like" gets
+the color of that place, or without "like", small glints get as dark as what is around them.
+"leave" is how much of the shine stays.
 Writes public/toys/ and src/toys.json.
 """
 import io, json, subprocess, sys, tempfile
@@ -149,6 +152,31 @@ def squeeze(image, bands, things):
     return Image.fromarray(result.round().astype("uint8"))
 
 
+def dull(image, spots):
+    """Take the reflections off the bricks."""
+    pixels = np.asarray(image.convert("RGB")).astype(float)
+    for spot in spots:
+        areas = [[a[:2], [a[2], a[1]], a[2:], [a[0], a[3]]] if len(a) == 4 and not isinstance(a[0], list) else a for a in spot["areas"]]
+        area = np.asarray(shapes(image.size, areas).filter(ImageFilter.GaussianBlur(1))).astype(float) / 255
+        light = pixels @ [0.299, 0.587, 0.114]
+        if "like" in spot:
+            left, top, right, bottom = spot["like"]
+            color = np.median(pixels[top:bottom, left:right].reshape(-1, 3), axis=0)
+            over = light - color @ [0.299, 0.587, 0.114]
+            flat = color + spot["leave"] * over[..., None]
+            area = area * (over / 12).clip(0, 1)
+        else:
+            around = Image.fromarray(light.round().astype("uint8")).filter(ImageFilter.MinFilter(15)).filter(ImageFilter.MaxFilter(15))
+            around = np.asarray(around.filter(ImageFilter.GaussianBlur(3))).astype(float)
+            over = light - around
+            flat = pixels * ((around + spot["leave"] * over) / np.maximum(light, 1))[..., None]
+            area = area * ((over - 15) / 25).clip(0, 1)
+        pixels += (flat - pixels) * area[..., None]
+    result = Image.fromarray(pixels.clip(0, 255).round().astype("uint8"))
+    result.putalpha(image.getchannel("A"))
+    return result
+
+
 def cut(toy, tmp, finder):
     photo = Image.open(ROOT / "photos" / toy["photo"])
     profile = ImageCms.ImageCmsProfile(io.BytesIO(photo.info["icc_profile"]))
@@ -191,6 +219,7 @@ def cut(toy, tmp, finder):
     scale = toy["cm"] / (end - start)  # cm per pixel
     size = round((right - left) * scale * PX), round((bottom - top) * scale * PX)
     image = photo.crop((left, top, right, bottom)).resize(size, Image.Resampling.LANCZOS)
+    image = dull(image, toy.get("matte", []))
     image.save(ROOT / f"public/toys/{toy['id']}.webp", quality=86, method=6)
     return {
         "id": toy["id"], "name": toy["name"], "rack": toy.get("rack", "left"),
