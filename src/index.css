@@ -88,8 +88,8 @@ dd{margin:0;color:#4f4f4d;overflow-wrap:anywhere}
 .notes .main:hover{background:color-mix(in srgb,var(--ink) 16%,transparent)}
 .label .plate{fill:transparent}
 .label text{font:500 10.5px/1 var(--mono);text-anchor:middle;fill:#1d1f21}
-.label{cursor:pointer;outline:none}
-.label:is(:hover,[aria-expanded=true]) .plate{fill:#1d1f2126}
+.label{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.label:is(:hover,[aria-expanded=true]) text{font-weight:700}
 .label:focus-visible .plate{stroke:#1d1f21;stroke-width:1.5}
 /* the name of a toy, over it after a click */
 .toy{cursor:pointer;outline:none}
