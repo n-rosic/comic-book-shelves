@@ -143,7 +143,7 @@ export function AskAi({ open, onToggle, only, onOnly, onShow }: Props) {
   return (
     <>
       {elsewhere ? (
-        <a className="pick" href={CLAUDE_VERSION} target="_blank" rel="noreferrer">
+        <a className="pick" href={CLAUDE_VERSION}>
           {face}
         </a>
       ) : (
