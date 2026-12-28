@@ -16,8 +16,6 @@ interface Props {
   onShow: (view: View) => void
 }
 
-const IDEAS = ['Fantasy in space', 'Mythology', 'A superhero story', 'Something dark and short']
-
 /** Times in ms: for every letter of an answer, and from its last letter until the shelves change. */
 const LETTER = 38
 const PAUSE = 900
@@ -141,7 +139,7 @@ export function AskAi({ open, onToggle, only, onOnly, onShow }: Props) {
       </button>
       {open && (
         <aside
-          className="ask"
+          className={messages.length || error ? 'ask' : 'ask empty'}
           aria-label="Ask AI"
           // keep the arrows from also moving the shelves
           onKeyDown={(e) => {
@@ -150,7 +148,7 @@ export function AskAi({ open, onToggle, only, onOnly, onShow }: Props) {
           }}
         >
           <header>
-            <h2>ask ai</h2>
+            <p>{!messages.length && 'what would you like to read?'}</p>
             {only && (
               <button type="button" onClick={() => onOnly(null)}>
                 Show all
@@ -166,23 +164,10 @@ export function AskAi({ open, onToggle, only, onOnly, onShow }: Props) {
             </button>
           </header>
           <div className="inside" ref={inside} role="log">
-            {sample && !ask ? (
+            {sample && !ask && (
               <p>
                 The chat needs Claude, so it works only in the <a href={CLAUDE_VERSION}>version of this site on claude.ai</a>.
               </p>
-            ) : (
-              !messages.length && (
-                <>
-                  <p>What would you like to read? Describe it, and only comics like that stay on the shelves.</p>
-                  <div className="ideas">
-                    {IDEAS.map((idea) => (
-                      <button key={idea} type="button" disabled={!ask} onClick={() => send(idea)}>
-                        {idea}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )
             )}
             {messages.map(({ role, content }, i) =>
               role === 'user' ? (

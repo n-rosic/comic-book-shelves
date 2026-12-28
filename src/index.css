@@ -217,7 +217,7 @@ button.pick img{flex:none;width:60px;height:60px;border-radius:50%}
 @media(max-width:1200px){button.pick span{white-space:normal;max-width:7ch;text-align:left;line-height:1.15}}
 .ask{position:fixed;left:14px;bottom:92px;z-index:3;width:min(300px,calc(100vw - 28px));height:min(520px,calc(100dvh - 160px));display:flex;flex-direction:column;background:var(--bar);box-shadow:var(--pop)}
 .ask header{flex:none;display:flex;align-items:center;padding:2px 2px 2px 14px}
-.ask h2{flex:1;margin:0;font:700 15px/1.25 var(--sans)}
+.ask header p{flex:1;margin:0}
 .ask .inside{flex:1;overflow:auto;overscroll-behavior:contain;padding:4px 14px 10px}
 .ask p{margin:0 0 10px;font-size:13px;line-height:1.5;color:color-mix(in srgb,var(--ink) 78%,transparent);white-space:pre-line;overflow-wrap:break-word}
 .ask .mine{width:fit-content;max-width:88%;margin-left:auto;padding:6px 10px;background:var(--tint)}
@@ -230,16 +230,16 @@ button.pick img{flex:none;width:60px;height:60px;border-radius:50%}
 .ask ul{list-style:none;margin:0 0 12px;padding:0}
 .ask li button{font-size:13px;width:100%;padding:6px 8px;text-align:left;line-height:1.25;overflow-wrap:anywhere;border-left:2px solid var(--line)}
 .ask li small{display:block;font-size:12px;line-height:1.4;opacity:.7;text-transform:lowercase}
-.ask .ideas{display:flex;flex-wrap:wrap;gap:6px}
-.ask .ideas button{background:var(--tint)}
 .ask header button{padding:0 6px}
-.ask :is(header button,.ideas button,form button){text-transform:lowercase}
+.ask :is(header button,form button){text-transform:lowercase}
 .ask form{flex:none;display:flex;gap:4px;padding:8px}
 .ask input{flex:1;height:var(--tap);padding:0 10px;font:inherit;color:inherit;background:none;border:1px solid color-mix(in srgb,var(--ink) 45%,transparent);border-radius:0}
 .ask input::placeholder{text-transform:lowercase}
 .ask input:focus-visible{outline:2px solid var(--hot);outline-offset:-1px}
 .ask form button{font-weight:700}
 @media(max-width:640px){.ask{width:auto;right:14px;top:calc(var(--tap) + 20px);bottom:auto;height:max(230px,calc(100dvh - 102vw - 211px))}.ask input{font-size:16px}}
+/* before the first question there is only the field */
+#root .ask.empty{height:auto}.ask.empty .inside:empty{display:none}
 /* A phone held sideways: the buttons stand in a column on each side, so the shelf gets the whole height. The same condition is in turned.ts. */
 @media(orientation:landscape) and (max-height:500px) and (min-width:560px) and (pointer:coarse){
 #root nav{left:auto;right:6px;top:58px;bottom:auto;transform:none;flex-direction:column;align-items:stretch}
@@ -251,7 +251,7 @@ nav output small{font-size:11px}
 #root:has(.step) :is(.pick,.cost){display:none}
 #root:has(.step) .menu{max-height:calc(100dvh - 66px)}
 :is(.picks,.cost){bottom:8px}
-.ask{top:8px;bottom:8px;left:94px;height:auto}
+.ask{top:8px;bottom:8px;left:94px;height:auto}.ask.empty{bottom:auto}
 .notes{top:8px;left:94px;max-height:calc(100dvh - 16px)}
 .card{top:8px;right:8px;bottom:8px;left:auto;transform:none;width:320px;height:auto}
 .cover{height:130px}
