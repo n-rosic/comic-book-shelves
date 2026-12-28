@@ -17,8 +17,8 @@ interface Props {
 }
 
 /** Times in ms: for every letter of an answer, and from its last letter until the shelves change. */
-const LETTER = 38
-const PAUSE = 900
+const LETTER = 14
+const PAUSE = 500
 const wait = (time: number) => new Promise((done) => setTimeout(done, time))
 
 const problem = (error: unknown) => {
@@ -181,7 +181,7 @@ export function AskAi({ open, onToggle, only, onOnly, onShow }: Props) {
                     {comicsIn(content).map((c, n) => {
                       const place = findBook(c.id)
                       return (
-                        <li key={c.id} style={{ animationDelay: `${Math.min(n, 12) * 180}ms` }}>
+                        <li key={c.id} style={{ animationDelay: `${Math.min(n, 12) * 90}ms` }}>
                           <button type="button" onClick={() => choose(c)}>
                             {c.title}
                             <small>{place ? levelLabel(RACKS[place.view.rack], place.view.level) : 'Not on the shelves yet'}</small>
