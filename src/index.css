@@ -8,6 +8,8 @@ nav{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:fl
 nav.step{bottom:60px}
 button{font:500 14px/1 var(--sans);color:var(--ink);background:none;border:0;border-radius:0;min-height:var(--tap);min-width:var(--tap);padding:0 12px;cursor:pointer}
 @media(pointer:coarse){:root{--tap:44px}nav.step{bottom:72px}}
+a.pick{font:500 14px/1 var(--sans);color:var(--ink);text-decoration:none}
+a.pick:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
 button:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
 button[aria-pressed=true]{font-weight:700}
 button:disabled{opacity:.3;cursor:default}
@@ -155,8 +157,8 @@ dd{margin:0;color:#4f4f4d;overflow-wrap:anywhere}
 .prices .lines{fill:none;stroke:#e0474c;stroke-width:.35}
 .prices text{fill:#4a4a4a;font:400 7px "Barlow Condensed",Barlow,system-ui,sans-serif;text-anchor:middle}
 .picks{position:absolute;left:14px;bottom:14px;display:flex;gap:6px}
-button.pick{height:calc(var(--tap) + 6px);padding:0 16px;font-weight:700;white-space:nowrap}
-button.pick:hover{background:none}
+:is(button,a).pick{height:calc(var(--tap) + 6px);padding:0 16px;font-weight:700;white-space:nowrap}
+:is(button,a).pick:hover{background:none}
 .suggestion button.main:hover{background:color-mix(in srgb,var(--ink) 16%,transparent)}
 .suggestion{margin:auto;width:min(460px,calc(100% - 24px));padding:0;border:0;border-radius:0;background:var(--bar);color:var(--ink);box-shadow:0 12px 40px #0005}
 .suggestion::backdrop{background:#0009}
@@ -170,28 +172,28 @@ button.pick:hover{background:none}
 @media(max-width:1000px){.card{top:calc(var(--tap) + 24px);left:50%;right:auto;bottom:auto;transform:translateX(-50%);width:min(780px,calc(100% - 24px));height:308px}.cover{height:180px}}
 /* a second row above the rack buttons; the level buttons take it once zoomed in */
 @media(max-width:900px){.cost{bottom:76px}#root:has(.step) :is(.pick,.cost){display:none}}
-@media(max-width:380px){button.pick{padding:0 12px}}
+@media(max-width:380px){:is(button,a).pick{padding:0 12px}}
 @media(max-width:640px){.lists .menu{max-height:62dvh}.text{--title:18px/23px;--sub:14px/18px}.notes :is(input,select,textarea),.menu input[type=search]{font-size:16px}.card{height:clamp(240px,100vh - 400px,400px)}.text{padding:14px}.text header{gap:14px}.cover{height:150px}dl div{grid-template-columns:104px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Text stands straight on the wall and the floor. Only over the comics it gets a soft haze of the wall's color. */
-#root:has(.step) :is(nav,.toggle,.menu,.cost,button.pick){background:var(--mist);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:0}
+#root:has(.step) :is(nav,.toggle,.menu,.cost,:is(button,a).pick){background:var(--mist);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:0}
 @media(max-width:1200px),(max-aspect-ratio:4/3){.menu{background:var(--mist);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:0}}
 /* with room on the wall, the button starts where its list starts */
 @media(min-width:1201px) and (min-aspect-ratio:4/3){#root:not(:has(.step)) .lists .toggle{width:224px;padding-left:13px;text-align:left}}
 /* hides the gaps between the floor boards behind the letters */
-#root:not(:has(.step)) :is(nav,.cost,button.pick){--wood:light-dark(#c98f4e,#4a2c15);text-shadow:0 0 3px var(--wood),0 0 3px var(--wood),0 0 5px var(--wood),0 0 5px var(--wood),0 0 8px var(--wood),0 0 8px var(--wood)}
-button.pick{display:flex;align-items:center;gap:10px;height:auto;padding:4px 14px 4px 4px}
-button.pick img{flex:none;width:60px;height:60px;border-radius:50%}
-@media(max-width:900px){.picks{bottom:66px}button.pick img{width:50px;height:50px}}
-@media(max-width:380px){button.pick{gap:6px;padding-right:6px}button.pick img{width:38px;height:38px}}
+#root:not(:has(.step)) :is(nav,.cost,:is(button,a).pick){--wood:light-dark(#c98f4e,#4a2c15);text-shadow:0 0 3px var(--wood),0 0 3px var(--wood),0 0 5px var(--wood),0 0 5px var(--wood),0 0 8px var(--wood),0 0 8px var(--wood)}
+:is(button,a).pick{display:flex;align-items:center;gap:10px;height:auto;padding:4px 14px 4px 4px}
+:is(button,a).pick img{flex:none;width:60px;height:60px;border-radius:50%}
+@media(max-width:900px){.picks{bottom:66px}:is(button,a).pick img{width:50px;height:50px}}
+@media(max-width:380px){:is(button,a).pick{gap:6px;padding-right:6px}:is(button,a).pick img{width:38px;height:38px}}
 /* The site's own words are in small letters. Titles, people, publishers and stories keep their capitals. */
-:is(nav,nav button,.toggle,.cost,button.pick,.caption,.menu header,.menu header button,.menu section>button,.menu .none,.menu li small,.menu [data-category=cover],.text h3,.text dt,.text .status,.people span,.card footer,.suggestion footer,.suggestion footer button){text-transform:lowercase}
+:is(nav,nav button,.toggle,.cost,:is(button,a).pick,.caption,.menu header,.menu header button,.menu section>button,.menu .none,.menu li small,.menu [data-category=cover],.text h3,.text dt,.text .status,.people span,.card footer,.suggestion footer,.suggestion footer button){text-transform:lowercase}
 .notes :is(.inside>p:not(.done),section h3,section p,label,.none,.main,footer button),:is(.notes,.menu) input::placeholder{text-transform:lowercase}
 .notes select{text-transform:none}
 /* typewriter letters are wide: on a phone the price takes a line of its own */
-@media(max-width:900px){.cost{line-height:16px}.cost strong{display:block}button.pick{gap:8px;padding-right:0}}
-@media(max-width:389px){button.pick{gap:6px}button.pick img{width:38px;height:38px}}
-@media(max-width:350px){button.pick{white-space:normal;width:120px;text-align:left}}
+@media(max-width:900px){.cost{line-height:16px}.cost strong{display:block}:is(button,a).pick{gap:8px;padding-right:0}}
+@media(max-width:389px){:is(button,a).pick{gap:6px}:is(button,a).pick img{width:38px;height:38px}}
+@media(max-width:350px){:is(button,a).pick{white-space:normal;width:120px;text-align:left}}
 /* The search bar, between the two menu buttons: only a word like them, until it is used. */
 .search{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:3;width:90px}
 .search:focus-within{width:min(260px,calc(100% - 300px))}
@@ -212,9 +214,9 @@ button.pick img{flex:none;width:60px;height:60px;border-radius:50%}
 @media(min-width:1001px) and (min-height:501px){#root:has(.card:not(.first)) .search{left:calc(50% - 108px)}#root:has(.card:not(.first)) .search:focus-within{width:min(260px,calc(100% - 740px))}}
 @media(max-width:640px){.search{width:80px}.search input{font-size:16px}.search:focus-within{width:calc(100% - 28px)}.results{max-height:min(420px,45dvh)}}
 /* Phones and tablets: no blur behind the buttons and no pulsing light, both of which make them work all the time. */
-@media(pointer:coarse){:root{--mist:color-mix(in srgb,light-dark(#f7f5f1,#3b3733) 94%,transparent)}#root :is(nav,.toggle,.menu,.cost,button.pick){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+@media(pointer:coarse){:root{--mist:color-mix(in srgb,light-dark(#f7f5f1,#3b3733) 94%,transparent)}#root :is(nav,.toggle,.menu,.cost,:is(button,a).pick){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
 /* Ask AI: a chat on the left, over its button. On a phone it stands over the racks, which stay in sight. */
-@media(max-width:1200px){button.pick span{white-space:normal;max-width:7ch;text-align:left;line-height:1.15}}
+@media(max-width:1200px){:is(button,a).pick span{white-space:normal;max-width:7ch;text-align:left;line-height:1.15}}
 .ask{position:fixed;left:14px;bottom:92px;z-index:3;width:min(300px,calc(100vw - 28px));height:min(520px,calc(100dvh - 160px));display:flex;flex-direction:column;background:var(--bar);box-shadow:var(--pop)}
 .ask header{flex:none;display:flex;align-items:center;padding:2px 2px 2px 14px}
 .ask header p{flex:1;margin:0}

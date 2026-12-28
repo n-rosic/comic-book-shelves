@@ -131,12 +131,26 @@ export function AskAi({ open, onToggle, only, onOnly, onShow }: Props) {
     else setComic(next)
   }
 
+  // outside claude.ai there is nobody to answer, so the button goes straight to the version with the chat
+  const elsewhere = !window.claude
+  const face = (
+    <>
+      <img src={`${import.meta.env.BASE_URL}ask-ai.webp`} alt="" />
+      <span>ask ai</span>
+    </>
+  )
+
   return (
     <>
-      <button type="button" className="pick" aria-expanded={open} onClick={() => onToggle(!open)}>
-        <img src={`${import.meta.env.BASE_URL}ask-ai.webp`} alt="" />
-        <span>ask ai</span>
-      </button>
+      {elsewhere ? (
+        <a className="pick" href={CLAUDE_VERSION} target="_blank" rel="noreferrer">
+          {face}
+        </a>
+      ) : (
+        <button type="button" className="pick" aria-expanded={open} onClick={() => onToggle(!open)}>
+          {face}
+        </button>
+      )}
       {open && (
         <aside
           className={messages.length || error ? 'ask' : 'ask empty'}
@@ -164,11 +178,7 @@ export function AskAi({ open, onToggle, only, onOnly, onShow }: Props) {
             </button>
           </header>
           <div className="inside" ref={inside} role="log">
-            {sample && !ask && (
-              <p>
-                The chat needs Claude, so it works only in the <a href={CLAUDE_VERSION}>version of this site on claude.ai</a>.
-              </p>
-            )}
+            {sample && !ask && <p>Claude can't answer here now. Open the page again, signed in to Claude.</p>}
             {messages.map(({ role, content }, i) =>
               role === 'user' ? (
                 <p key={i} className="mine">
