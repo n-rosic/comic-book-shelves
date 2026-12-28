@@ -18,6 +18,11 @@ interface Props {
 
 const IDEAS = ['Fantasy in space', 'Mythology', 'A superhero story', 'Something dark and short']
 
+/** Times in ms: for every letter of an answer, and from its last letter until the shelves change. */
+const LETTER = 38
+const PAUSE = 900
+const wait = (time: number) => new Promise((done) => setTimeout(done, time))
+
 const problem = (error: unknown) => {
   const code = (error as { code?: string } | null)?.code
   if (code === 'not_granted') return 'Claude is not allowed to answer here. Send again to allow it.'
@@ -74,13 +79,37 @@ export function AskAi({ open, onToggle, only, onOnly, onShow }: Props) {
     // puts the keyboard of a phone away, so the shelves are in sight
     if (!matchMedia('(hover:hover)').matches) input.current?.blur()
     setWriting('')
+    let words = ''
+    let complete = false
+    let failed = false
+    // The answer is typed calmly, letter by letter, however fast it comes.
+    const type = async () => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      for (let n = 0; !failed && !control.signal.aborted && !(complete && n >= words.length); await wait(LETTER)) {
+        if (n < words.length) setWriting(words.slice(0, ++n))
+      }
+    }
     try {
-      const answer = await ask(requestFor(asked), { onText: (part) => setWriting(part.text), signal: control.signal, cache: false })
+      const typed = type()
+      const answer = await ask(requestFor(asked), {
+        onText: (part) => {
+          words = wordsIn(part.text)
+        },
+        signal: control.signal,
+        cache: false,
+      })
+      words = wordsIn(answer.text)
+      complete = true
+      await typed
       if (control.signal.aborted) return
       setMessages([...asked, { role: 'assistant', content: answer.text }])
       const placed = comicsIn(answer.text).filter(({ id }) => findBook(id))
+      setWriting(null)
+      await wait(PAUSE)
+      if (control.signal.aborted || stop.current !== control) return
       if (placed.length) onOnly(placed.map(({ id }) => id))
     } catch (reason) {
+      failed = true
       if (control.signal.aborted) return
       // the question goes back into the field, to be sent again
       setMessages(messages)
@@ -107,8 +136,8 @@ export function AskAi({ open, onToggle, only, onOnly, onShow }: Props) {
   return (
     <>
       <button type="button" className="pick" aria-expanded={open} onClick={() => onToggle(!open)}>
-        <img src={`${import.meta.env.BASE_URL}ask-ai.svg`} alt="" />
-        <span>ASK AI</span>
+        <img src={`${import.meta.env.BASE_URL}ask-ai.webp`} alt="" />
+        <span>ask ai</span>
       </button>
       {open && (
         <aside
@@ -121,7 +150,7 @@ export function AskAi({ open, onToggle, only, onOnly, onShow }: Props) {
           }}
         >
           <header>
-            <h2>ASK AI</h2>
+            <h2>ask ai</h2>
             {only && (
               <button type="button" onClick={() => onOnly(null)}>
                 Show all
@@ -161,13 +190,13 @@ export function AskAi({ open, onToggle, only, onOnly, onShow }: Props) {
                   {content}
                 </p>
               ) : (
-                <div key={i}>
+                <div key={i} className={i === messages.length - 1 ? 'fresh' : undefined}>
                   <p>{wordsIn(content)}</p>
                   <ul>
-                    {comicsIn(content).map((c) => {
+                    {comicsIn(content).map((c, n) => {
                       const place = findBook(c.id)
                       return (
-                        <li key={c.id}>
+                        <li key={c.id} style={{ animationDelay: `${Math.min(n, 12) * 180}ms` }}>
                           <button type="button" onClick={() => choose(c)}>
                             {c.title}
                             <small>{place ? levelLabel(RACKS[place.view.rack], place.view.level) : 'Not on the shelves yet'}</small>
@@ -179,7 +208,7 @@ export function AskAi({ open, onToggle, only, onOnly, onShow }: Props) {
                 </div>
               ),
             )}
-            {writing !== null && <p>{wordsIn(writing) || 'Looking through the shelves...'}</p>}
+            {writing !== null && <p>{writing || <span className="soft">Looking...</span>}</p>}
             {error && <p role="alert">{error}</p>}
           </div>
           {ask !== null && (
