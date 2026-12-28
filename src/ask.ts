@@ -1,8 +1,9 @@
 import { findBook } from './books'
+import { askGemini, geminiKey } from './gemini'
 import { LISTS } from './lists'
 import { infoOf, type Comic } from './pick'
 
-/** Claude's answers to a page. Only a page opened on claude.ai has them, paid by the plan of whoever is asking. */
+/** The answers. A page opened on claude.ai has them from Claude, on the plan of whoever is asking; elsewhere they come from Gemini. */
 export type Sample = (
   input: { role: 'user' | 'assistant'; content: string }[],
   options?: { onText?: (part: { text: string }) => void; signal?: AbortSignal; cache?: boolean },
@@ -14,10 +15,17 @@ declare global {
   }
 }
 
-/** The same site on claude.ai, where the chat works. */
-export const CLAUDE_VERSION = 'https://claude.ai/artifact/YNN6nxkof9HcaPUzsPgoHw'
+/** On claude.ai Claude answers, so no key is needed. */
+export const WITH_CLAUDE = Boolean(window.claude)
 
-export const loadSample = async () => (await window.claude?.use('sample').catch(() => null)) ?? null
+/** null when nobody can answer: Claude is not allowed to, or there is no key for Gemini yet */
+export async function loadSample(): Promise<Sample | null> {
+  if (!window.claude) {
+    return geminiKey() ? (messages, { onText, signal } = {}) => askGemini(instructions(), messages, onText, signal) : null
+  }
+  const sample = await window.claude.use('sample').catch(() => null)
+  return sample && ((messages, options) => sample(withInstructions(messages), options))
+}
 
 export interface Message {
   role: 'user' | 'assistant'
@@ -52,14 +60,18 @@ ${collection()}`
 /** Only the last messages go along, so a long chat stays quick. */
 const REMEMBERED = 12
 
-/** What to send for the next answer. Claude remembers nothing, so the collection goes along every time. */
+/** What to send for the next answer. */
 export function requestFor(messages: Message[]): Message[] {
   const last = messages.slice(-REMEMBERED)
   while (last[0]?.role === 'assistant') last.shift()
-  return last.map((message, i) =>
+  return last
+}
+
+/** Nothing is remembered there, so the instructions and the collection go along every time, in front of the first message. */
+const withInstructions = (messages: Message[]) =>
+  messages.map((message, i) =>
     i ? message : { ...message, content: `${instructions()}\n\nThe visitor writes:\n${message.content}` },
   )
-}
 
 /** The answer without its line of numbers, also while that line is still being written. */
 export const wordsIn = (answer: string) => answer.replace(/(^|\n)\s*C(O(M(I(C(S(:.*)?)?)?)?)?)?$/s, '').trim()

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { CLAUDE_VERSION, comicsIn, loadSample, requestFor, wordsIn, type Message, type Sample } from '../ask'
+import { WITH_CLAUDE, comicsIn, loadSample, requestFor, wordsIn, type Message, type Sample } from '../ask'
 import { findBook } from '../books'
+import { setGeminiKey } from '../gemini'
 import type { Comic } from '../pick'
 import { RACKS, levelLabel } from '../racks'
 import type { View } from '../useCamera'
@@ -25,6 +26,8 @@ const problem = (error: unknown) => {
   const code = (error as { code?: string } | null)?.code
   if (code === 'not_granted') return 'Claude is not allowed to answer here. Send again to allow it.'
   if (code === 'rate_limited') return 'Too many questions for now. Try again in a little while.'
+  if (code === 'used_up') return 'The free answers for today are used up. Try again tomorrow.'
+  if (code === 'bad_key') return "Google doesn't accept this key. Paste it again."
   return 'No answer came. Try again.'
 }
 
@@ -66,6 +69,11 @@ export function AskAi({ open, onToggle, only, onOnly, onShow }: Props) {
   }, [messages, writing, error, open])
 
   const ask = sample?.ask
+  /** Saves the key for Gemini, or forgets it so another one can be typed in. */
+  const changeKey = async (key: string | null) => {
+    setGeminiKey(key)
+    setSample({ ask: await loadSample() })
+  }
   const send = async (question: string) => {
     if (!ask || writing !== null || !question.trim()) return
     const asked: Message[] = [...messages, { role: 'user', content: question.trim() }]
@@ -113,6 +121,7 @@ export function AskAi({ open, onToggle, only, onOnly, onShow }: Props) {
       setMessages(messages)
       setText(question)
       setError(problem(reason))
+      if ((reason as { code?: string } | null)?.code === 'bad_key') changeKey(null)
     } finally {
       if (stop.current === control) setWriting(null)
     }
@@ -131,26 +140,12 @@ export function AskAi({ open, onToggle, only, onOnly, onShow }: Props) {
     else setComic(next)
   }
 
-  // outside claude.ai there is nobody to answer, so the button goes straight to the version with the chat
-  const elsewhere = !window.claude
-  const face = (
-    <>
-      <img src={`${import.meta.env.BASE_URL}ask-ai.webp`} alt="" />
-      <span>ask ai</span>
-    </>
-  )
-
   return (
     <>
-      {elsewhere ? (
-        <a className="pick" href={CLAUDE_VERSION}>
-          {face}
-        </a>
-      ) : (
-        <button type="button" className="pick" aria-expanded={open} onClick={() => onToggle(!open)}>
-          {face}
-        </button>
-      )}
+      <button type="button" className="pick" aria-expanded={open} onClick={() => onToggle(!open)}>
+        <img src={`${import.meta.env.BASE_URL}ask-ai.webp`} alt="" />
+        <span>ask ai</span>
+      </button>
       {open && (
         <aside
           className={messages.length || error ? 'ask' : 'ask empty'}
@@ -168,6 +163,11 @@ export function AskAi({ open, onToggle, only, onOnly, onShow }: Props) {
                 Show all
               </button>
             )}
+            {ask && !WITH_CLAUDE && !messages.length && (
+              <button type="button" title="Forget the Gemini key in this browser" onClick={() => changeKey(null)}>
+                Key
+              </button>
+            )}
             {messages.length > 0 && (
               <button type="button" onClick={startOver}>
                 New chat
@@ -178,7 +178,16 @@ export function AskAi({ open, onToggle, only, onOnly, onShow }: Props) {
             </button>
           </header>
           <div className="inside" ref={inside} role="log">
-            {sample && !ask && <p>Claude can't answer here now. Open the page again, signed in to Claude.</p>}
+            {sample && !ask && WITH_CLAUDE && <p>Claude can't answer here now. Open the page again, signed in to Claude.</p>}
+            {sample && !ask && !WITH_CLAUDE && (
+              <p>
+                {'The answers come from Gemini and need a free key from '}
+                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">
+                  Google AI Studio
+                </a>
+                . It is saved only in this browser.
+              </p>
+            )}
             {messages.map(({ role, content }, i) =>
               role === 'user' ? (
                 <p key={i} className="mine">
@@ -206,6 +215,20 @@ export function AskAi({ open, onToggle, only, onOnly, onShow }: Props) {
             {writing !== null && <p>{writing || <span className="soft">Looking...</span>}</p>}
             {error && <p role="alert">{error}</p>}
           </div>
+          {sample && !ask && !WITH_CLAUDE && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                const key = String(new FormData(e.currentTarget).get('key')).trim()
+                if (!key) return
+                setError(null)
+                changeKey(key)
+              }}
+            >
+              <input name="key" type="password" aria-label="Gemini key" placeholder="Paste the key" autoComplete="off" />
+              <button type="submit">Save</button>
+            </form>
+          )}
           {ask !== null && (
             <form
               onSubmit={(e) => {
