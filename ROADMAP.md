@@ -62,6 +62,7 @@ Phone held sideways (26 December): the buttons stand in columns at the sides, so
 - [x] Clicking a name lights the comic up on the shelf; double-clicking, or the "i" beside it on a phone, opens its information. Only comics on a filled level can light up
 - [ ] Read and unread comics, taken from Goodreads (easy after the update works)
 - [x] "What to read?" button in the bottom left corner: shows a random unread comic in the middle of the screen, never part 2, 3... if an earlier part is unread. The rules and exceptions are in `src/pick.ts`. It uses the same card as the shelves; most unread comics still need their saved Goodreads page (`tools/fetch-goodreads.py saved`) to get their cover, rating and story
+- [x] "ASK AI" beside "What to read?" (28 December): a chat with Claude; describe a comic, and only the ones like it stay on the shelves (`src/ask.ts`, `src/components/AskAi.tsx`). It works only in the claude.ai version, on the plan of whoever is asking; GitHub Pages has no place for a secret key, so there it only links to that version
 - [ ] (the total is shown and adds up the prices in `data/details.json`, now 12 of 619; Essential 8 to 11 are still missing) Collection value in the bottom right corner: prices from Alan Ford, Fibra, Darkwood, Amazon etc. added up; prices that can't be found are typed in by hand (hard)
 
 ## Look

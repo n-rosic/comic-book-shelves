@@ -154,7 +154,8 @@ dd{margin:0;color:#4f4f4d;overflow-wrap:anywhere}
 .prices .sticker{fill:#f3f3f2;stroke:#0004;stroke-width:.2}
 .prices .lines{fill:none;stroke:#e0474c;stroke-width:.35}
 .prices text{fill:#4a4a4a;font:400 7px "Barlow Condensed",Barlow,system-ui,sans-serif;text-anchor:middle}
-button.pick{position:absolute;left:14px;bottom:14px;height:calc(var(--tap) + 6px);padding:0 16px;font-weight:700;white-space:nowrap}
+.picks{position:absolute;left:14px;bottom:14px;display:flex;gap:6px}
+button.pick{height:calc(var(--tap) + 6px);padding:0 16px;font-weight:700;white-space:nowrap}
 button.pick:hover{background:none}
 .suggestion button.main:hover{background:color-mix(in srgb,var(--ink) 16%,transparent)}
 .suggestion{margin:auto;width:min(460px,calc(100% - 24px));padding:0;border:0;border-radius:0;background:var(--bar);color:var(--ink);box-shadow:0 12px 40px #0005}
@@ -168,7 +169,7 @@ button.pick:hover{background:none}
 @media(min-width:1001px) and (max-width:1200px){#root:has(.card:not(.first)) .pick{display:none}}
 @media(max-width:1000px){.card{top:calc(var(--tap) + 24px);left:50%;right:auto;bottom:auto;transform:translateX(-50%);width:min(780px,calc(100% - 24px));height:308px}.cover{height:180px}}
 /* a second row above the rack buttons; the level buttons take it once zoomed in */
-@media(max-width:760px){button.pick{bottom:76px}.cost{bottom:76px}#root:has(.step) :is(.pick,.cost){display:none}}
+@media(max-width:900px){.cost{bottom:76px}#root:has(.step) :is(.pick,.cost){display:none}}
 @media(max-width:380px){button.pick{padding:0 12px}}
 @media(max-width:640px){.lists .menu{max-height:62dvh}.text{--title:18px/23px;--sub:14px/18px}.notes :is(input,select,textarea),.menu input[type=search]{font-size:16px}.card{height:clamp(240px,100vh - 400px,400px)}.text{padding:14px}.text header{gap:14px}.cover{height:150px}dl div{grid-template-columns:104px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -181,14 +182,14 @@ button.pick:hover{background:none}
 #root:not(:has(.step)) :is(nav,.cost,button.pick){--wood:light-dark(#c98f4e,#4a2c15);text-shadow:0 0 3px var(--wood),0 0 3px var(--wood),0 0 5px var(--wood),0 0 5px var(--wood),0 0 8px var(--wood),0 0 8px var(--wood)}
 button.pick{display:flex;align-items:center;gap:10px;height:auto;padding:4px 14px 4px 4px}
 button.pick img{flex:none;width:60px;height:60px;border-radius:50%}
-@media(max-width:760px){button.pick{bottom:66px}button.pick img{width:50px;height:50px}}
+@media(max-width:900px){.picks{bottom:66px}button.pick img{width:50px;height:50px}}
 @media(max-width:380px){button.pick{gap:6px;padding-right:6px}button.pick img{width:38px;height:38px}}
 /* The site's own words are in small letters. Titles, people, publishers and stories keep their capitals. */
 :is(nav,nav button,.toggle,.cost,button.pick,.caption,.menu header,.menu header button,.menu section>button,.menu .none,.menu li small,.menu [data-category=cover],.text h3,.text dt,.text .status,.people span,.card footer,.suggestion footer,.suggestion footer button){text-transform:lowercase}
 .notes :is(.inside>p:not(.done),section h3,section p,label,.none,.main,footer button),:is(.notes,.menu) input::placeholder{text-transform:lowercase}
 .notes select{text-transform:none}
 /* typewriter letters are wide: on a phone the price takes a line of its own */
-@media(max-width:760px){.cost{line-height:16px}.cost strong{display:block}button.pick{gap:8px;padding-right:0}}
+@media(max-width:900px){.cost{line-height:16px}.cost strong{display:block}button.pick{gap:8px;padding-right:0}}
 @media(max-width:389px){button.pick{gap:6px}button.pick img{width:38px;height:38px}}
 @media(max-width:350px){button.pick{white-space:normal;width:120px;text-align:left}}
 /* The search bar, between the two menu buttons: only a word like them, until it is used. */
@@ -212,6 +213,29 @@ button.pick img{flex:none;width:60px;height:60px;border-radius:50%}
 @media(max-width:640px){.search{width:80px}.search input{font-size:16px}.search:focus-within{width:calc(100% - 28px)}.results{max-height:min(420px,45dvh)}}
 /* Phones and tablets: no blur behind the buttons and no pulsing light, both of which make them work all the time. */
 @media(pointer:coarse){:root{--mist:color-mix(in srgb,light-dark(#f7f5f1,#3b3733) 94%,transparent)}#root :is(nav,.toggle,.menu,.cost,button.pick){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+/* Ask AI: a chat on the left, over its button. On a phone it stands over the racks, which stay in sight. */
+@media(max-width:1200px){button.pick span{white-space:normal;max-width:7ch;text-align:left;line-height:1.15}}
+.ask{position:fixed;left:14px;bottom:92px;z-index:3;width:min(300px,calc(100vw - 28px));height:min(520px,calc(100dvh - 160px));display:flex;flex-direction:column;background:var(--bar);box-shadow:var(--pop)}
+.ask header{flex:none;display:flex;align-items:center;padding:2px 2px 2px 14px}
+.ask h2{flex:1;margin:0;font:700 15px/1.25 var(--sans)}
+.ask .inside{flex:1;overflow:auto;overscroll-behavior:contain;padding:4px 14px 10px}
+.ask p{margin:0 0 10px;white-space:pre-line;overflow-wrap:break-word}
+.ask .mine{width:fit-content;max-width:88%;margin-left:auto;padding:6px 10px;background:var(--tint)}
+.ask a{color:inherit}
+.ask ul{list-style:none;margin:0 0 12px;padding:0}
+.ask li button{width:100%;padding:6px 8px;text-align:left;line-height:1.25;overflow-wrap:anywhere;border-left:2px solid var(--line)}
+.ask li small{display:block;font-size:12px;line-height:1.4;opacity:.7;text-transform:lowercase}
+.ask .ideas{display:flex;flex-wrap:wrap;gap:6px}
+.ask .ideas button{background:var(--tint)}
+.ask header button{padding:0 6px}
+button.pick[aria-expanded]{text-transform:none}
+.ask :is(header button,.ideas button,form button){text-transform:lowercase}
+.ask form{flex:none;display:flex;gap:4px;padding:8px}
+.ask input{flex:1;height:var(--tap);padding:0 10px;font:inherit;color:inherit;background:none;border:1px solid color-mix(in srgb,var(--ink) 45%,transparent);border-radius:0}
+.ask input::placeholder{text-transform:lowercase}
+.ask input:focus-visible{outline:2px solid var(--hot);outline-offset:-1px}
+.ask form button{font-weight:700}
+@media(max-width:640px){.ask{width:auto;right:14px;top:calc(var(--tap) + 20px);bottom:auto;height:max(230px,calc(100dvh - 102vw - 211px))}.ask input{font-size:16px}}
 /* A phone held sideways: the buttons stand in a column on each side, so the shelf gets the whole height. The same condition is in turned.ts. */
 @media(orientation:landscape) and (max-height:500px) and (min-width:560px) and (pointer:coarse){
 #root nav{left:auto;right:6px;top:58px;bottom:auto;transform:none;flex-direction:column;align-items:stretch}
@@ -222,7 +246,8 @@ nav output small{font-size:11px}
 :is(.filters,.lists){top:8px}.filters{left:6px}.lists{right:6px}
 #root:has(.step) :is(.pick,.cost){display:none}
 #root:has(.step) .menu{max-height:calc(100dvh - 66px)}
-:is(button.pick,.cost){bottom:8px}
+:is(.picks,.cost){bottom:8px}
+.ask{top:8px;bottom:8px;left:94px;height:auto}
 .notes{top:8px;left:94px;max-height:calc(100dvh - 16px)}
 .card{top:8px;right:8px;bottom:8px;left:auto;transform:none;width:320px;height:auto}
 .cover{height:130px}

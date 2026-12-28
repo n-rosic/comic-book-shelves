@@ -19,7 +19,7 @@ export function WhatToRead({ on, onShow }: Props) {
     <>
       <button type="button" className="pick" disabled={!ready.length} onClick={pick}>
         <img src={`${import.meta.env.BASE_URL}what-to-read.webp`} alt="" />
-        {ready.length ? 'what to read?' : 'nothing to read here'}
+        <span>{ready.length ? 'what to read?' : 'nothing to read here'}</span>
       </button>
       <ComicDialog
         comic={comic}

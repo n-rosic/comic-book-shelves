@@ -64,7 +64,7 @@ function boxFor({ rack, level, book }: View, leftMenu: LeftMenu, rightMenu: bool
     // no buttons below the racks there, so they get the whole height
     if (isTurned()) return [0, 375, 1659, FOOT + 25 - 375]
     // on a narrow screen "What to read?" and the cost stand in a second row
-    const buttons = window.innerWidth > 760 ? 76 : 138
+    const buttons = window.innerWidth > 900 ? 76 : 138
     return [0, 225, 1659, Math.max(2040, FOOT - 205 + (buttons * 1659) / window.innerWidth)]
   }
   const r = RACKS[rack]

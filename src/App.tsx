@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAdded } from './added'
 import { booksOn, findBook, type Book } from './books'
+import { AskAi } from './components/AskAi'
 import { BookCard } from './components/BookCard'
 import { Cost, LevelStepper, RackPicker } from './components/Controls'
 import { Defs } from './components/Defs'
@@ -53,10 +54,14 @@ export default function App() {
   const [listsOpen, setListsOpen] = useState(window.innerWidth > 1200)
   const [list, setList] = useState<string | null>(null)
   const [lit, setLit] = useState<string | null>(null)
+  const [askOpen, setAskOpen] = useState(false)
+  /** what Ask AI recommended; while there is something, it counts instead of the chosen list */
+  const [advised, setAdvised] = useState<string[] | null>(null)
   const shown = useMemo(() => {
+    if (advised) return new Set(advised)
     const chosen = list === 'All' ? null : LISTS.find(({ name }) => name === list)
     return chosen ? new Set(chosen.comics.map(({ id }) => id)) : null
-  }, [list])
+  }, [list, advised])
   const { rack, level, book } = view
   const books = rack === null || level === null ? NO_BOOKS : booksOn(RACKS[rack], level)
   const [taken, setTaken] = useState<Taken | null>(null)
@@ -86,7 +91,7 @@ export default function App() {
     setWasNear(near)
     setFiltersOpen(!near && window.innerWidth > 1200)
   }
-  const svg = useCamera(shot, panel ? 'panel' : filtersOpen ? 'filters' : null, listsOpen)
+  const svg = useCamera(shot, panel || askOpen ? 'panel' : filtersOpen ? 'filters' : null, listsOpen)
   // The card steps through the comics the chosen list leaves on the shelf.
   const steps = useMemo(() => {
     if (view.rack === null || view.level === null) return []
@@ -121,6 +126,7 @@ export default function App() {
 
   const light = (id: string) => {
     setLit(id)
+    if (!advised?.includes(id)) setAdvised(null)
     const place = findBook(id)?.view
     if (!place) return
     // From far away the whole room stays in sight; a zoomed-in view moves to the comic's own level.
@@ -133,6 +139,7 @@ export default function App() {
     setPanelPlace(`${toRack}-${toLevel}`)
     setPanel(same && panel ? null : 'notes')
     setFiltersOpen(false)
+    setAskOpen(false)
     if (oneMenu()) setListsOpen(false)
     setWasNear(true)
     setView({ rack: toRack, level: toLevel, book: null })
@@ -192,7 +199,10 @@ export default function App() {
         open={filtersOpen}
         onToggle={(next) => {
           setFiltersOpen(next)
-          if (next) setPanel(null)
+          if (next) {
+            setPanel(null)
+            setAskOpen(false)
+          }
           if (next && oneMenu()) setListsOpen(false)
         }}
         onChange={setFilters}
@@ -204,6 +214,7 @@ export default function App() {
           setListsOpen(next)
           if (next && oneMenu()) {
             setFiltersOpen(false)
+            setAskOpen(false)
             setPanel(null)
           }
         }}
@@ -211,6 +222,7 @@ export default function App() {
         list={list}
         onList={(next) => {
           setLit(null)
+          setAdvised(null)
           setList(next)
         }}
         lit={lit}
@@ -257,7 +269,33 @@ export default function App() {
           setView(next)
         }}
       />
-      <WhatToRead on={on} onShow={setView} />
+      <div className="picks">
+        <WhatToRead on={on} onShow={setView} />
+        <AskAi
+          open={askOpen}
+          onToggle={(next) => {
+            setAskOpen(next)
+            if (!next) return
+            setFiltersOpen(false)
+            setPanel(null)
+            if (oneMenu()) setListsOpen(false)
+          }}
+          only={advised !== null}
+          onOnly={(ids) => {
+            setLit(null)
+            setAdvised(ids)
+            // from far away all of them are in sight
+            if (ids) setView(EVERYTHING)
+          }}
+          onShow={(next) => {
+            // there the comic's card takes the place of the chat
+            if (window.innerWidth <= 1000) setAskOpen(false)
+            setLit(null)
+            setPanel(null)
+            setView(next)
+          }}
+        />
+      </div>
       <Cost shelf={near ? books : null} />
       <RackPicker view={view} onChange={setView} />
       <LevelStepper view={view} onChange={setView} />
