@@ -26,13 +26,14 @@ export function setGeminiKey(next: string | null) {
   }
 }
 
-const failure = (code: string) => Object.assign(new Error(`gemini: ${code}`), { code })
+/** `detail` is shown in the chat when there is no better explanation. */
+const failure = (code: string, detail: string) => Object.assign(new Error(`gemini: ${code} ${detail}`), { code, detail })
 
 /** What went wrong, from the status and the text of Google's answer. */
 function codeOf(status: number, text: string) {
   if (/API_KEY|API key/.test(text) || status === 401 || status === 403) return 'bad_key'
   if (status === 429) return /PerDay/i.test(text) ? 'used_up' : 'rate_limited'
-  return status === 503 ? 'busy' : 'failed'
+  return status >= 500 ? 'busy' : 'failed'
 }
 
 interface Part {
@@ -61,33 +62,64 @@ async function request(model: string, instructions: string, messages: Message[],
     signal,
   })
   if (response.ok && response.body) return response.body
-  throw failure(codeOf(response.status, await response.text()))
+  const text = await response.text()
+  const status = /"status":\s*"(\w+)"/.exec(text)?.[1] ?? ''
+  throw failure(codeOf(response.status, text), `${response.status} ${status}`.trim())
 }
 
+/** One try with one model. */
+async function answerOf(
+  model: string,
+  instructions: string,
+  messages: Message[],
+  onText?: (part: { text: string }) => void,
+  signal?: AbortSignal,
+) {
+  const reader = (await request(model, instructions, messages, signal)).getReader()
+  const decoder = new TextDecoder()
+  let rest = ''
+  let text = ''
+  let reason = ''
+  const add = (lines: string[]) => {
+    const words = lines.map(wordsOf).join('')
+    reason = /"(?:finishReason|blockReason)":\s*"(\w+)"/.exec(lines.join('\n'))?.[1] ?? reason
+    if (!words) return
+    text += words
+    onText?.({ text })
+  }
+  for (let part = await reader.read(); !part.done; part = await reader.read()) {
+    const lines = (rest + decoder.decode(part.value, { stream: true })).split('\n')
+    rest = lines.pop() ?? ''
+    add(lines)
+  }
+  add([rest])
+  if (!text.trim()) throw failure('failed', reason || 'empty')
+  return { text }
+}
+
+const wait = (time: number) => new Promise((done) => setTimeout(done, time))
+
+/** Asks the models one after the other, and once more after a pause when they were only busy. */
 export async function askGemini(
   instructions: string,
   messages: Message[],
   onText?: (part: { text: string }) => void,
   signal?: AbortSignal,
 ): Promise<{ text: string }> {
-  const [first, second] = MODELS
-  const body = await request(first, instructions, messages, signal).catch((error: { code?: string }) => {
-    if (!['used_up', 'rate_limited', 'busy'].includes(error.code ?? '')) throw error
-    return request(second, instructions, messages, signal)
-  })
-  const reader = body.getReader()
-  const decoder = new TextDecoder()
-  let rest = ''
-  let text = ''
-  for (let part = await reader.read(); !part.done; part = await reader.read()) {
-    const lines = (rest + decoder.decode(part.value, { stream: true })).split('\n')
-    rest = lines.pop() ?? ''
-    const words = lines.map(wordsOf).join('')
-    if (!words) continue
-    text += words
-    onText?.({ text })
+  let last: unknown
+  for (const again of [false, true]) {
+    if (again) await wait(2500)
+    for (const model of MODELS) {
+      signal?.throwIfAborted()
+      try {
+        return await answerOf(model, instructions, messages, onText, signal)
+      } catch (error) {
+        const { code } = error as { code?: unknown }
+        if (signal?.aborted || code === 'bad_key') throw error
+        last = error
+      }
+    }
+    if ((last as { code?: unknown }).code !== 'busy') break
   }
-  text += wordsOf(rest)
-  if (!text.trim()) throw failure('failed')
-  return { text }
+  throw last
 }

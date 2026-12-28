@@ -23,12 +23,13 @@ const PAUSE = 500
 const wait = (time: number) => new Promise((done) => setTimeout(done, time))
 
 const problem = (error: unknown) => {
-  const code = (error as { code?: string } | null)?.code
+  const { code, detail } = (error ?? {}) as { code?: string; detail?: string }
   if (code === 'not_granted') return 'Claude is not allowed to answer here. Send again to allow it.'
   if (code === 'rate_limited') return 'Too many questions for now. Try again in a little while.'
   if (code === 'used_up') return 'The free answers for today are used up. Try again tomorrow.'
   if (code === 'bad_key') return "Google doesn't accept this key. Paste it again."
-  return 'No answer came. Try again.'
+  if (code === 'busy') return 'Gemini is too busy right now. Try again in a minute.'
+  return detail ? `No answer came (${detail}). Try again.` : 'No answer came. Try again.'
 }
 
 /** The "Ask AI" button and its chat: describe a comic, and only the ones like it stay on the shelves. */
@@ -164,7 +165,14 @@ export function AskAi({ open, onToggle, only, onOnly, onShow }: Props) {
               </button>
             )}
             {ask && !WITH_CLAUDE && !messages.length && (
-              <button type="button" title="Forget the Gemini key in this browser" onClick={() => changeKey(null)}>
+              <button
+                type="button"
+                title="Forget the Gemini key in this browser"
+                onClick={() => {
+                  setError(null)
+                  changeKey(null)
+                }}
+              >
                 Key
               </button>
             )}
