@@ -272,6 +272,7 @@ export default function App() {
       <div className="picks">
         <WhatToRead on={on} onShow={setView} />
         <AskAi
+          on={on}
           open={askOpen}
           onToggle={(next) => {
             setAskOpen(next)
@@ -281,11 +282,11 @@ export default function App() {
             if (oneMenu()) setListsOpen(false)
           }}
           only={advised !== null}
-          onOnly={(ids) => {
+          onOnly={(ids, stay) => {
             setLit(null)
             setAdvised(ids)
-            // from far away all of them are in sight
-            if (ids) setView(EVERYTHING)
+            // from far away all of them are in sight; an answer about one shelf stays there
+            if (ids && !stay) setView(EVERYTHING)
           }}
           onShow={(next) => {
             // there the comic's card takes the place of the chat

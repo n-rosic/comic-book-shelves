@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { WITH_CLAUDE, comicsIn, loadSample, requestFor, wordsIn, type Message, type Sample } from '../ask'
+import { WITH_CLAUDE, comicsIn, keepOn, loadSample, requestFor, wordsIn, type Ask, type Message } from '../ask'
 import { findBook } from '../books'
+import type { OnShelf } from '../filters'
 import { setGeminiKey } from '../gemini'
 import type { Comic } from '../pick'
 import { RACKS, levelLabel } from '../racks'
@@ -8,12 +9,14 @@ import type { View } from '../useCamera'
 import { ComicDialog } from './ComicDialog'
 
 interface Props {
+  /** the comics on the zoomed-in shelf, which the answers are then about; null for the whole collection */
+  on: OnShelf
   open: boolean
   onToggle: (open: boolean) => void
   /** true while only the recommended comics stand on the shelves */
   only: boolean
-  /** Leaves only these comics on the shelves; null brings the others back. */
-  onOnly: (ids: string[] | null) => void
+  /** Leaves only these comics on the shelves; null brings the others back. `stay` keeps the view, for an answer about one shelf. */
+  onOnly: (ids: string[] | null, stay?: boolean) => void
   onShow: (view: View) => void
 }
 
@@ -33,9 +36,9 @@ const problem = (error: unknown) => {
 }
 
 /** The "Ask AI" button and its chat: describe a comic, and only the ones like it stay on the shelves. */
-export function AskAi({ open, onToggle, only, onOnly, onShow }: Props) {
+export function AskAi({ on, open, onToggle, only, onOnly, onShow }: Props) {
   /** undefined while it is not known yet whether this page can ask Claude */
-  const [sample, setSample] = useState<{ ask: Sample | null }>()
+  const [sample, setSample] = useState<{ ask: Ask | null }>()
   const [messages, setMessages] = useState<Message[]>([])
   /** the answer being written; null while there is none */
   const [writing, setWriting] = useState<string | null>(null)
@@ -98,23 +101,24 @@ export function AskAi({ open, onToggle, only, onOnly, onShow }: Props) {
     }
     try {
       const typed = type()
-      const answer = await ask(requestFor(asked), {
+      const answer = await ask(requestFor(asked), on, {
         onText: (part) => {
           words = wordsIn(part.text)
         },
         signal: control.signal,
         cache: false,
       })
-      words = wordsIn(answer.text)
+      const content = keepOn(answer.text, on)
+      words = wordsIn(content)
       complete = true
       await typed
       if (control.signal.aborted) return
-      setMessages([...asked, { role: 'assistant', content: answer.text }])
-      const placed = comicsIn(answer.text).filter(({ id }) => findBook(id))
+      setMessages([...asked, { role: 'assistant', content }])
+      const placed = comicsIn(content).filter(({ id }) => findBook(id))
       setWriting(null)
       await wait(PAUSE)
       if (control.signal.aborted || stop.current !== control) return
-      if (placed.length) onOnly(placed.map(({ id }) => id))
+      if (placed.length) onOnly(placed.map(({ id }) => id), on !== null)
     } catch (reason) {
       failed = true
       if (control.signal.aborted) return
@@ -158,7 +162,7 @@ export function AskAi({ open, onToggle, only, onOnly, onShow }: Props) {
           }}
         >
           <header>
-            <p>{!messages.length && 'what would you like to read?'}</p>
+            <p>{!messages.length && (on ? 'what to read from this shelf?' : 'what would you like to read?')}</p>
             {only && (
               <button type="button" onClick={() => onOnly(null)}>
                 Show all
@@ -248,7 +252,7 @@ export function AskAi({ open, onToggle, only, onOnly, onShow }: Props) {
                 ref={input}
                 id="ask-ai"
                 aria-label="Describe a comic"
-                placeholder="Describe a comic"
+                placeholder={on ? 'Only on this shelf' : 'Describe a comic'}
                 autoComplete="off"
                 enterKeyHint="send"
                 value={text}
