@@ -17,6 +17,6 @@ npm run build    # production build in dist/
 - `src/smash.js`: the "smash a shelf" game, with the cut-out in `public/person.webp`
 - `src/guess.js`: the "guess the comic" game, with its clues in `src/clues.js`
 - `src/coin.js`: the coin toss that shows the cost
-- `src/move.js`: moving comics between shelves, freezing a shelf, and the alarm of a full one; its ice and bat wings are drawn by `tools/make-ice.py` and `tools/make-wing.py`
+- `src/move.js`: moving comics between shelves, freezing a shelf, and the alarm of a full one; its ice and bat wings are rendered with Blender by `tools/render-ice.py` and `tools/render-wing.py`
 
 Every push to `main` updates https://n-rosic.github.io/comic-book-shelves/.

@@ -72,9 +72,9 @@ body:has(.card:not(.first)) .games{display:none}
 .alarm .beams{position:absolute;left:50%;top:50%;margin:-110vmax;width:220vmax;height:220vmax;background:conic-gradient(#ff1a28b0 0 24deg,transparent 48deg 156deg,#ff1a28b0 180deg 204deg,transparent 228deg 336deg,#ff1a28b0);animation:alarm-turn 1.6s linear infinite}
 .alarm svg{position:absolute;inset:0;margin:auto;width:min(98vw,100vh,760px);height:min(59vw,60vh,456px);transform-origin:50% 50%;overflow:visible;filter:drop-shadow(0 6px 18px #0008);animation:alarm-pop .4s cubic-bezier(.3,1.7,.5,1)}
 .alarm text{text-anchor:middle;font:700 23px var(--sans);fill:#fff}
-.alarm .wing{animation:alarm-flap .42s ease-in-out infinite alternate}
+.alarm .wing image{opacity:0;animation:alarm-flap .72s calc(var(--i)*.09s - .72s) step-end infinite}
 @keyframes alarm-in{0%{opacity:0}}
 @keyframes alarm-turn{to{transform:rotate(1turn)}}
 @keyframes alarm-pop{0%{transform:scale(.3)}}
-@keyframes alarm-flap{0%{transform:rotate(-13deg) scaleY(1.05)}to{transform:rotate(11deg) scale(.88,.94)}}
-@media (prefers-reduced-motion:reduce){.move *{animation:none!important}.move .glow.on{opacity:.45}}
+@keyframes alarm-flap{0%{opacity:1}12.5%,to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.move *{animation:none!important}.move .glow.on{opacity:.45}.alarm .wing image:first-child{opacity:1}}

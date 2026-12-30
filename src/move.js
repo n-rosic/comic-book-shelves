@@ -240,7 +240,8 @@ function freeze(shelf) {
   save();
   say(shelf.frozen ? `Frozen: ${called(shelf)}.` : `Thawed: ${called(shelf)}. Its comics move again.`);
 }
-const PICTURES = ['frost-1', 'frost-2', 'frost-3', 'frost-4', 'frost-5', 'icicles', 'wing', 'fur']; // made by tools/make-ice.py and tools/make-wing.py
+const BEATS = Array.from({length: 8}, (_, i) => `wing-${i + 1}`); // the eight positions of one beat of the wing
+const PICTURES = ['frost-1', 'frost-2', 'frost-3', 'frost-4', 'frost-5', 'icicles', 'fur', ...BEATS]; // rendered by tools/render-ice.py and tools/render-wing.py
 const art = name => `${BASE}move/${name}.webp`;
 
 function frost(shelf, grow) {
@@ -270,12 +271,12 @@ function alarm(shelf, why) {
   shelf.glow.classList.add('on');
   box.querySelector('.alarm')?.remove();
   const sign = el('div', {className: 'alarm', ariaHidden: 'true'});
-  const wing = `<g class="wing"><image href="${art('wing')}" x="-4" y="-86" width="236" height="177"/></g>`;
+  const wing = `<g class="wing">${BEATS.map((b, i) => `<image style="--i:${i}" href="${art(b)}" x="-13" y="-98" width="240" height="218"/>`).join('')}</g>`;
   sign.innerHTML = `<div class="beams"></div><svg viewBox="-250 -150 500 300">
     <defs><linearGradient id="sign-red" x2="0" y2="1"><stop stop-color="#f0444a"/><stop offset="1" stop-color="#a80f18"/></linearGradient></defs>
     <path d="M0-138L146 118H-146Z" fill="url(#sign-red)" stroke="#f4f4f1" stroke-width="12" stroke-linejoin="round"/>
     <g transform="translate(20 0)">${wing}</g><g transform="translate(-20 0) scale(-1 1)">${wing}</g>
-    <image href="${art('fur')}" x="-54" y="-52" width="108" height="131"/><image href="${BASE}face.webp" x="-47" y="-76" width="94" height="118"/>
+    <image href="${art('fur')}" x="-43" y="-28" width="86" height="104"/><image href="${BASE}face.webp" x="-47" y="-76" width="94" height="118"/>
     <text y="106">SHELF FULL</text></svg>`;
   box.append(sign);
   setTimeout(() => { if (mine === alarmed) { sign.remove(); shelf.glow.classList.remove('on'); } }, 2800);
