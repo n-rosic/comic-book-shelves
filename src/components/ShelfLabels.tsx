@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from 'react'
+import { booksOn } from '../books'
 import type { Panel } from './ShelfPanel'
 import { LAST_LEVEL, LIP, POST_WIDTH, RACKS, levelLabel, type Rack } from '../racks'
 import { useTurned } from '../turned'
@@ -28,9 +29,9 @@ function ListLabel({ rack, level, active, open, onOpen }: {
   onOpen: () => void
 }) {
   const name = `All comics in order: ${levelLabel(rack, level)}`
-  // on an upright phone a zoomed-in shelf is still small
+  // on an upright phone the shelves are small; every label has the same size, zoomed in or not
   const turned = useTurned()
-  const phone = active && !turned && window.innerWidth <= 640
+  const phone = !turned && window.innerWidth <= 640
   const scale = phone ? 1.5 : 1
   return (
     <g
@@ -63,12 +64,12 @@ function ListLabel({ rack, level, active, open, onOpen }: {
 
 /**
  * "list" on the metal edge that the comics of every level stand on: it opens the list of its comics.
- * The prices of a zoomed-in level reach over the edge above it, so the label up there makes room.
+ * The prices of a zoomed-in level reach over the edge above it, so the label up there makes room if there are any.
  */
 export function ShelfLabels({ view, panel, onOpen }: Props) {
   return RACKS.map((rack, r) =>
     Array.from({ length: LAST_LEVEL }, (_, i) => i + 1).map((level) => {
-      if (view.rack === r && view.level === level + 1) return null
+      if (view.rack === r && view.level === level + 1 && booksOn(rack, level + 1).some(({ rsd }) => rsd !== null)) return null
       const active = view.rack === r && view.level === level
       return (
         <ListLabel
