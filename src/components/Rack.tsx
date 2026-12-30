@@ -1,5 +1,6 @@
 import { memo } from 'react'
 import { useAdded } from '../added'
+import { useKept } from '../kept'
 import {
   DEPTH, EYE, FOOT, HEAD, HOLES, LIP, POST_HEIGHT, POST_WIDTH, RACKS, backX, backY, holeY,
   type Rack,
@@ -108,6 +109,7 @@ interface BackProps {
 export const RackBack = memo(function RackBack({ index, view, matches, shown, lit, taken, onOpen, onSelect }: BackProps) {
   // comics added by hand appear at once
   useAdded()
+  useKept()
   const rack = RACKS[index]
   const { x0, x1, boards } = rack
   const width = POST_WIDTH * DEPTH

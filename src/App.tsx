@@ -17,6 +17,7 @@ import { ShelfLabels } from './components/ShelfLabels'
 import { ShelfPanel, type Panel } from './components/ShelfPanel'
 import { NO_FILTERS, findComics, isFiltering } from './filters'
 import { WhatToRead } from './components/WhatToRead'
+import { useKept } from './kept'
 import { LISTS } from './lists'
 import { LAST_LEVEL, RACKS } from './racks'
 import { useCamera, type View } from './useCamera'
@@ -45,6 +46,7 @@ const STEPS: Record<string, [rack: number, level: number]> = {
 export default function App() {
   const [view, setView] = useState(EVERYTHING)
   useAdded()
+  useKept()
   const [filters, setFilters] = useState(NO_FILTERS)
   // the shelves in the room keep showing every match, also those beside the zoomed-in one
   const matches = useMemo(

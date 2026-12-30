@@ -1,8 +1,10 @@
 // Moving comics: pick a comic and put it on any shelf, freeze a shelf so that nothing on it moves, or restart.
-// Plain JavaScript in its own <dialog>. It works on a copy of the racks that the page has drawn; the page itself stays as it is.
+// Plain JavaScript in its own <dialog>. It works on a copy of the racks that the page has drawn; freezing a shelf
+// also gives its comics their new places on the page itself (kept.ts).
 import './move.css'
-import { placeBooks, spineUrl as spine } from './books.ts'
+import { firstOrder, placeBooks, realOrder, spineUrl as spine } from './books.ts'
 import { colorsOf as colors } from './drawn.ts'
+import { freezeShelf, keepOrder } from './kept.ts'
 import { RACKS as racks } from './racks.ts'
 
 const BASE = import.meta.env.BASE_URL;
@@ -74,7 +76,7 @@ function build() {
     }
     drawn.forEach(e => e.remove());
   });
-  first = new Map(shelves.map(s => [s.id, s.list.map(i => i.id)]));
+  first = new Map(Object.entries(firstOrder()));
   restore();
 
   scene = svg('svg', {role: 'group', 'aria-label': 'Three steel shelving racks'}, svg('g', {}, ...room), ...rears, layer, ice, ...fronts, marker);
@@ -239,7 +241,8 @@ function freeze(shelf) {
   shelf.frozen = !shelf.frozen;
   if (shelf.frozen) frost(shelf, true); else thaw(shelf);
   save();
-  say(shelf.frozen ? `Frozen: ${called(shelf)}.` : `Thawed: ${called(shelf)}. Its comics move again.`);
+  if (shelf.frozen) keepOrder(freezeShelf(realOrder(), Object.fromEntries(shelves.map(s => [s.id, s.list.map(i => i.id)])), shelf.id));
+  say(shelf.frozen ? `Frozen: ${called(shelf)}. Its comics now stand there on the main page too.` : `Thawed: ${called(shelf)}. Its comics move again.`);
 }
 const BEATS = Array.from({length: 8}, (_, i) => `wing-${i + 1}`); // the eight positions of one beat of the wing
 const PICTURES = ['frost-1', 'frost-2', 'frost-3', 'frost-4', 'frost-5', 'icicles', 'fur', ...BEATS]; // rendered by tools/render-ice.py and tools/render-wing.py
@@ -286,10 +289,11 @@ function alarm(shelf, why) {
 /* ---------- restart, and what this browser remembers ---------- */
 function restart() {
   shelves.forEach(s => {
-    s.list = first.get(s.id).map(id => items.get(id));
+    s.list = (first.get(s.id) ?? []).map(id => items.get(id));
     if (s.frozen) { s.frozen = false; thaw(s); }
   });
   freezing = false;
+  keepOrder(null);
   let_go();
   try { localStorage.removeItem(SAVE); } catch { /* nothing was kept */ }
   say('Every comic is back in its first place.');
@@ -307,3 +311,10 @@ function restore() {
     }
   } catch { /* nothing saved yet */ }
 }
+
+// Shelves that were frozen before freezing counted on the page itself; for the others this changes nothing.
+try {
+  const {order, frozen} = JSON.parse(localStorage.getItem(SAVE)), moved = Object.fromEntries(order), real = realOrder();
+  const sorted = o => Object.values(o).flat().sort().join();
+  if (frozen.length && sorted(moved) === sorted(real)) keepOrder(frozen.reduce((now, id) => freezeShelf(now, moved, id), real));
+} catch { /* nothing saved yet */ }

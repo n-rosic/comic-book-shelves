@@ -2,6 +2,7 @@ import comics from '../data/comics.json'
 import order from '../data/shelf-order.json'
 import { addedComics, type Added } from './added'
 import { imageUrl } from './images'
+import { keptOrder, type Order } from './kept'
 import { peopleOf } from './people'
 import { infoOf, type Comic } from './pick'
 import { CM, LAST_LEVEL, POST_WIDTH, RACKS, levelBox, type Rack } from './racks'
@@ -100,17 +101,32 @@ function fillLevel(rack: Rack, level: number, entries: Shelf['comics']): Book[] 
   return books.map((book) => (book.photo ? book : { ...book, width: book.width * squeeze }))
 }
 
-function fillShelves(added: readonly Added[]) {
-  const entries = new Map(Object.entries(ORDER).map(([shelf, { comics }]) => [shelf, [...comics]]))
-  const placed = new Set([...entries.values()].flat().map(({ id }) => id))
-  for (const { id, shelf, after } of added) {
+/** The comics on every level: the list, then the places kept by freezing, then the comics added by hand. */
+function arrange(added: readonly Added[], kept: Order | null) {
+  const home = Object.entries(ORDER).map(([shelf, { comics }]) => [shelf, comics] as const)
+  const known = new Map(home.flatMap(([, comics]) => comics.map((comic) => [comic.id, comic] as const)))
+  // once a comic is in data/shelf-order.json, its place there counts
+  const extra = added.filter(({ id, shelf }) => !known.has(id) && shelf in ORDER)
+  for (const { id } of extra) known.set(id, { id })
+
+  const entries = new Map<string, Shelf['comics']>(home.map(([shelf]) => [shelf, []]))
+  const placed = new Set<string>()
+  const put = (shelf: string, id: string, after: string | null) => {
     const level = entries.get(shelf)
-    // once a comic is in data/shelf-order.json, its place there counts
-    if (!level || placed.has(id)) continue
+    const comic = known.get(id)
+    if (!level || !comic || placed.has(id)) return
     placed.add(id)
-    const before = level.findIndex((comic) => comic.id === after)
-    level.splice(after === null ? 0 : before < 0 ? level.length : before + 1, 0, { id })
+    const before = level.findIndex((other) => other.id === after)
+    level.splice(after === null ? 0 : before < 0 ? level.length : before + 1, 0, comic)
   }
+  for (const [shelf, ids] of Object.entries(kept ?? {})) ids.forEach((id, i) => put(shelf, id, ids[i - 1] ?? null))
+  for (const [shelf, comics] of home) comics.forEach(({ id }, i) => put(shelf, id, comics[i - 1]?.id ?? null))
+  for (const { id, shelf, after } of extra) put(shelf, id, after)
+  return entries
+}
+
+function fillShelves(added: readonly Added[], kept: Order | null) {
+  const entries = arrange(added, kept)
   const shelves = new Map<string, Book[]>()
   for (const rack of RACKS) {
     for (let level = 1; level <= LAST_LEVEL; level++) {
@@ -121,12 +137,20 @@ function fillShelves(added: readonly Added[]) {
   return shelves
 }
 
-let filled: { added: readonly Added[]; shelves: Map<string, Book[]> } | null = null
+const idsOf = (entries: ReturnType<typeof arrange>): Order =>
+  Object.fromEntries([...entries].map(([shelf, comics]) => [shelf, comics.map(({ id }) => id)]))
+
+/** Where the comics stand now, and where they stood before any of them was moved. */
+export const realOrder = () => idsOf(arrange(addedComics(), keptOrder()))
+export const firstOrder = () => idsOf(arrange(addedComics(), null))
+
+let filled: { added: readonly Added[]; kept: Order | null; shelves: Map<string, Book[]> } | null = null
 
 /** Books on a level, left to right. */
 export function booksOn(rack: Rack, level: number): Book[] {
   const added = addedComics()
-  if (filled?.added !== added) filled = { added, shelves: fillShelves(added) }
+  const kept = keptOrder()
+  if (filled?.added !== added || filled.kept !== kept) filled = { added, kept, shelves: fillShelves(added, kept) }
   return filled.shelves.get(shelfId(rack, level)) ?? []
 }
 
