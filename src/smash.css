@@ -1,0 +1,53 @@
+/* Shelf game: a paper cut-out tips the rack over, the player puts the comics back. */
+.smash-open{position:fixed;right:14px;bottom:58px;z-index:1;display:flex;align-items:center;gap:8px;padding:0 10px;font-weight:700;height:44px;text-shadow:0 0 4px #c98f4e,0 0 8px #c98f4e}
+.smash-open svg{position:static;width:36px;height:36px;flex:none}
+body:has(.card:not(.first)) .smash-open{display:none}
+@media (width<=900px){.smash-open{bottom:126px;background:var(--mist);text-shadow:none}}
+@media (orientation:landscape) and (height<=500px){.smash-open{bottom:54px}}
+
+.smash{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;margin:0;padding:0;color:var(--ink);background:linear-gradient(#0005,transparent) 0 62%/100% 20px no-repeat,url(/small/room/floor.webp) 50% 100%/max(100%,1100px) 38% no-repeat,url(/room/wall.webp) var(--wall);overflow:hidden}
+.smash[open]{display:flex;flex-direction:column}
+.smash svg{position:static}
+.smash header{flex:none;display:flex;align-items:center;gap:4px;padding:8px 10px;background:var(--bar);border-bottom:var(--rule)}
+.smash header p{flex:1;margin:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.smash header button{padding:0 9px}
+.smash .stage{flex:1;min-height:0;width:100%}
+.smash .play{flex:1;min-height:0;display:flex;gap:14px;padding:12px 14px;animation:smash-in .4s}
+.smash .table{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
+.smash .rows{flex:none;display:grid;gap:8px}
+.smash .shelf{position:relative;display:flex;padding-inline:15px;background:url(/room/lip.webp) 0 100%/100% 22px no-repeat,linear-gradient(#17120e85,#17120e38 30%,#17120e1a),url(/room/wall.webp) #f3f1ec;box-shadow:0 9px 12px -3px #0007}
+.smash .shelf::before,.smash .shelf::after{content:"";position:absolute;top:0;bottom:-7px;width:15px;left:0;background:url(/room/bolt-head.webp) 50% calc(100% - 9px)/15px 15px no-repeat,radial-gradient(ellipse 2.2px 4px,#1c1e1f 92%,transparent) 50% 3px/15px 16px,linear-gradient(90deg,#fff8,transparent 15%,transparent 80%,#0006),url(/room/post.webp) 0 0/100% auto;box-shadow:3px 0 5px #0005}
+.smash .shelf::after{left:auto;right:0;box-shadow:-3px 0 5px #0004}
+.smash.saved .slot{flex:0 0 auto;border:0;min-width:0;width:auto}.smash.saved .slot b{visibility:hidden}
+.smash .slot{flex:1;max-width:40px;height:var(--h);display:flex;flex-direction:column;align-items:center;padding:0;min-width:0;min-height:0;border-radius:0;background:none;border-right:1px dashed #0002}
+.smash .slot:last-child{border-right:0}
+.smash .slot i{flex:1;width:100%;min-height:0;display:flex;align-items:flex-end;justify-content:center}
+.smash .slot b{flex:none;width:100%;font:700 13px/22px var(--sans);color:#1d1f21;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.smash .slot.over,.smash.holding .slot:not(.good,.bad):hover{background:#0003}
+.smash .slot.bad{background:#d3202a;box-shadow:inset 0 0 0 2px #d3202a}
+.smash .slot.bad b{background:#d3202a;color:#fff;text-shadow:none}
+.smash .slot.bad .spine-box{outline:3px solid #d3202a}
+.smash .slot.good b{background:#2c6b3f;color:#fff;text-shadow:none}
+.smash .slot.held{opacity:.45}
+.smash .spine-box{position:relative;overflow:hidden;display:block;flex:none;pointer-events:none}
+.smash .spine-box img{width:100%;height:100%;display:block}
+.smash .spine-box em{position:absolute;inset:4px 0;writing-mode:vertical-rl;font:500 13px/1 "Barlow Condensed",sans-serif;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+.smash .say{flex:none;margin:0;min-height:44px;padding:6px 12px;background:var(--bar);display:flex;align-items:center;line-height:1.25}
+.smash .say.wrong{background:#d3202a;color:#fff}
+.smash .pile{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px;align-content:start;padding:6px}
+.smash .pile button{height:44px;min-height:0;padding:0 10px;text-align:left;font:500 15px/1 "Barlow Condensed",sans-serif;overflow:hidden;background:var(--c);color:var(--t);transform:rotate(var(--r));box-shadow:0 3px 5px #0005;touch-action:pan-y;user-select:none;-webkit-user-select:none;animation:smash-drop .45s var(--d) both}
+.smash .pile.fits button{touch-action:none}
+.smash .pile button:hover{background:var(--c);filter:brightness(1.15)}
+.smash .pile button.held{outline:3px solid #ffd23f;transform:none}
+.smash .list{flex:none;width:300px;background:var(--bar);overflow:auto;padding:10px 12px;box-shadow:0 2px 12px #0003}
+.smash .list h2{font:700 15px/1.3 var(--sans);margin:0 0 6px}
+.smash .list ol{margin:0;padding-left:34px;line-height:1.3}
+.smash .list li{padding:4px 0}
+.smash [hidden]{display:none!important}
+.smash-ghost{position:fixed;z-index:9;pointer-events:none;padding:9px 12px;max-width:210px;font:500 16px/1.1 "Barlow Condensed",sans-serif;box-shadow:0 8px 18px #0007;transform:translate(-50%,-120%) rotate(-4deg)}
+.smash .win{align-self:center;margin:auto;text-align:center;background:var(--bar);padding:18px 24px}
+.smash .win h2{margin:0 0 6px;font-size:22px}
+@keyframes smash-in{0%{opacity:0}}
+@keyframes smash-drop{0%{opacity:0;transform:translateY(-60px) rotate(25deg)}}
+@media (width<=700px){.smash .play{flex-direction:column;padding:8px;gap:8px}.smash .list{order:-1;width:auto;max-height:22dvh}.smash .table{gap:8px}.smash header button{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.smash *{animation:none!important}}

@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import './smash.js'
 
 // Windows scrollbars take up room, a MacBook's float over the page. Only the first kind gets the look in index.css.
 const probe = document.createElement('div')
