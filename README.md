@@ -16,6 +16,7 @@ npm run build    # production build in dist/
 - `src/useCamera.ts`: zooming to a rack or level
 - `src/smash.js`: the "smash a shelf" game, with the cut-out in `public/person.webp`
 - `src/guess.js`: the "guess the comic" game, with its clues in `src/clues.js`
+- `src/facts.js`: the "facts" button, with the facts and their sources in `src/facts-list.js`
 - `src/coin.js`: the coin toss that shows the cost; the coin is sculpted by `tools/coin-relief.py` and rendered with Blender by `tools/render-coin.py`
 - `src/move.js`: moving comics between shelves, freezing a shelf (its comics then keep their new places on the page too, in that browser: `src/kept.ts`), and the alarm of a full one; its ice and bat wings are rendered with Blender by `tools/render-ice.py` and `tools/render-wing.py`
 
