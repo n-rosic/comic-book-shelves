@@ -1,25 +1,17 @@
 /* Coin toss: the coin button takes the place of the plain cost line */
 #root .cost{visibility:hidden}
-.coin-icon{width:60px;height:60px;flex:none}
-:is(.coin-open,.coin-toss) svg{position:static;display:block}
+#root .picks .coin-icon{width:60px;height:60px;flex:none;border-radius:0;filter:drop-shadow(0 2px 3px #0006)}
 .coin-toss{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;background:none;overflow:hidden;color:#fff}
-.coin-toss::backdrop{background:#0009}
-.coin-toss .fly{position:absolute;left:50%;top:46%;width:var(--size);height:var(--size);margin:calc(var(--size)/-2);padding:0;perspective:1100px;background:none;cursor:default}
+.coin-toss::backdrop{background:#000b}
+.coin-toss .fly{position:absolute;left:50%;top:44%;width:var(--size);height:var(--size);margin:calc(var(--size)/-2);padding:0;background:none;cursor:default;border-radius:50%}
 .coin-toss .landed{cursor:pointer}
 .coin-toss .fly:focus-visible{outline:none}
-.coin-toss .fly:focus-visible .front{outline:3px solid #fff;outline-offset:5px}
-.coin{transform:rotateX(17deg) rotateY(-19deg);position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
-.landed .coin{will-change:auto}
-.coin>*{position:absolute;inset:0;border-radius:50%}
-.coin>i{background:repeating-conic-gradient(#4a3410 0 1.5deg,#b98a30 1.5deg 4deg)}
-.coin .front{transform:translateZ(12px);backface-visibility:hidden}
-.coin .back{transform:rotateX(180deg) translateZ(12px);backface-visibility:hidden}
-.coin .stamp text{text-anchor:middle;fill:#1d2226;font:700 14px var(--sans)}
-:is(.coin,.coin-icon) .ring{fill:#1d2226;font:700 15px "Barlow Condensed",sans-serif;dominant-baseline:central}
-.coin .stamp .sum{font-family:"Barlow Condensed",var(--sans);font-weight:700}
-.coin .stamp{transform-origin:100px 136px;animation:coin-stamp .35s cubic-bezier(.3,1.6,.6,1)}
-.coin-shadow{position:absolute;left:50%;top:calc(46% + var(--size)*.56);width:calc(var(--size)*.8);height:calc(var(--size)*.09);margin-left:calc(var(--size)*-.4);border-radius:50%;background:radial-gradient(closest-side,#000a,transparent)}
-.coin-note{position:absolute;left:16px;right:16px;top:calc(46% + var(--size)*.7);margin:0;text-align:center;font-size:16px}
+.coin-toss .landed:focus-visible{outline:2px solid #fff9;outline-offset:2px}
+.coin-toss .coin{position:absolute;inset:0;width:100%;height:100%;display:block}
+.coin-toss .struck{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 78%;animation:coin-stamp .3s cubic-bezier(.3,1.5,.6,1)}
+.struck text{text-anchor:middle;font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:.03em;fill:#d9cfba;stroke:#2a2016;stroke-width:.5;paint-order:stroke;filter:drop-shadow(-.5px -.6px .2px #fff8ea) drop-shadow(.8px 1px .4px #1a120a)}
+.coin-shadow{position:absolute;left:50%;top:calc(44% + var(--size)*.5);width:calc(var(--size)*.8);height:calc(var(--size)*.09);margin-left:calc(var(--size)*-.4);border-radius:50%;background:radial-gradient(closest-side,#000c,transparent)}
+.coin-note{position:absolute;left:16px;right:16px;top:calc(44% + var(--size)*.64);margin:0;text-align:center;font-size:16px}
 .coin-close{position:absolute;top:8px;right:8px;color:#fff;font-size:18px}
-@keyframes coin-stamp{0%{opacity:0;transform:scale(.4)}}
-@media (prefers-reduced-motion:reduce){.coin .stamp{animation:none}}
+@keyframes coin-stamp{0%{opacity:0;transform:scale(1.7)}}
+@media (prefers-reduced-motion:reduce){.coin-toss .struck{animation:none}}
