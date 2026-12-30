@@ -1,11 +1,7 @@
 /* Coin toss: the coin button takes the place of the plain cost line */
 #root .cost{visibility:hidden}
-.coin-open{position:fixed;right:14px;bottom:10px;z-index:1;display:flex;align-items:center;gap:8px;padding:0 10px;height:44px;font-weight:700;text-shadow:0 0 4px #c98f4e,0 0 8px #c98f4e}
-.coin-icon{width:36px;height:36px;flex:none}
+.coin-icon{width:60px;height:60px;flex:none}
 :is(.coin-open,.coin-toss) svg{position:static;display:block}
-body:has(.card:not(.first)) .coin-open{display:none}
-@media (width<=900px){.coin-open{bottom:74px}body:has(.step) .coin-open{display:none}}
-@media (orientation:landscape) and (height<=500px){.coin-open{bottom:6px}}
 .coin-toss{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;background:none;overflow:hidden;color:#fff}
 .coin-toss::backdrop{background:#0009}
 .coin-toss .fly{position:absolute;left:50%;top:46%;width:var(--size);height:var(--size);margin:calc(var(--size)/-2);padding:0;perspective:1100px;background:none;cursor:default}

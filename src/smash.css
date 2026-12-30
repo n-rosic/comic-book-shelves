@@ -1,9 +1,4 @@
 /* Shelf game: a paper cut-out tips the rack over, the player puts the comics back. */
-.smash-open{position:fixed;right:14px;bottom:58px;z-index:1;display:flex;align-items:center;gap:8px;padding:0 10px;font-weight:700;height:44px;text-shadow:0 0 4px #c98f4e,0 0 8px #c98f4e}
-.smash-open svg{position:static;width:36px;height:36px;flex:none}
-body:has(.card:not(.first)) .smash-open{display:none}
-@media (width<=900px){.smash-open{bottom:126px;background:var(--mist);text-shadow:none}}
-@media (orientation:landscape) and (height<=500px){.smash-open{bottom:54px}}
 
 .smash{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;margin:0;padding:0;color:var(--ink);background:linear-gradient(#0005,transparent) 0 62%/100% 20px no-repeat,url(/small/room/floor.webp) 50% 100%/max(100%,1100px) 38% no-repeat,url(/room/wall.webp) var(--wall);overflow:hidden}
 .smash[open]{display:flex;flex-direction:column}

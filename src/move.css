@@ -1,14 +1,22 @@
-/* The games in the corner, above the coin */
-.games{position:fixed;right:14px;bottom:56px;z-index:1;display:flex;flex-direction:column;align-items:flex-end}
-.games button{position:static}
-.games i{font-style:normal}
-.move-open{display:flex;align-items:center;gap:8px;padding:0 10px;font-weight:700;height:44px;text-shadow:0 0 4px var(--wall),0 0 8px var(--wall)}
-.move-open svg{position:static;width:36px;height:36px;flex:none}
-body:has(.card:not(.first)) .move-open{display:none}
-@media (width>=901px){body:has(.lists .menu ul) .games{display:none}}
-@media (width<=900px){.games{bottom:126px;flex-direction:row;background:var(--mist)}.games button{background:none}.move-open{text-shadow:none}}
-@media (width<=640px){.games i{display:none}.games button{gap:5px;padding:0 8px}}
-@media (orientation:landscape) and (height<=500px){.games{bottom:54px;flex-direction:row}}
+/* The corners: what to read, ask ai and cost on the left; the games mirror them on the right */
+.games{position:fixed;right:14px;bottom:14px;z-index:1;display:flex;gap:6px}
+.games button{display:flex;flex-direction:row-reverse;align-items:center;gap:10px;height:auto;padding:4px 4px 4px 14px;font-weight:700;white-space:nowrap;text-shadow:0 0 3px #c98f4e,0 0 5px #c98f4e,0 0 8px #c98f4e}
+.games button:hover{background:none}
+.games svg{position:static;flex:none;width:60px;height:60px;padding:11px;border-radius:50%;background:#f6f2ea;box-shadow:inset 0 0 0 2px #1d1f21}
+body:has(.card:not(.first)) .games{display:none}
+/* where there is less room, the names stand under the pictures */
+@media (width<=1200px){
+  #root .picks{gap:2px}.games{gap:2px}
+  #root .picks .pick,.games button{flex-direction:column;justify-content:flex-start;gap:3px;width:68px;padding:0;font-size:12px}
+  #root .picks .pick span:last-child,.games span{max-width:none;white-space:normal;text-align:center;line-height:1.1;min-height:2.2em}
+}
+@media (width<=900px){
+  #root .picks{left:6px;bottom:64px}.games{right:6px;bottom:64px}
+  #root .picks .pick,.games button{width:clamp(50px,15.6vw,68px);font-size:11px}
+  #root .picks .pick :is(img,.coin-icon),.games svg{width:46px;height:46px}.games svg{padding:8px}
+  body:has(.step) .games{bottom:126px;background:var(--mist);padding:4px}body:has(.step) .games button{text-shadow:none}
+}
+@media (orientation:landscape) and (height<=500px){#root .picks,.games{bottom:8px}body:has(.step) .games{bottom:8px}}
 
 /* Moving comics */
 .move{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;margin:0;padding:0;overflow:hidden;background:var(--wall);color:var(--ink)}

@@ -1,12 +1,4 @@
 /* Guessing game */
-.guess-open{position:fixed;right:188px;bottom:58px;z-index:1;display:flex;align-items:center;gap:8px;padding:0 10px;font-weight:700;height:44px;text-shadow:0 0 4px #c98f4e,0 0 8px #c98f4e}
-.guess-open svg{position:static;width:36px;height:36px;flex:none}
-.guess-open i{font-style:normal}
-body:has(.card:not(.first)) .guess-open{display:none}
-@media (901px<=width<=1500px){.guess-open{right:14px;bottom:102px}}
-@media (width<=900px){.guess-open{right:189px;bottom:126px;background:var(--mist);text-shadow:none}}
-@media (width<=640px){.guess-open i{display:none}}
-@media (orientation:landscape) and (height<=500px){.guess-open{bottom:54px}}
 .guess{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;border:0;padding:0;overflow:auto;background:#f9f8f5;color:#1d1f21;box-shadow:0 12px 40px #0006}
 .guess::backdrop{background:#0009}
 @media (width<=640px){.guess{margin-top:12px}}

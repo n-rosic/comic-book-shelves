@@ -18,10 +18,14 @@ const EMBLEM = `<path d="M100 38l9 22 23-9-7 23 25 7-22 13 15 21-26-2-1 27-19-18
 const face = inside => `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="coin-gold" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#fff0ae"/><stop offset=".45" stop-color="#eebb45"/><stop offset="1" stop-color="#b5750f"/></radialGradient></defs>
   <circle cx="100" cy="100" r="98" fill="url(#coin-gold)" stroke="#7c4f0c" stroke-width="3"/><circle cx="100" cy="100" r="88" fill="none" stroke="#7c4f0c" stroke-width="7" stroke-dasharray="2 5.68"/><circle cx="100" cy="100" r="81" fill="none" stroke="#8f5d10" stroke-width="2.500"/>${inside}</svg>`;
 
-const opener = el('button', {type: 'button', className: 'coin-open', ariaLabel: 'Toss a coin to see the cost'});
-opener.innerHTML = `<span class="coin-icon">${face(EMBLEM)}</span>cost`;
+const opener = el('button', {type: 'button', className: 'pick coin-open', ariaLabel: 'Toss a coin to see the cost'});
+opener.innerHTML = `<span class="coin-icon">${face(EMBLEM)}</span><span>cost</span>`;
 const box = el('dialog', {className: 'coin-toss', ariaLabel: 'What the comics cost'});
-document.body.append(opener, box);
+document.body.append(box);
+(function stand() { // beside "What to read?" and "Ask AI", as soon as the page has drawn them
+  const picks = document.querySelector('.picks');
+  if (picks) picks.append(opener); else requestAnimationFrame(stand);
+})();
 
 /** The page works out the sum itself: of the zoomed-in shelf, or of the whole collection. */
 function cost() {
@@ -55,10 +59,10 @@ async function flip() {
   box.replaceChildren(shadow, fly, note, close);
 
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const from = opener.getBoundingClientRect(), to = fly.getBoundingClientRect();
-    const dx = from.x + 20 - (to.x + to.width / 2), dy = from.y + 22 - (to.y + to.height / 2);
+    const from = opener.querySelector('.coin-icon').getBoundingClientRect(), to = fly.getBoundingClientRect();
+    const dx = from.x + from.width / 2 - (to.x + to.width / 2), dy = from.y + from.height / 2 - (to.y + to.height / 2);
     const top = -(to.y + to.height * .1); // almost out of sight at the top of its flight
-    const small = 36 / size, turns = 7 * 360;
+    const small = from.width / size, turns = 7 * 360;
     // sideways at an even pace, up and down like a real throw, and round and round
     const x = fly.animate([{translate: `${dx}px 0`}, {translate: '0 0'}], {duration: 1700, easing: 'linear', fill: 'backwards'});
     coin.animate([

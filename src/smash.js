@@ -21,8 +21,8 @@ const shuffle = a => {
   return a;
 };
 
-const opener = el('button', {type: 'button', className: 'smash-open'});
-opener.innerHTML = `<svg viewBox="0 0 36 36" aria-hidden="true"><g transform="rotate(20 30 32)"><path d="M5 7v26M31 7v26M5 23h26" stroke="#1d1f21" stroke-width="3"/><path d="M9 12h4v10H9z" fill="#c3262b"/><path d="M14 10h4v12h-4z" fill="#1f3d66"/><path d="M19 13h4v9h-4z" fill="#e3b32f"/></g></svg><span>smash<i> a shelf</i></span>`;
+const opener = el('button', {type: 'button', className: 'smash-open', title: 'Smash a shelf'});
+opener.innerHTML = `<svg viewBox="0 0 36 36" aria-hidden="true"><g transform="rotate(20 30 32)"><path d="M5 7v26M31 7v26M5 23h26" stroke="#1d1f21" stroke-width="3"/><path d="M9 12h4v10H9z" fill="#c3262b"/><path d="M14 10h4v12h-4z" fill="#1f3d66"/><path d="M19 13h4v9h-4z" fill="#e3b32f"/></g></svg><span>smash</span>`;
 const box = el('dialog', {className: 'smash', ariaLabel: 'Put the comics back'});
 document.body.append(opener, box);
 

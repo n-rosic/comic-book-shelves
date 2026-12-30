@@ -42,8 +42,8 @@ const matches = (typed, comic) => {
   return names(comic).some(n => t === n || distance(t, n) <= Math.floor(n.length / 6));
 };
 
-const opener = el('button', {type: 'button', className: 'guess-open'});
-opener.innerHTML = '<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 7h26v18H17l-7 6v-6H5z" fill="#f6f2ea" stroke="#1d1f21" stroke-width="2.500" stroke-linejoin="round"/><path d="M14 13q1-3 4-3 4 0 4 3.500 0 2-4 4" fill="none" stroke="#c3262b" stroke-width="3"/><circle cx="18" cy="21.500" r="1.800" fill="#c3262b"/></svg><span>guess<i> the comic</i></span>';
+const opener = el('button', {type: 'button', className: 'guess-open', title: 'Guess the comic'});
+opener.innerHTML = '<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 7h26v18H17l-7 6v-6H5z" fill="#f6f2ea" stroke="#1d1f21" stroke-width="2.500" stroke-linejoin="round"/><path d="M14 13q1-3 4-3 4 0 4 3.500 0 2-4 4" fill="none" stroke="#c3262b" stroke-width="3"/><circle cx="18" cy="21.500" r="1.800" fill="#c3262b"/></svg><span>guess</span>';
 const box = el('dialog', {className: 'guess', ariaLabel: 'Guess the comic'});
 document.body.append(opener, box);
 

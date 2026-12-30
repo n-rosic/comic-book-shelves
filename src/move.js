@@ -24,8 +24,8 @@ const svg = (tag, attrs = {}, ...kids) => {
 };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const opener = el('button', {type: 'button', className: 'move-open'});
-opener.innerHTML = '<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M4 15h28M4 32h28" stroke="#1d1f21" stroke-width="3"/><path d="M7 4h4v10H7z" fill="#1f3d66"/><path d="M12 5h4v9h-4z" fill="#e3b32f"/><path d="M25 21h4v10h-4z" fill="#c3262b"/><path d="M20 5q9 0 7 12m-4-4l4 5 4-5" fill="none" stroke="#1d1f21" stroke-width="2.500"/></svg><span>move<i> comics</i></span>';
+const opener = el('button', {type: 'button', className: 'move-open', title: 'Move comics, freeze a shelf'});
+opener.innerHTML = '<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M4 15h28M4 32h28" stroke="#1d1f21" stroke-width="3"/><path d="M7 4h4v10H7z" fill="#1f3d66"/><path d="M12 5h4v9h-4z" fill="#e3b32f"/><path d="M25 21h4v10h-4z" fill="#c3262b"/><path d="M20 5q9 0 7 12m-4-4l4 5 4-5" fill="none" stroke="#1d1f21" stroke-width="2.500"/></svg><span>move</span>';
 const box = el('dialog', {className: 'move', ariaLabel: 'Move comics between the shelves'});
 // the games stand together in the corner
 document.body.append(el('div', {className: 'games'}, opener, ...document.querySelectorAll('.guess-open, .smash-open')), box);
