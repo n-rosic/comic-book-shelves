@@ -14,11 +14,11 @@ const el = (tag, props = {}, ...kids) => {
 };
 
 // An own coin: a portrait on one side, a rack of comics on the other. tools/coin-relief.py sculpts it and tools/render-coin.py
-// photographs it in Blender: once at rest, and in 24 positions of one turn.
+// photographs it in Blender: each side at rest, and in 24 positions of one turn.
 const FRAMES = 24;
 const picture = name => `${import.meta.env.BASE_URL}coin/${name}.webp`;
 let shots = null;
-const load = () => shots ??= Promise.all(['rest', ...Array.from({length: FRAMES}, (_, i) => `spin-${String(i).padStart(2, '0')}`)].map(name => {
+const load = () => shots ??= Promise.all(['rest', 'back', ...Array.from({length: FRAMES}, (_, i) => `spin-${String(i).padStart(2, '0')}`)].map(name => {
   const image = new Image();
   image.src = picture(name);
   return image.decode().then(() => image, () => null);
@@ -57,7 +57,7 @@ async function flip() {
   box.style.setProperty('--size', `${size}px`);
   box.replaceChildren(shadow, fly, note, close);
   coin.width = coin.height = Math.round(size * Math.min(devicePixelRatio, 2.5));
-  const [rest, ...spin] = await load();
+  const [rest, back, ...spin] = await load();
   if (mine !== toss) return;
   const pen = coin.getContext('2d');
   const show = image => { if (!image) return; pen.clearRect(0, 0, coin.width, coin.height); pen.drawImage(image, 0, 0, coin.width, coin.height); };
@@ -104,5 +104,25 @@ async function flip() {
   fly.append(price);
   note.textContent = amount ? `${where}: ${amount} for the ${known} ${known === 1 ? 'comic' : 'comics'} with a known price` : 'No prices known here yet';
   fly.classList.add('landed');
+
+  // the other side: all three racks, with every comic where it stands
+  let turned = false, busy = false;
+  const over = el('button', {type: 'button', className: 'coin-over', textContent: 'other side', onclick: async () => {
+    if (busy) return;
+    busy = true;
+    price.style.visibility = 'hidden';
+    const first = turned ? FRAMES / 2 : 0;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (let k = 1; k < FRAMES / 2; k++) {
+      show(spin[first + k]);
+      await new Promise(next => setTimeout(next, 32));
+      if (mine !== toss) return;
+    }
+    turned = !turned;
+    show(turned ? back : rest);
+    price.style.visibility = turned ? 'hidden' : '';
+    over.textContent = turned ? 'back to the price' : 'other side';
+    busy = false;
+  }});
+  note.after(over);
   fly.focus({preventScroll: true});
 }

@@ -5,9 +5,11 @@ from PIL import Image
 from scipy import ndimage as nd
 OUT=sys.argv[1]; DRAFT='--draft' in sys.argv; TMP=tempfile.mkdtemp(); TH=.075
 F,B=np.load('front.npy'),np.load('back.npy'); N=F.shape[0]; rng=np.random.default_rng(3)
-def patina(h):  # dirt stays in the hollows, high places are rubbed bright
+def patina(h,photo=None):  # dirt stays in the hollows, high places are rubbed bright
     low=h-nd.gaussian_filter(h,22); low2=h-nd.gaussian_filter(h,6); n=nd.gaussian_filter(rng.standard_normal((N,N)),40); n/=n.std(); m=nd.gaussian_filter(rng.standard_normal((N,N)),3); m/=m.std()
-    v=np.clip(.50+low*16+low2*42+n*.07+m*.035,0,1); return (v*65535).astype('uint16')
+    v=np.clip(.50+low*16+low2*42+n*.07+m*.035,0,1)
+    if photo is not None: w=photo[...,1]; v=v*(1-w)+np.clip(photo[...,0]+n*.02+m*.015,0,1)*w
+    return (v*65535).astype('uint16')
 def scuffs():
     from PIL import ImageDraw
     a=Image.new('L',(N,N),128); p=ImageDraw.Draw(a)
@@ -15,7 +17,8 @@ def scuffs():
         x,y,t,l=rng.uniform(0,N),rng.uniform(0,N),rng.uniform(0,6.3),rng.gamma(1.6,28); p.line([x,y,x+math.cos(t)*l,y+math.sin(t)*l],fill=int(rng.uniform(85,120)),width=1)
     for _ in range(90): x,y,q=rng.uniform(0,N),rng.uniform(0,N),rng.uniform(1,3.5); p.ellipse([x-q,y-q,x+q,y+q],fill=int(rng.uniform(70,110)))
     return a
-for n,h in (('f',F),('b',B)): Image.fromarray(patina(h)).save(f'{TMP}/{n}.png'); scuffs().save(f'{TMP}/{n}s.png')
+for n,h in (('f',F),('b',B)): Image.fromarray(patina(h,np.load('tone.npy') if n=='f' else None)).save(f'{TMP}/{n}.png'); scuffs().save(f'{TMP}/{n}s.png')
+for n,m in (('f',np.load('tone.npy')[...,1]),('b',np.zeros((N,N)))): Image.fromarray((np.clip(m,0,1)*255).astype('uint8')).save(f'{TMP}/{n}m.png')
 bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'; cy.use_denoising=True; cy.max_bounces=5
 sc.render.film_transparent=True; sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.render.image_settings.file_format='PNG'; sc.render.image_settings.color_mode='RGBA'
 cam=bpy.data.objects.new('c',bpy.data.cameras.new('c')); sc.collection.objects.link(cam); sc.camera=cam; cam.location=(0,-9,0); cam.rotation_euler=(math.pi/2,0,0); cam.data.sensor_width=36; cam.data.lens=36*9/2.24
@@ -30,7 +33,7 @@ def metal(n):
     uv=new('ShaderNodeUVMap'); a=new('ShaderNodeTexImage'); a.image=bpy.data.images.load(f'{TMP}/{n}.png'); a.image.colorspace_settings.name='Non-Color'; L(uv.outputs[0],a.inputs[0])
     c=new('ShaderNodeValToRGB'); e=c.color_ramp.elements; e[0].position=.10; e[0].color=(.020,.015,.011,1); e[1].position=.92; e[1].color=(.86,.80,.69,1)
     q=e.new(.36); q.color=(.17,.132,.088,1); q=e.new(.56); q.color=(.50,.435,.335,1); L(a.outputs[0],c.inputs[0]); L(c.outputs[0],p.inputs['Base Color'])
-    r=new('ShaderNodeMapRange'); r.inputs['To Min'].default_value=.62; r.inputs['To Max'].default_value=.24; L(a.outputs[0],r.inputs['Value']); L(r.outputs[0],p.inputs['Roughness'])
+    r=new('ShaderNodeMapRange'); r.inputs['To Min'].default_value=.62; r.inputs['To Max'].default_value=.24; L(a.outputs[0],r.inputs['Value']); k=new('ShaderNodeTexImage'); k.image=bpy.data.images.load(f'{TMP}/{n}m.png'); k.image.colorspace_settings.name='Non-Color'; L(uv.outputs[0],k.inputs[0]); x=new('ShaderNodeMix'); L(k.outputs[0],x.inputs[0]); L(r.outputs[0],x.inputs[2]); x.inputs[3].default_value=.46; L(x.outputs[0],p.inputs['Roughness'])
     s=new('ShaderNodeTexImage'); s.image=bpy.data.images.load(f'{TMP}/{n}s.png'); s.image.colorspace_settings.name='Non-Color'; L(uv.outputs[0],s.inputs[0])
     g=new('ShaderNodeTexNoise'); g.inputs['Scale'].default_value=150; g.inputs['Detail'].default_value=5; b0=new('ShaderNodeBump'); b0.inputs['Strength'].default_value=.10; b0.inputs['Distance'].default_value=.004; L(uv.outputs[0],g.inputs['Vector']); L(g.outputs[0],b0.inputs['Height'])
     b=new('ShaderNodeBump'); b.inputs['Strength'].default_value=.8; b.inputs['Distance'].default_value=.006; L(s.outputs[0],b.inputs['Height']); L(b0.outputs[0],b.inputs['Normal']); L(b.outputs[0],p.inputs['Normal']); return m
@@ -48,11 +51,12 @@ na=2880; a=np.arange(na)*2*np.pi/na; reed=1-.016*(.5+.5*np.sign(np.sin(a*180))*n
 v=np.concatenate([np.stack([np.cos(a)*q,np.full(na,y),np.sin(a)*q],-1) for y,q in zip(ys,(np.ones(na),reed,reed,np.ones(na)))]); i=np.arange(4*na).reshape(4,na); j=np.roll(i,-1,1); f=np.stack([i[:-1],i[1:],j[1:],j[:-1]],-1).reshape(-1,4)
 me=bpy.data.meshes.new('edge'); me.from_pydata(v.tolist(),[],f.tolist()); me.materials.append(metal('edge')); o=bpy.data.objects.new('edge',me); sc.collection.objects.link(o); o.parent=root
 REST=Quaternion((0,0,1),math.radians(-9))@Quaternion((1,0,0),math.radians(-8)); AX=Vector((1,0,-.28)).normalized()
-def shoot(name,turn,size,spp,q):
-    root.rotation_quaternion=Quaternion(AX,math.radians(turn))@REST; cy.samples=spp; sc.render.resolution_x=sc.render.resolution_y=size; sc.render.filepath=f'{TMP}/o.png'; bpy.ops.render.render(write_still=True)
+def flat(name,size,spp,q): shoot(name,0,size,spp,q,Quaternion((0,0,1),math.radians(171))@Quaternion((1,0,0),math.radians(8)))
+def shoot(name,turn,size,spp,q,pose=None):
+    root.rotation_quaternion=pose or Quaternion(AX,math.radians(turn))@REST; cy.samples=spp; sc.render.resolution_x=sc.render.resolution_y=size; sc.render.filepath=f'{TMP}/o.png'; bpy.ops.render.render(write_still=True)
     Image.open(f'{TMP}/o.png').save(f'{OUT}/{name}.webp',quality=q,alpha_quality=90,method=6); print('done',name,flush=True)
 if DRAFT:
-    shoot('rest',0,700,40,88); shoot('d1',-60,360,24,80); shoot('d2',-180,500,24,80)
+    shoot('rest',0,800,48,88); flat('back',800,48,88)
 else:
-    shoot('rest',0,1000,110,86)
+    shoot('rest',0,1000,110,86); flat('back',1000,110,86)
     for k in range(24): shoot(f'spin-{k:02d}',-15*k,480,40,74)
