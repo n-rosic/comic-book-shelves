@@ -15,8 +15,17 @@ body:has(.card:not(.first)) .games{display:none}
   #root .picks{left:6px;bottom:64px}.games{right:6px;bottom:64px}
   #root .picks .pick,.games button{width:clamp(50px,15.6vw,68px);font-size:11px}
   #root .picks .pick :is(img,.coin-icon),.games svg{width:46px;height:46px}.games svg{padding:8px}
-  body:has(.step) .games{bottom:126px;background:var(--mist);padding:4px}body:has(.step) .games button{text-shadow:none}
 }
+/* at a zoomed-in shelf of an upright phone all six stand in one strip, three from each side */
+@media (width<=900px) and (orientation:portrait){
+  body:has(.step) #root .picks,body:has(.step) .games{bottom:126px;width:50%;padding:6px 6px 2px;background:var(--mist)}
+  body:has(.step) #root .picks{left:0}
+  body:has(.step) .games{right:0;justify-content:flex-end}
+  body:has(.step) #root .picks .pick{display:flex;background:none;text-shadow:none}
+  body:has(.step) .games button{text-shadow:none}
+  body:has(.step):has(.card:not(.first),aside.notes) #root .picks{display:none}
+}
+@media (width<=900px) and (orientation:landscape){body:has(.step) .games{bottom:126px;background:var(--mist);padding:4px}body:has(.step) .games button{text-shadow:none}}
 @media (orientation:landscape) and (height<=500px){#root .picks,.games{bottom:8px}body:has(.step) .games{bottom:8px}}
 
 /* Moving comics */
