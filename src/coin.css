@@ -17,7 +17,7 @@
 .coin .stamp text{text-anchor:middle;fill:#1d2226;font:700 14px var(--sans)}
 :is(.coin,.coin-icon) .ring{fill:#1d2226;font:700 15px "Barlow Condensed",sans-serif;dominant-baseline:central}
 .coin .stamp .sum{font-family:"Barlow Condensed",var(--sans);font-weight:700}
-.coin .stamp{transform-origin:100px 100px;animation:coin-stamp .35s cubic-bezier(.3,1.6,.6,1)}
+.coin .stamp{transform-origin:100px 136px;animation:coin-stamp .35s cubic-bezier(.3,1.6,.6,1)}
 .coin-shadow{position:absolute;left:50%;top:calc(46% + var(--size)*.56);width:calc(var(--size)*.8);height:calc(var(--size)*.09);margin-left:calc(var(--size)*-.4);border-radius:50%;background:radial-gradient(closest-side,#000a,transparent)}
 .coin-note{position:absolute;left:16px;right:16px;top:calc(46% + var(--size)*.7);margin:0;text-align:center;font-size:16px}
 .coin-close{position:absolute;top:8px;right:8px;color:#fff;font-size:18px}
