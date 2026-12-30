@@ -24,7 +24,7 @@ const load = () => shots ??= Promise.all(['rest', 'back', 'signs', ...Array.from
   return image.decode().then(() => image, () => null);
 }));
 
-const opener = el('button', {type: 'button', className: 'pick coin-open', ariaLabel: 'Toss a coin to see the cost'});
+const opener = el('button', {type: 'button', className: 'pick coin-open', title: 'Cost', ariaLabel: 'Toss a coin to see the cost'});
 opener.innerHTML = `<img class="coin-icon" src="${picture('icon')}" alt=""><span>cost</span>`;
 const box = el('dialog', {className: 'coin-toss', ariaLabel: 'What the comics cost'});
 document.body.append(box);

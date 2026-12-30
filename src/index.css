@@ -191,12 +191,12 @@ dd{margin:0;color:#4f4f4d;overflow-wrap:anywhere}
 @media(max-width:640px){.lists .menu{max-height:62dvh}.text{--title:18px/23px;--sub:14px/18px}.notes :is(input,select,textarea),.menu input[type=search]{font-size:16px}.card{height:clamp(240px,100vh - 400px,400px)}.text{padding:14px}.text header{gap:14px}.cover{height:150px}dl div{grid-template-columns:104px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Text stands straight on the wall and the floor. Only over the comics it gets a soft haze of the wall's color. */
-#root:has(.step) :is(nav,.toggle,.menu,.cost,:is(button,a).pick){background:var(--mist);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:0}
+#root:has(.step) :is(nav,.toggle,.menu,.cost){background:var(--mist);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:0}
 @media(max-width:1200px),(max-aspect-ratio:4/3){.menu{background:var(--mist);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:0}}
 /* with room on the wall, the button starts where its list starts */
 @media(min-width:1201px) and (min-aspect-ratio:4/3){#root:not(:has(.step)) .lists .toggle{width:224px;padding-left:13px;text-align:left}}
 /* hides the gaps between the floor boards behind the letters */
-#root:not(:has(.step)) :is(nav,.cost,:is(button,a).pick){--wood:light-dark(#c98f4e,#4a2c15);text-shadow:0 0 3px var(--wood),0 0 3px var(--wood),0 0 5px var(--wood),0 0 5px var(--wood),0 0 8px var(--wood),0 0 8px var(--wood)}
+#root:not(:has(.step)) :is(nav,.cost){--wood:light-dark(#c98f4e,#4a2c15);text-shadow:0 0 3px var(--wood),0 0 3px var(--wood),0 0 5px var(--wood),0 0 5px var(--wood),0 0 8px var(--wood),0 0 8px var(--wood)}
 :is(button,a).pick{display:flex;align-items:center;gap:10px;height:auto;padding:4px 14px 4px 4px}
 :is(button,a).pick img{flex:none;width:60px;height:60px;border-radius:50%}
 @media(max-width:900px){.picks{bottom:66px}:is(button,a).pick img{width:50px;height:50px}}

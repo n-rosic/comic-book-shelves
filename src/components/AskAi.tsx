@@ -147,7 +147,7 @@ export function AskAi({ on, open, onToggle, only, onOnly, onShow }: Props) {
 
   return (
     <>
-      <button type="button" className="pick" aria-expanded={open} onClick={() => onToggle(!open)}>
+      <button type="button" className="pick" title="Ask AI" aria-expanded={open} onClick={() => onToggle(!open)}>
         <img src={`${import.meta.env.BASE_URL}ask-ai.webp`} alt="" />
         <span>ask ai</span>
       </button>

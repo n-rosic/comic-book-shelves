@@ -17,7 +17,7 @@ export function WhatToRead({ on, onShow }: Props) {
   const pick = () => setComic(pickComic(ready, comic))
   return (
     <>
-      <button type="button" className="pick" disabled={!ready.length} onClick={pick}>
+      <button type="button" className="pick" title="What to read?" disabled={!ready.length} onClick={pick}>
         <img src={`${import.meta.env.BASE_URL}what-to-read.webp`} alt="" />
         <span>{ready.length ? 'what to read?' : 'nothing to read here'}</span>
       </button>

@@ -1,6 +1,6 @@
 /* The corners: what to read, ask ai and cost on the left; the games mirror them on the right */
 .games{position:fixed;right:14px;bottom:14px;z-index:1;display:flex;gap:6px}
-.games button{display:flex;flex-direction:row-reverse;align-items:center;gap:10px;height:auto;padding:4px 4px 4px 14px;font-weight:700;white-space:nowrap;text-shadow:0 0 3px #c98f4e,0 0 5px #c98f4e,0 0 8px #c98f4e}
+.games button{display:flex;flex-direction:row-reverse;align-items:center;gap:10px;height:auto;padding:4px 4px 4px 14px;font-weight:700;white-space:nowrap}
 .games button:hover{background:none}
 .games svg{position:static;flex:none;width:60px;height:60px;padding:11px;border-radius:50%;background:#f6f2ea;box-shadow:inset 0 0 0 2px #1d1f21}
 body:has(.card:not(.first)) .games{display:none}
@@ -18,15 +18,17 @@ body:has(.card:not(.first)) .games{display:none}
 }
 /* at a zoomed-in shelf of an upright phone all six stand in one strip, three from each side */
 @media (width<=900px) and (orientation:portrait){
-  body:has(.step) #root .picks,body:has(.step) .games{bottom:126px;width:50%;padding:6px 6px 2px;background:var(--mist)}
+  body:has(.step) #root .picks,body:has(.step) .games{bottom:126px;width:50%;padding:6px 6px 2px}
   body:has(.step) #root .picks{left:0}
   body:has(.step) .games{right:0;justify-content:flex-end}
-  body:has(.step) #root .picks .pick{display:flex;background:none;text-shadow:none}
-  body:has(.step) .games button{text-shadow:none}
+  body:has(.step) #root .picks .pick{display:flex}
   body:has(.step):has(.card:not(.first),aside.notes) #root .picks{display:none}
 }
-@media (width<=900px) and (orientation:landscape){body:has(.step) .games{bottom:126px;background:var(--mist);padding:4px}body:has(.step) .games button{text-shadow:none}}
+@media (width<=900px) and (orientation:landscape){body:has(.step) .games{bottom:126px;padding:4px}}
 @media (orientation:landscape) and (height<=500px){#root .picks,.games{bottom:8px}body:has(.step) .games{bottom:8px}}
+/* at a zoomed-in shelf only the pictures stay, with nothing behind them; the names are left for screen readers */
+body:has(.step) :is(.picks .pick,.games button) span{position:absolute;width:1px;height:1px;min-height:0!important;overflow:hidden;clip-path:inset(50%)}
+body:has(.step) #root .picks .pick,body:has(.step) .games button{position:relative;padding:4px}
 
 /* Moving comics */
 .move{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;margin:0;padding:0;overflow:hidden;background:var(--wall);color:var(--ink)}
