@@ -32,7 +32,7 @@ let game = null;  // {rack, level, order, slots, held, notes, start}
 const shelves = () => racks.flatMap((_, r) => Array.from({length: 8}, (_, l) => ({r, l, n: books(r, l).length}))).filter(s => s.n >= 4);
 function chosen() {
   const id = document.querySelector('.bay.active')?.id;
-  return shelves().find(({r, l}) => `${racks[r].id}-${l}` === id) ?? other();
+  return shelves().find(({r, l}) => `${racks[r].id}-${l}` === id) ?? shelves()[0]; // no shelf zoomed in: the top left one
 }
 function other() {
   const all = shelves().filter(s => !game || s.r !== game.rack || s.l !== game.level);
@@ -218,7 +218,10 @@ function draw() {
   }))));
   heap.replaceChildren(...game.pile.map(b => {
     const [bg, ink] = colors(b), [r, d] = tilt.get(b.id);
-    const e = el('button', {type: 'button', textContent: b.title, title: b.title, className: b === held ? 'held' : '', onclick: () => hold(b)});
+    const e = el('button', {type: 'button', title: b.title, ariaLabel: b.title, className: b === held ? 'held' : '', onclick: () => hold(b)});
+    const real = b.photo && art.get(b.id);
+    if (real) e.append(lying(real)); else e.textContent = b.title;
+    e.classList.toggle('real', !!real);
     e.style.cssText = `--c:${bg};--t:${ink};--r:${r}deg;--d:${d}s`;
     if (game.settled) e.style.animation = 'none';
     drag(e, b);
@@ -228,6 +231,17 @@ function draw() {
   heap.classList.toggle('fits', heap.scrollHeight <= heap.clientHeight + 1);
   if (game.over) heap.replaceChildren(win());
   heap.style.display = game.over ? 'flex' : '';
+}
+
+function lying({g, x, y, w, h}) { // a photographed spine on its side, so its title reads from left to right
+  const v = document.createElementNS(NS, 'svg'), turned = document.createElementNS(NS, 'g');
+  v.setAttribute('viewBox', `0 0 ${h} ${w}`);
+  v.setAttribute('preserveAspectRatio', 'none');
+  v.style.height = `${clamp(w / h * 230, 20, 40)}px`;
+  turned.setAttribute('transform', `translate(${-y} ${x + w}) rotate(-90)`);
+  turned.append(g.cloneNode(true));
+  v.append(turned);
+  return v;
 }
 
 function hold(b) {
