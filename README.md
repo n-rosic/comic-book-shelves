@@ -15,5 +15,6 @@ npm run build    # production build in dist/
 - `src/components/`: the room, racks, levels and buttons
 - `src/useCamera.ts`: zooming to a rack or level
 - `src/smash.js`: the "smash a shelf" game, with the cut-out in `public/person.webp`
+- `src/guess.js`: the "guess the comic" game, with its clues in `src/clues.js`
 
 Every push to `main` updates https://n-rosic.github.io/comic-book-shelves/.

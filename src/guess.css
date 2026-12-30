@@ -1,0 +1,40 @@
+/* Guessing game */
+.guess-open{position:fixed;right:188px;bottom:58px;z-index:1;display:flex;align-items:center;gap:8px;padding:0 10px;font-weight:700;height:44px;text-shadow:0 0 4px #c98f4e,0 0 8px #c98f4e}
+.guess-open svg{position:static;width:36px;height:36px;flex:none}
+.guess-open i{font-style:normal}
+body:has(.card:not(.first)) .guess-open{display:none}
+@media (901px<=width<=1500px){.guess-open{right:14px;bottom:102px}}
+@media (width<=900px){.guess-open{right:189px;bottom:126px;background:var(--mist);text-shadow:none}}
+@media (width<=640px){.guess-open i{display:none}}
+@media (orientation:landscape) and (height<=500px){.guess-open{bottom:54px}}
+.guess{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;border:0;padding:0;overflow:auto;background:#f9f8f5;color:#1d1f21;box-shadow:0 12px 40px #0006}
+.guess::backdrop{background:#0009}
+@media (width<=640px){.guess{margin-top:12px}}
+.guess .sheet{padding:8px 20px 16px}
+.guess header{display:flex;align-items:center;gap:18px;margin-right:-12px}
+.guess header p{margin:0}
+.guess header p:first-child{flex:1;font-weight:700}
+.guess blockquote{margin:12px 0 16px;font-size:21px;line-height:1.35;text-wrap:pretty}
+.guess ul{list-style:none;margin:0 0 12px;padding:0}
+.guess li{padding:5px 0}
+.guess ul li{border-top:1px solid #1d1f2126}
+.guess .letters{letter-spacing:.12em;overflow-wrap:anywhere}
+.guess form{display:flex;gap:6px}
+.guess input{flex:1;height:46px;padding:0 12px;border:1px solid #1d1f2180;border-radius:0;background:#fff;color:inherit;font:16px var(--sans)}
+.guess input:focus-visible{outline:2px solid #1d1f21;outline-offset:-1px}
+.guess button{min-height:44px;color:inherit}
+.guess .main{background:#1d1f21;color:#fff;font-weight:700}
+.guess .main:hover{background:#3a3d40}
+.guess .say{margin:8px 0 0;min-height:20px;overflow-wrap:anywhere}
+.guess .wrong,.guess .no{color:#b3161f}
+.guess footer{display:flex;gap:6px;margin:10px 0 0 -12px}
+.guess footer .main{margin-left:12px}
+.guess .answer{display:flex;gap:18px;margin:12px 0;align-items:flex-start}
+.guess .answer img{width:120px;flex:none}
+.guess .answer p{margin:0 0 6px}
+.guess .yes{color:#2c6b3f;font-weight:700}
+.guess h2{margin:4px 0 10px;font-size:22px;line-height:1.2}
+.guess ol{margin:0;padding-left:30px}
+.guess ol li{padding:4px 0}
+.guess ol li{position:relative;padding-right:40px}
+.guess ol li b{position:absolute;right:0;top:4px}
