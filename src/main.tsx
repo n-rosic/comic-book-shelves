@@ -5,6 +5,7 @@ import App from './App.tsx'
 import './smash.js'
 import './guess.js'
 import './coin.js'
+import './move.js'
 
 // Windows scrollbars take up room, a MacBook's float over the page. Only the first kind gets the look in index.css.
 const probe = document.createElement('div')
