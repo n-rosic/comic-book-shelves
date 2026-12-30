@@ -10,11 +10,12 @@
 .smash .play{flex:1;min-height:0;display:flex;gap:14px;padding:12px 14px;animation:smash-in .4s}
 .smash .table{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
 .smash .rows{flex:none;display:grid;gap:8px}
-.smash .shelf{position:relative;display:flex;padding-inline:15px;background:url(/room/lip.webp) 0 100%/100% 22px no-repeat,linear-gradient(#17120e85,#17120e38 30%,#17120e1a),url(/room/wall.webp) #f3f1ec;box-shadow:0 9px 12px -3px #0007}
+/* the shelf ends right after its last place */
+.smash .shelf{position:relative;box-sizing:border-box;width:max-content;max-width:100%;display:flex;padding-inline:15px;background:url(/room/lip.webp) 0 100%/100% 22px no-repeat,linear-gradient(#17120e85,#17120e38 30%,#17120e1a),url(/room/wall.webp) #f3f1ec;box-shadow:0 9px 12px -3px #0007}
 .smash .shelf::before,.smash .shelf::after{content:"";position:absolute;top:0;bottom:-7px;width:15px;left:0;background:url(/room/bolt-head.webp) 50% calc(100% - 9px)/15px 15px no-repeat,radial-gradient(ellipse 2.2px 4px,#1c1e1f 92%,transparent) 50% 3px/15px 16px,linear-gradient(90deg,#fff8,transparent 15%,transparent 80%,#0006),url(/room/post.webp) 0 0/100% auto;box-shadow:3px 0 5px #0005}
 .smash .shelf::after{left:auto;right:0;box-shadow:-3px 0 5px #0004}
 .smash.saved .slot{flex:0 0 auto;border:0;min-width:0;width:auto}.smash.saved .slot b{visibility:hidden}
-.smash .slot{flex:1;max-width:40px;height:var(--h);display:flex;flex-direction:column;align-items:center;padding:0;min-width:0;min-height:0;border-radius:0;background:none;border-right:1px dashed #0002}
+.smash .slot{flex:0 0 var(--w);height:var(--h);display:flex;flex-direction:column;align-items:center;padding:0;min-width:0;min-height:0;border-radius:0;background:none;border-right:1px dashed #0002}
 .smash .slot:last-child{border-right:0}
 .smash .slot i{flex:1;width:100%;min-height:0;display:flex;align-items:flex-end;justify-content:center}
 .smash .slot b{flex:none;width:100%;font:700 13px/22px var(--sans);color:#1d1f21;text-shadow:0 0 3px #fff,0 0 3px #fff}

@@ -196,6 +196,7 @@ function draw() {
   const tall = Math.max(...order.map(b => b.height));
   box.classList.toggle('holding', !!held);
   rows.style.setProperty('--h', `${H}px`);
+  rows.style.setProperty('--w', `${Math.min(40, (wide - 30) / per)}px`);
   rows.replaceChildren(...Array.from({length: lines}, (_, row) => el('div', {className: 'shelf'}, ...slots.slice(row * per, row * per + per).map((b, c) => {
     const i = row * per + c;
     const slot = el('button', {type: 'button', className: `slot${b ? right(i) ? ' good' : ' bad' : ''}${b && b === held ? ' held' : ''}`,
