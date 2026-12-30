@@ -6,13 +6,9 @@
 .coin-toss .fly{position:absolute;left:50%;top:44%;width:var(--size);height:var(--size);margin:calc(var(--size)/-2);padding:0;background:none;cursor:default;border-radius:50%}
 .coin-toss .landed{cursor:pointer}
 .coin-toss .fly:focus-visible{outline:none}
-.coin-toss .landed:focus-visible{outline:2px solid #fff9;outline-offset:2px}
+.coin-toss .landed:focus-visible .coin{filter:brightness(1.08)}
 .coin-toss .coin{position:absolute;inset:0;width:100%;height:100%;display:block}
-.coin-toss .struck{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 78%;animation:coin-stamp .3s cubic-bezier(.3,1.5,.6,1)}
-.struck text{text-anchor:middle;font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:.03em;fill:#d9cfba;stroke:#2a2016;stroke-width:.5;paint-order:stroke;filter:drop-shadow(-.5px -.6px .2px #fff8ea) drop-shadow(.8px 1px .4px #1a120a)}
 .coin-shadow{position:absolute;left:50%;top:calc(44% + var(--size)*.5);width:calc(var(--size)*.8);height:calc(var(--size)*.09);margin-left:calc(var(--size)*-.4);border-radius:50%;background:radial-gradient(closest-side,#000c,transparent)}
-.coin-note{position:absolute;left:16px;right:16px;top:calc(44% + var(--size)*.64);margin:0;text-align:center;font-size:16px}
-.coin-over{position:absolute;left:50%;top:calc(44% + var(--size)*.64 + 52px);transform:translateX(-50%);color:#fff;white-space:nowrap;box-shadow:inset 0 0 0 1px #fff8}
+.coin-note{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.coin-over{position:absolute;left:50%;top:calc(44% + var(--size)*.64);transform:translateX(-50%);color:#fff;white-space:nowrap;box-shadow:inset 0 0 0 1px #fff8}
 .coin-close{position:absolute;top:8px;right:8px;color:#fff;font-size:18px}
-@keyframes coin-stamp{0%{opacity:0;transform:scale(1.7)}}
-@media (prefers-reduced-motion:reduce){.coin-toss .struck{animation:none}}

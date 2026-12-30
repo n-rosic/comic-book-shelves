@@ -55,6 +55,7 @@ def flat(name,size,spp,q): shoot(name,0,size,spp,q,Quaternion((0,0,1),math.radia
 def shoot(name,turn,size,spp,q,pose=None):
     root.rotation_quaternion=pose or Quaternion(AX,math.radians(turn))@REST; cy.samples=spp; sc.render.resolution_x=sc.render.resolution_y=size; sc.render.filepath=f'{TMP}/o.png'; bpy.ops.render.render(write_still=True)
     Image.open(f'{TMP}/o.png').save(f'{OUT}/{name}.webp',quality=q,alpha_quality=90,method=6); print('done',name,flush=True)
+if '--signs' in sys.argv: shoot(sys.argv[-1],0,1000,110,90); sys.exit()
 if DRAFT:
     shoot('rest',0,800,48,88); flat('back',800,48,88)
 else:

@@ -1,5 +1,6 @@
-"""Sculpts the two sides of the coin: python3 tools/coin-relief.py FONT.ttf
-It needs a cut-out photo, por_src2.png, which stays out of the repository, and racks.json, the places of the comics on the site."""
+"""Sculpts the two sides of the coin: python3 tools/coin-relief.py FONT.ttf [SIGNS]
+It needs a cut-out photo, por_src2.png, which stays out of the repository, and racks.json, the places of the comics on the site.
+With SIGNS it also strikes these signs under the portrait; the pictures in public/coin/signs.webp are cut from such renders."""
 import numpy as np, cv2, math, sys
 from PIL import Image, ImageDraw, ImageFont
 N=1600; rng=np.random.default_rng(2); C=N/2
@@ -68,6 +69,11 @@ def rim(h):
     h=h+.040/(1+np.exp(np.clip(-(R-.945)/.004,-50,50)))
     a=np.arctan2(Y,X); beads=np.clip(np.cos(a*120)*.8+.3,0,1)*np.exp(-((R-.922)/.013)**4)*.018; h=h+beads
     return G(h-.020*np.clip((R-.985)/.015,0,1)**2,.8)
+def straight(text,y,cell,size=132):  # signs for the price, struck like the name around the rim
+    out=Image.new('L',(N,N)); f=ImageFont.truetype(FONT,size); p=ImageDraw.Draw(out)
+    for i,c in enumerate(text): p.text((C+(i-(len(text)-1)/2)*cell,y),c,font=f,fill=255,anchor='ms')
+    a=(np.asarray(out)>127).astype('uint8'); np.save('signs.npy',a); return .022*np.clip(cv2.distanceTransform(a,cv2.DIST_L2,5)/7.,0,1)**.7
+if len(sys.argv)>2: h=h+straight(sys.argv[2],C+.735*C,165)
 front=rim(h+letters('COMIC BOOK SHELVES',.826,-1.95,1.95,132))
 # the other side: the three racks as they stand on the site, every comic in its place
 import json

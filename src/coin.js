@@ -15,10 +15,10 @@ const el = (tag, props = {}, ...kids) => {
 
 // An own coin: a portrait on one side, a rack of comics on the other. tools/coin-relief.py sculpts it and tools/render-coin.py
 // photographs it in Blender: each side at rest, and in 24 positions of one turn.
-const FRAMES = 24;
+const FRAMES = 24, SIGNS = '€0123456789.,?';
 const picture = name => `${import.meta.env.BASE_URL}coin/${name}.webp`;
 let shots = null;
-const load = () => shots ??= Promise.all(['rest', 'back', ...Array.from({length: FRAMES}, (_, i) => `spin-${String(i).padStart(2, '0')}`)].map(name => {
+const load = () => shots ??= Promise.all(['rest', 'back', 'signs', ...Array.from({length: FRAMES}, (_, i) => `spin-${String(i).padStart(2, '0')}`)].map(name => {
   const image = new Image();
   image.src = picture(name);
   return image.decode().then(() => image, () => null);
@@ -52,12 +52,12 @@ async function flip() {
   const mine = ++toss, {amount, where, known} = cost();
   const size = Math.round(Math.min(innerWidth * .72, innerHeight * .52, 400));
   const coin = el('canvas', {className: 'coin'}), fly = el('button', {type: 'button', className: 'fly', ariaLabel: 'Toss again', onclick: () => fly.classList.contains('landed') && flip()}, coin);
-  const shadow = el('div', {className: 'coin-shadow'}), note = el('p', {className: 'coin-note', role: 'status'});
+  const shadow = el('div', {className: 'coin-shadow'}), note = /* for screen readers */ el('p', {className: 'coin-note', role: 'status'});
   const close = el('button', {type: 'button', className: 'coin-close', textContent: '✕', ariaLabel: 'Close', onclick: () => box.close()});
   box.style.setProperty('--size', `${size}px`);
   box.replaceChildren(shadow, fly, note, close);
   coin.width = coin.height = Math.round(size * Math.min(devicePixelRatio, 2.5));
-  const [rest, back, ...spin] = await load();
+  const [rest, back, signs, ...spin] = await load();
   if (mine !== toss) return;
   const pen = coin.getContext('2d');
   const show = image => { if (!image) return; pen.clearRect(0, 0, coin.width, coin.height); pen.drawImage(image, 0, 0, coin.width, coin.height); };
@@ -96,12 +96,31 @@ async function flip() {
   show(rest);
   fly.style.transform = '';
 
-  // the price is struck into the smooth place under the portrait
-  const text = amount ?? '?', price = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  price.setAttribute('viewBox', '0 0 200 200');
-  price.classList.add('struck');
-  price.innerHTML = `<text x="100" y="164" style="font-size:${Math.min(21, 150 / text.length)}px">${text.replace(/[<&]/g, '')}</text>`;
-  fly.append(price);
+  // the price stands under the portrait in the letters of the rim: signs.webp holds one struck picture of every sign
+  const price = [...(amount ?? '?')].filter(c => SIGNS.includes(c)), wide = c => '.,'.includes(c) ? 20.5 : 41;
+  const strike = alpha => {
+    show(rest);
+    if (!signs) return;
+    const all = price.reduce((sum, c) => sum + wide(c), 13 * (price.length - 1)), k = Math.min(1, 480 / all);
+    pen.save();
+    pen.globalAlpha = alpha;
+    pen.scale(coin.width / 1000, coin.width / 1000);
+    pen.translate(487, 799); // the middle of the smooth place
+    pen.scale(k, k);
+    let x = -all / 2;
+    for (const c of price) {
+      const middle = x + wide(c) / 2;
+      pen.drawImage(signs, SIGNS.indexOf(c) * 104, 0, 104, 104, middle - 52, middle * .012 - 52, 104, 104);
+      x += wide(c) + 13;
+    }
+    pen.restore();
+  };
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (let k = 1; k < 10; k++) {
+    strike(k / 10);
+    await new Promise(requestAnimationFrame);
+    if (mine !== toss) return;
+  }
+  strike(1);
   note.textContent = amount ? `${where}: ${amount} for the ${known} ${known === 1 ? 'comic' : 'comics'} with a known price` : 'No prices known here yet';
   fly.classList.add('landed');
 
@@ -110,7 +129,6 @@ async function flip() {
   const over = el('button', {type: 'button', className: 'coin-over', textContent: 'other side', onclick: async () => {
     if (busy) return;
     busy = true;
-    price.style.visibility = 'hidden';
     const first = turned ? FRAMES / 2 : 0;
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (let k = 1; k < FRAMES / 2; k++) {
       show(spin[first + k]);
@@ -118,8 +136,7 @@ async function flip() {
       if (mine !== toss) return;
     }
     turned = !turned;
-    show(turned ? back : rest);
-    price.style.visibility = turned ? 'hidden' : '';
+    if (turned) show(back); else strike(1);
     over.textContent = turned ? 'back to the price' : 'other side';
     busy = false;
   }});
