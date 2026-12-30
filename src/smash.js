@@ -41,10 +41,11 @@ function other() {
 
 opener.onclick = () => { const s = chosen(); if (s) { box.showModal(); smash(s.r, s.l); } };
 box.addEventListener('close', () => { run++; game = null; box.classList.remove('saved'); box.replaceChildren(); });
-box.addEventListener('keydown', e => {
+document.addEventListener('keydown', e => { // also when a redraw has taken the focus away
+  if (!box.open) return;
   e.stopPropagation(); // keep the arrows and Escape away from the shelves behind
-  if (e.key.toLowerCase() === 'n' && !e.metaKey && !e.ctrlKey && game?.slots) { e.preventDefault(); toggleNotes(); }
-});
+  if (e.key.toLowerCase() === 'l' && !e.metaKey && !e.ctrlKey && game?.slots) { e.preventDefault(); toggleNotes(); }
+}, true);
 
 function bar(...buttons) {
   return el('header', {}, el('p', {textContent: name(game.rack, game.level)}), ...buttons,
@@ -166,14 +167,14 @@ function play() {
     tilt: new Map(game.order.map(b => [b.id, [Math.random() * 5 - 2.5, Math.random() * .4]]))});
   const again = el('button', {type: 'button', textContent: 'restart', onclick: () => smash(game.rack, game.level)});
   const next = el('button', {type: 'button', textContent: 'other shelf', onclick: () => { const s = other(); if (s) smash(s.r, s.l); }});
-  const notes = el('button', {type: 'button', className: 'n', textContent: 'n', title: 'Notes: the list in order (N)', ariaLabel: 'Notes: the list in order', onclick: toggleNotes});
-  const list = el('aside', {className: 'list', hidden: !game.notes}, el('h2', {textContent: 'notes'}), el('ol', {}, ...game.order.map(b => el('li', {textContent: b.title}))));
+  const notes = el('button', {type: 'button', className: 'n', textContent: 'list', title: 'The comics in order (L)', ariaLabel: 'List: the comics in order', onclick: toggleNotes});
+  const list = el('aside', {className: 'list', hidden: !game.notes}, el('h2', {textContent: 'list'}), el('ol', {}, ...game.order.map(b => el('li', {textContent: b.title}))));
   game.rows = el('div', {className: 'rows'});
   game.say = el('p', {className: 'say', role: 'status'});
   game.heap = el('div', {className: 'pile'});
   box.replaceChildren(bar(notes, again, next), el('div', {className: 'play'}, el('div', {className: 'table'}, game.rows, game.say, game.heap), list));
   notes.setAttribute('aria-pressed', game.notes);
-  say('Pick a comic, then its place on the shelf. N opens the list.');
+  say('Pick a comic, then its place on the shelf. L opens the list.');
   box.classList.remove('saved');
   draw();
 }

@@ -5,7 +5,7 @@ import { LISTS } from '../lists'
 import type { Comic } from '../pick'
 import { RACKS, levelLabel } from '../racks'
 
-/** What "n" on a shelf opens: the list of its comics, and from there the form for a new one. */
+/** What "list" on a shelf opens: the list of its comics, and from there the form for a new one. */
 export type Panel = 'notes' | 'add'
 
 interface Props {
@@ -163,7 +163,7 @@ export function ShelfPanel({ panel, rack, level, onSelect, onPanel, onClose }: P
   return (
     <aside
       className="notes"
-      aria-label={panel === 'notes' ? 'Notes: comics on this level' : 'Add a comic to this level'}
+      aria-label={panel === 'notes' ? 'List: comics on this level' : 'Add a comic to this level'}
       // keep the arrows from also moving the shelves
       onKeyDown={(e) => {
         e.stopPropagation()

@@ -4,6 +4,7 @@
 .games button:hover{background:none}
 .games svg{position:static;flex:none;width:60px;height:60px;padding:11px;border-radius:50%;background:#f6f2ea;box-shadow:inset 0 0 0 2px #1d1f21}
 body:has(.card:not(.first)) .games{display:none}
+@media (width<=900px){body:has(aside.notes) .games{display:none}}
 /* where there is less room, the names stand under the pictures */
 @media (width<=1200px){
   #root .picks{gap:2px}.games{gap:2px}

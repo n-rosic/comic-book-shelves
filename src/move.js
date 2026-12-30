@@ -35,10 +35,11 @@ let shelves, first, items, held, freezing, view, scene, bar, layer, marker, drag
 opener.onclick = () => { box.showModal(); build(); };
 box.addEventListener('close', () => { box.replaceChildren(); drag = null; });
 box.addEventListener('cancel', e => { if (held) { e.preventDefault(); let_go(); } });
-box.addEventListener('keydown', e => {
+document.addEventListener('keydown', e => { // also when a redraw has taken the focus away
+  if (!box.open) return;
   e.stopPropagation(); // the shelves behind listen to the arrows and Escape
   if (held && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); neighbour(e.key === 'ArrowLeft' ? -1 : 1); }
-});
+}, true);
 
 /* ---------- the racks ---------- */
 function build() {

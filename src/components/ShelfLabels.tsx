@@ -6,6 +6,7 @@ import type { View } from '../useCamera'
 
 /** Size of a label, in drawing units; it fits on the metal edge of a board. */
 const SIZE = 13
+const WIDTH = 28
 /** How far around a label a press still counts. */
 const AROUND = 6
 /** Past the slot and the hole at the left end of the edge. */
@@ -17,7 +18,7 @@ interface Props {
   onOpen: (rack: number, level: number) => void
 }
 
-function NotesLabel({ rack, level, active, open, onOpen }: {
+function ListLabel({ rack, level, active, open, onOpen }: {
   rack: Rack
   level: number
   active: boolean
@@ -48,22 +49,22 @@ function NotesLabel({ rack, level, active, open, onOpen }: {
       }}
     >
       <title>{name}</title>
-      <rect x={-AROUND} y={-SIZE / 2 - AROUND} width={SIZE + 2 * AROUND} height={SIZE + 2 * AROUND} fill="transparent" />
-      <rect className="plate" y={-SIZE / 2} width={SIZE} height={SIZE} rx="2" />
-      <text x={SIZE / 2} y="0.6" dominantBaseline="central">
-        n
+      <rect x={-AROUND} y={-SIZE / 2 - AROUND} width={WIDTH + 2 * AROUND} height={SIZE + 2 * AROUND} fill="transparent" />
+      <rect className="plate" y={-SIZE / 2} width={WIDTH} height={SIZE} rx="2" />
+      <text x={WIDTH / 2} y="0.6" dominantBaseline="central">
+        list
       </text>
     </g>
   )
 }
 
-/** "n" on the metal edge above every level: it opens the list of its comics. */
+/** "list" on the metal edge above every level: it opens the list of its comics. */
 export function ShelfLabels({ view, panel, onOpen }: Props) {
   return RACKS.map((rack, r) =>
     Array.from({ length: LAST_LEVEL }, (_, i) => i + 1).map((level) => {
       const active = view.rack === r && view.level === level
       return (
-        <NotesLabel
+        <ListLabel
           key={`${rack.id}-${level}`}
           rack={rack}
           level={level}
