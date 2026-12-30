@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
-import { FOOT, RACKS, levelBox } from './racks'
+import { FOOT, HEAD, RACKS, TOP_SPACE, levelBox } from './racks'
 import { toysOn } from './toys'
 import { isTurned } from './turned'
 
@@ -58,14 +58,24 @@ function fitLevel(x: number, y: number, width: number, height: number, card: boo
   ]
 }
 
+/** All three racks, in the middle between the buttons at the top and those at the bottom, however tall the screen. */
+function fitRoom(): Box {
+  const { innerWidth, innerHeight } = window
+  // on a narrow screen the buttons at the bottom stand in two rows
+  const narrow = innerWidth > 900 ? 76 : 138
+  const scale = Math.min(innerWidth / 1659, innerHeight / Math.max(2040, FOOT - 205 + (narrow * 1659) / innerWidth))
+  const [above, below] = [60, innerWidth > 900 ? 84 : 140]
+  const middle = (above + innerHeight - below) / 2
+  // the toys on top stay clear of the buttons
+  const y = Math.min((HEAD + FOOT) / 2 - middle / scale, HEAD - TOP_SPACE - (above - 4) / scale)
+  return [(1659 - innerWidth / scale) / 2, y, innerWidth / scale, innerHeight / scale]
+}
+
 function boxFor({ rack, level, book }: View, leftMenu: LeftMenu, rightMenu: boolean): Box {
-  // The full view leaves floor below the racks for the buttons, however narrow the screen.
   if (rack === null) {
     // no buttons below the racks there, so they get the whole height
     if (isTurned()) return [0, 375, 1659, FOOT + 25 - 375]
-    // on a narrow screen "What to read?" and the cost stand in a second row
-    const buttons = window.innerWidth > 900 ? 76 : 138
-    return [0, 225, 1659, Math.max(2040, FOOT - 205 + (buttons * 1659) / window.innerWidth)]
+    return fitRoom()
   }
   const r = RACKS[rack]
   if (level === null && isTurned()) return [r.x0 - 30, 375, r.x1 - r.x0 + 60, FOOT + 25 - 375]

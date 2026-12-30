@@ -12,7 +12,7 @@ export const FOOT = HEAD + POST_HEIGHT
 const GAP = 3
 const LEFT_EDGE = 40
 /** room for things standing on top of a rack */
-const TOP_SPACE = 190
+export const TOP_SPACE = 190
 
 export const holeY = (n: number) => HEAD + (POST_HEIGHT / HOLES) * (n + 0.5)
 
