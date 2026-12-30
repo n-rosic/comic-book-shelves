@@ -95,6 +95,7 @@ function build() {
   layout(false);
   shelves.filter(s => s.frozen).forEach(s => frost(s, false));
   let_go();
+  for (const name of PICTURES) new Image().src = art(name); // ready before they are needed
 }
 function plain(book, {x, y, width, height}) {
   if (book.photo) return svg('image', {href: spine(book), x, y, width, height, preserveAspectRatio: 'none'});
@@ -239,42 +240,28 @@ function freeze(shelf) {
   save();
   say(shelf.frozen ? `Frozen: ${called(shelf)}.` : `Thawed: ${called(shelf)}. Its comics move again.`);
 }
+const PICTURES = ['frost-1', 'frost-2', 'frost-3', 'frost-4', 'frost-5', 'icicles', 'wing', 'fur']; // made by tools/make-ice.py and tools/make-wing.py
+const art = name => `${BASE}move/${name}.webp`;
+
 function frost(shelf, grow) {
-  const {x, w, top, floor, ice} = shelf, h = floor - top, id = `ice-${shelf.id}`;
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  const branch = (bx, by, len, angle) => { // a frost fern: a stem with short twigs on both sides
-    const c = Math.cos(angle), s = Math.sin(angle);
-    let d = `M${bx} ${by}l${c * len} ${s * len}`;
-    for (let t = .2; t < .95; t += .15) for (const side of [-1, 1]) {
-      const twig = len * .34 * (1.05 - t), a = angle + side * .95;
-      d += `M${bx + c * len * t} ${by + s * len * t}l${Math.cos(a) * twig} ${Math.sin(a) * twig}`;
-    }
-    return d;
-  };
-  let ferns = '', icicles = '';
-  for (let i = 0; i < 11; i++) {
-    const low = i % 2, bx = x + w * (i + rnd(.1, .9)) / 11;
-    ferns += `<path pathLength="1" style="--d:${rnd(.1, .8).toFixed(2)}s" d="${branch(bx, low ? floor : top, rnd(.45, .85) * h, (low ? -1 : 1) * Math.PI / 2 + rnd(-.6, .6))}"/>`;
-  }
-  for (let ix = x + 6; ix < x + w - 14;) {
-    const iw = rnd(8, 17), il = rnd(14, h * .42);
-    icicles += `<path style="--d:${rnd(.5, 1.1).toFixed(2)}s" d="M${ix} ${top - 2}h${iw}q${-iw * .3} ${il * .5} ${-iw / 2} ${il}q${-iw * .2} ${-il * .5} ${-iw / 2} ${-il}z"/>`;
-    ix += iw + rnd(0, 16);
-  }
-  ice.innerHTML = `<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="#eefaff" stop-opacity=".85"/><stop offset=".45" stop-color="#a9dcf5" stop-opacity=".42"/><stop offset="1" stop-color="#e2f5ff" stop-opacity=".8"/></linearGradient></defs>
-    <rect class="sheet" x="${x}" y="${top}" width="${w}" height="${h}" fill="url(#${id})"/><g class="ferns">${ferns}</g>
-    <path class="shine" d="M${x + w * .12} ${floor}l${h * .5} ${-h}h26l${-h * .5} ${h}zM${x + w * .22} ${floor}l${h * .5} ${-h}h9l${-h * .5} ${h}z"/>
-    <path class="snow" d="M${x} ${floor}v-7q${w * .08} -9 ${w * .17} -3t${w * .2} -2 ${w * .22} 1 ${w * .2} -1 ${w * .21} 0v12z"/><g class="icicles">${icicles}</g>`;
+  const {x, w, top, floor, ice} = shelf, h = floor - top, flip = (shelf.level + shelf.r) % 2; // neighbours get the picture turned round
+  const box = `x="${x}" y="${top}" width="${w}" height="${h}" preserveAspectRatio="none"`;
+  const breath = Array.from({length: 7}, (_, i) => `<ellipse class="mist" style="--d:${(i * .23).toFixed(2)}s" cx="${x + w * (i + .5) / 7}" cy="${floor - 6}" rx="${w / 7}" ry="${h * .2}"/>`).join('');
+  ice.innerHTML = `<defs><radialGradient id="ice-mist"><stop stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+    <g ${flip ? `transform="matrix(-1 0 0 1 ${2 * x + w} 0)"` : ''}><rect class="chill" ${box}/>${[1, 2, 3, 4, 5].map(k => `<image class="frost" style="--k:${k}" href="${art(`frost-${k}`)}" ${box}/>`).join('')}
+    <g class="hanging"><image href="${art('icicles')}" x="${x}" y="${top - 3}" width="${w}" height="${h * .82}" preserveAspectRatio="none"/></g></g>${grow ? breath : ''}`;
   ice.setAttribute('class', grow && !calm() ? 'ice growing' : 'ice');
 }
-function thaw({ice}) {
+function thaw(shelf) {
+  const {ice, x, w, floor} = shelf;
   if (calm()) return ice.replaceChildren();
-  const gone = [...ice.children].filter(e => e.tagName !== 'defs').map(e => e.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateY(26px)'}], {duration: 650, easing: 'ease-in', fill: 'forwards'}).finished);
-  Promise.all(gone).then(() => { if (!shelves.find(s => s.ice === ice)?.frozen) ice.replaceChildren(); }, () => {});
+  ice.querySelectorAll('.mist').forEach(e => e.remove());
+  for (let i = 0; i < 14; i++) ice.append(svg('ellipse', {class: 'drop', cx: x + Math.random() * w, cy: floor + 6, rx: 1.5, ry: 2.6, style: `--d:${(Math.random() * 1.1).toFixed(2)}s`}));
+  ice.setAttribute('class', 'ice melting');
+  setTimeout(() => { if (!shelf.frozen) ice.replaceChildren(); }, 1900);
 }
 
 /* ---------- the alarm of a full shelf ---------- */
-const PAGE = '<path d="M0 0Q34-50 118-58Q104-34 112-12Q88-16 84 8Q62 0 54 22Q34 12 0 34Z" fill="#fff8e6" stroke="#1d1f21" stroke-width="4" stroke-linejoin="round"/><path d="M20-14L52-34L56-12L26 4ZM62-38L96-46L92-26L66-16ZM16 10L44 0" fill="#ffd23f" stroke="#1d1f21" stroke-width="2.500" stroke-linejoin="round"/>';
 function alarm(shelf, why) {
   say(`Shelf full: ${called(shelf)}. ${why}`, true);
   const mine = ++alarmed;
@@ -283,10 +270,13 @@ function alarm(shelf, why) {
   shelf.glow.classList.add('on');
   box.querySelector('.alarm')?.remove();
   const sign = el('div', {className: 'alarm', ariaHidden: 'true'});
-  sign.innerHTML = `<div class="beams"></div><svg viewBox="-160 -150 320 300">
-    <path d="M0-138L146 118H-146Z" fill="#d3202a" stroke="#fff" stroke-width="12" stroke-linejoin="round"/><path d="M0-138L146 118H-146Z" fill="none" stroke="#1d1f21" stroke-width="3" stroke-linejoin="round"/>
-    <g transform="translate(34 14)"><g class="wing">${PAGE}</g></g><g transform="translate(-34 14) scale(-1 1)"><g class="wing">${PAGE}</g></g>
-    <image href="${BASE}face.webp" x="-49" y="-66" width="98" height="123"/><text y="104">SHELF FULL</text></svg>`;
+  const wing = `<g class="wing"><image href="${art('wing')}" x="-4" y="-86" width="236" height="177"/></g>`;
+  sign.innerHTML = `<div class="beams"></div><svg viewBox="-250 -150 500 300">
+    <defs><linearGradient id="sign-red" x2="0" y2="1"><stop stop-color="#f0444a"/><stop offset="1" stop-color="#a80f18"/></linearGradient></defs>
+    <path d="M0-138L146 118H-146Z" fill="url(#sign-red)" stroke="#f4f4f1" stroke-width="12" stroke-linejoin="round"/>
+    <g transform="translate(20 0)">${wing}</g><g transform="translate(-20 0) scale(-1 1)">${wing}</g>
+    <image href="${art('fur')}" x="-54" y="-52" width="108" height="131"/><image href="${BASE}face.webp" x="-47" y="-76" width="94" height="118"/>
+    <text y="106">SHELF FULL</text></svg>`;
   box.append(sign);
   setTimeout(() => { if (mine === alarmed) { sign.remove(); shelf.glow.classList.remove('on'); } }, 2800);
 }
