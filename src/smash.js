@@ -218,6 +218,7 @@ function draw() {
     }
     return slot;
   }))));
+  [...rows.children].forEach(shelf => shelf.style.setProperty('--n', shelf.children.length));
   heap.replaceChildren(...game.pile.map(b => {
     const [bg, ink] = colors(b), [r, d] = tilt.get(b.id);
     const e = el('button', {type: 'button', title: b.title, ariaLabel: b.title, className: b === held ? 'held' : '', onclick: () => hold(b)});
