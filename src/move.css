@@ -79,8 +79,8 @@ body:has(.step) #root .picks .pick,body:has(.step) .games button{position:relati
 @keyframes ice-fall{to{transform:translateY(46px);opacity:0}}
 @keyframes ice-drop{0%{opacity:1}80%{opacity:1}to{opacity:0;transform:translateY(80px)}}
 
-.alarm{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#5a000855;animation:alarm-in .2s,alarm-in .4s 2.4s reverse forwards}
-.alarm .beams{position:absolute;left:50%;top:50%;margin:-110vmax;width:220vmax;height:220vmax;background:conic-gradient(#ff1a28b0 0 24deg,transparent 48deg 156deg,#ff1a28b0 180deg 204deg,transparent 228deg 336deg,#ff1a28b0);animation:alarm-turn 1.6s linear infinite}
+.alarm{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#4a000633;animation:alarm-in .4s,alarm-in .4s 2.4s reverse forwards}
+.alarm .beams{position:absolute;left:50%;top:50%;margin:-110vmax;width:220vmax;height:220vmax;background:conic-gradient(#e0202c4d,#e0202c1f 26deg,transparent 58deg 122deg,#e0202c1f 154deg,#e0202c4d 180deg,#e0202c1f 206deg,transparent 238deg 302deg,#e0202c1f 334deg,#e0202c4d);animation:alarm-turn 7s linear infinite}
 .alarm svg{position:absolute;inset:0;margin:auto;width:min(98vw,100vh,760px);height:min(59vw,60vh,456px);transform-origin:50% 50%;overflow:visible;filter:drop-shadow(0 6px 18px #0008);animation:alarm-pop .4s cubic-bezier(.3,1.7,.5,1)}
 .alarm text{text-anchor:middle;font:700 23px var(--sans);fill:#fff}
 .alarm .wing image{opacity:0;animation:alarm-flap .72s calc(var(--i)*.09s - .72s) step-end infinite}

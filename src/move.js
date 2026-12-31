@@ -278,7 +278,7 @@ function alarm(shelf, why) {
   const wing = `<g class="wing">${BEATS.map((b, i) => `<image style="--i:${i}" href="${art(b)}" x="-13" y="-98" width="240" height="218"/>`).join('')}</g>`;
   sign.innerHTML = `<div class="beams"></div><svg viewBox="-250 -150 500 300">
     <defs><linearGradient id="sign-red" x2="0" y2="1"><stop stop-color="#f0444a"/><stop offset="1" stop-color="#a80f18"/></linearGradient></defs>
-    <path d="M0-138L146 118H-146Z" fill="url(#sign-red)" stroke="#f4f4f1" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M0-138L146 118H-146Z" fill="url(#sign-red)" stroke="url(#sign-red)" stroke-width="12" stroke-linejoin="round"/>
     <g transform="translate(20 0)">${wing}</g><g transform="translate(-20 0) scale(-1 1)">${wing}</g>
     <image href="${art('fur')}" x="-43" y="-28" width="86" height="104"/><image href="${BASE}face.webp" x="-47" y="-76" width="94" height="118"/>
     <text y="106">SHELF FULL</text></svg>`;
