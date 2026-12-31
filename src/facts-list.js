@@ -16,6 +16,11 @@ const HULK = ['Wikipedia', W + 'Hulk'], CORTO = ['Wikipedia', W + 'Corto_Maltese
 const HERE = ['Publishers Weekly, interview with Richard McGuire', 'https://publishersweekly.com/pw/by-topic/booknews/comics/article/65202-richard-mcguire-finds-the-past-and-future-in-here.html'];
 const VISION = ['Tor.com', 'https://tor.com/2012/03/12/moebius-the-visionarys-visionary'], VEND = ['Wikipedia', W + 'V_for_Vendetta'];
 const EISNER = ['Wikipedia', W + 'A_Contract_with_God'], CROW = ['Wikipedia', W + "James_O'Barr"], FRITZ = ['Wikipedia', W + 'Fritz_the_Cat'];
+const KNIGHT = ['Wikipedia', W + 'Batman:_Knightfall'], STAR = ['Wikipedia', W + 'All-Star_Superman'], HOLE = ['Wikipedia', W + 'Black_Hole_(comics)'], GHOST = ['Wikipedia', W + 'Ghost_in_the_Shell_(manga)'];
+const JIRO = ['Wikipedia', W + 'Jiro_Taniguchi'], CORBEN = ['Wikipedia', W + 'Richard_Corben'], GRAVETT = ['Paul Gravett', 'https://paulgravett.com/articles/article/richard_corben'], FOUR = ['Wikipedia', W + 'Fantastic_Four'];
+const WEIMAR = ['The New York Review of Books', 'https://www.nybooks.com/articles/2019/03/07/jason-lutes-berlin-before-storm/'], BILAL = ['Wikipedia', W + 'Enki_Bilal'], CITY = ['Wikipedia', W + 'The_City_(wordless_novel)'], DARK = ['Wikipedia', W + 'Id%C3%A9es_noires'];
+const CRUSE = ['Publishers Weekly', 'https://www.publishersweekly.com/pw/by-topic/industry-news/Obituary/article/81879-obituary-howard-cruse-pioneering-queer-cartoonist-dies-at-75.html'], PROM = ['PopMatters', 'https://www.popmatters.com/promethea-32-2496003666.html'];
+const NOIR = ['Publishers Weekly, interview with Brubaker and Phillips', 'https://www.publishersweekly.com/pw/by-topic/authors/interviews/article/86144-meet-the-good-guys-close-up-on-ed-brubaker-and-sean-phillips.html'];
 
 export const FACTS = [
   ['26079491', 'The series was first sold simply as "Batman: The Dark Knight". "The Dark Knight Returns" was only the name of issue one.', ...DKR],
@@ -255,4 +260,124 @@ export const FACTS = [
   ['29100739', 'Watterson would not allow toys or T-shirts, because he thought that they would cheapen the strip.', 'ABC7', 'https://abc7news.com/entertainment/calvin-and-hobbes-turns-30-heres-what-you-didnt-know-about-the-iconic-comic-strip/1088533/'],
   ['29100739', 'A syndicate wanted Watterson to add a toy called Robotman to his strip. He refused.', 'CBC', 'https://amp.cbc.ca/books/60-facts-about-calvin-and-hobbes-creator-bill-watterson-1.4734489'],
   ['29100739', 'It ran for only ten years, from November 1985 to the last day of 1995.', 'Wikipedia', W + 'Calvin_and_Hobbes'],
+
+  ['41397423', 'It began when the editor Archie Goodwin stopped Jeph Loeb and Tim Sale at the San Diego convention and asked for more Batman.', 'Wikiwand', 'https://wikiwand.com/en/Batman:_The_Long_Halloween'],
+  ['41397423', 'Besides old crime novels, its main model is "The Godfather", both the novel and the films.', 'EBSCO', 'https://www.ebsco.com/research-starters/literature-and-writing/batman-long-halloween'],
+  ['41397423', 'It was already the fourth Batman story for Halloween by Loeb and Sale.', 'CBR', 'https://www.cbr.com/batman-long-halloween-debut-holiday-killer/'],
+  ['39104182', 'Loeb and Sale made their first Batman comic for Halloween in 1993. It became a yearly habit.', 'CBR', 'https://www.cbr.com/batman-long-halloween-debut-holiday-killer/'],
+  ['17910622', 'This sequel has fourteen issues, one more than The Long Halloween.', 'DC', 'https://www.dc.com/blog/2025-10-06/what-you-need-to-know-about-the-long-halloween-saga'],
+  ['17910622', 'After Tim Sale\'s death Loeb finished the saga with other artists, as a farewell: not without Tim, but for Tim.', 'GamesRadar', 'https://gamesradar.com/comics/dc-comics/jeph-loeb-batman-the-long-halloween-the-last-halloween-tribute-to-tim-sale'],
+  ['43447065', 'Before comics Jeph Loeb was a screenwriter. His first comic, in 1991, was already drawn by Tim Sale.', 'DC', 'https://www.dc.com/blog/2025-10-06/what-you-need-to-know-about-the-long-halloween-saga'],
+
+  ['12623655', 'Bane comes from one question: why not an evil Doc Savage, the strong and brilliant hero of the old pulp magazines?', 'WWE Magazine, interview with Graham Nolan', 'https://www.wwe.com/inside/magazine/the-brains-behind-bane-the-dark-knights-greatest-villain'],
+  ['12623655', 'The writers of all the Batman magazines planned this saga together, over one long weekend.', ...KNIGHT],
+  ['12623655', 'The makers of the animated Batman series were not impressed by Bane at first, and did not want him.', 'SlashFilm', 'https://www.slashfilm.com/2060864/why-batman-the-animated-series-creators-not-want-use-bane'],
+  ['13227265', 'Chuck Dixon wrote about 500 stories with Batman and the people around him, in eleven years.', 'NBC Miami', 'https://www.nbcmiami.com/news/national-international/who-is-batmans-dark-knight-rises-enemy-bane-we-ask-the-guy-who-created-him/1881040/?amp=1'],
+  ['13532246', 'Dixon calls Bane the crowning achievement of all his work.', 'NBC Miami', 'https://www.nbcmiami.com/news/national-international/who-is-batmans-dark-knight-rises-enemy-bane-we-ask-the-guy-who-created-him/1881040/?amp=1'],
+  ['12369278', 'Venom, the drug that later makes Bane so strong, was introduced in this story.', 'Key Collector Comics', 'https://www.keycollectorcomics.com/character/bane,7330/'],
+
+  ['16065923', 'It didn\'t begin as a comic. Frank Miller wrote it as an outline for a television pilot.', 'ComicBookMovie', 'https://comicbookmovie.com/tv/marvel/daredevil/frank-millers-daredevil-the-man-without-fear-was-originally-planned-as-a-tv-pilot-in-the-early-90s-a226654'],
+  ['16065923', 'This version of Daredevil\'s beginnings was a main source for the first season of the Netflix series.', 'ComicBookMovie', 'https://comicbookmovie.com/tv/marvel/daredevil/frank-millers-daredevil-the-man-without-fear-was-originally-planned-as-a-tv-pilot-in-the-early-90s-a226654'],
+  ['16065948', 'It came out in 1986 in the ordinary Daredevil magazine, in issues 226 to 233.', 'SlashFilm', 'https://www.slashfilm.com/2339895/frank-miller-writer-greatest-daredevil-story-born-again/?zsource=aol'],
+  ['16065948', 'The television series of 2025 took its title from this book.', 'Marvel', 'https://www.marvel.com/articles/tv-shows/daredevil-born-again-things-to-know'],
+  ['16065938', 'Elektra, Stick and the ninjas of The Hand are all Frank Miller\'s inventions.', 'Inverse', 'https://www.inverse.com/entertainment/daredevil-born-again-frank-miller'],
+
+  ['36442854', 'Grant Morrison was stuck for ideas outside the San Diego convention, when a man dressed as Superman turned up. That meeting shaped the whole book.', ...STAR],
+  ['36442854', 'That man in the costume sat there so relaxed that he gave Morrison the pose for the first cover.', 'Bleeding Cool', 'https://www.bleedingcool.com/2014/12/29/deconstructing-morrison-part-3-star-superman'],
+  ['36442854', 'Frank Quitely is not his real name. The artist is called Vincent Deighan.', 'EBSCO', 'https://www.ebsco.com/research-starters/literature-and-writing/all-star-superman'],
+  ['36442854', 'Quitely draws Clark Kent with sunken shoulders and a bent back, so that you believe that nobody recognises him.', 'Wikipedia', W + 'All-Star_Superman'],
+  ['36442854', 'The Superman film of 2025 takes inspiration from this comic.', ...STAR],
+
+  ['2568939', 'Charles Burns worked on it for ten years. It was his first long book.', 'Time', 'https://content.time.com/time/arts/article/0,8599,1121476,00.html'],
+  ['2568939', 'Burns won the Harvey Award for the best inking seven times with this one comic.', ...HOLE],
+  ['2568939', 'David Fincher was once announced as the director of a film version.', ...HOLE],
+  ['2568939', 'Burns grew up in Seattle in the seventies, the same place and time as his characters.', 'Penguin Random House', 'https://www.penguinrandomhouse.com/books/21542/black-hole-by-charles-burns/9780375714726/'],
+  ['48637617', 'As a child Burns moved so often that he always relied on drawing to defend himself.', 'Vice, interview with Charles Burns', 'https://www.vice.com/it/article/intervista-a-charles-burns/'],
+
+  ['53133568', 'The title is a bow to a philosophical book by Arthur Koestler, "The Ghost in the Machine".', ...GHOST],
+  ['53133568', 'The publisher wanted a flashier name. So Shirow asked for "Ghost in the Shell" on the cover at least in small print.', 'Wikiwand', 'https://www.wikiwand.com/en/articles/Ghost_in_the_Shell_(manga)'],
+  ['53133568', 'Masamune Shirow is a pen name. It comes from a legendary swordsmith of old Japan.', 'Lambiek Comiclopedia', 'https://www.lambiek.net/artists/s/shirow_masamune.htm'],
+  ['53133568', 'The makers of "The Matrix" showed the animated film to their producer and said that they wanted to do that for real.', 'Wikipedia', W + 'Ghost_in_the_Shell'],
+  ['53133568', 'Shirow studied art in Osaka, with oil painting as his main subject.', 'Lambiek Comiclopedia', 'https://www.lambiek.net/artists/s/shirow_masamune.htm'],
+
+  ['63573497', 'Taniguchi walked in the mountains of Nepal to prepare for this book.', ...JIRO],
+  ['63573497', 'Behind the story is a real mystery: George Mallory, who disappeared on Everest.', 'The Comics Journal', 'https://www.tcj.com/jiro-taniguchi-1947-2017/'],
+  ['63573698', 'An animated film made from this story was shown at the festival in Cannes.', 'Wikiwand', 'https://wikiwand.com/en/articles/Jiro_Taniguchi'],
+  ['123181156', 'After years of violent action stories Taniguchi wanted something gentle: a man who just goes for a walk.', 'Pixartprinting', 'https://pixartprinting.co.uk/blog/jiro-taniguchi-comics'],
+  ['123181156', 'With this quiet book Europe discovered Taniguchi. He himself had been reading European comics since the seventies.', 'Pixartprinting', 'https://pixartprinting.co.uk/blog/jiro-taniguchi-comics'],
+  ['17340791', 'This Japanese story became a film in Belgium, in 2010.', ...JIRO],
+  ['214444012', 'France made Taniguchi a knight of its Order of Arts and Letters in 2011.', 'Barnes & Noble', 'https://www.barnesandnoble.com/blog/passing-master-manga-ka-jiro-taniguchi'],
+  ['123181088', 'Taniguchi and Moebius made a comic together, called "Icaro".', ...JIRO],
+
+  ['123198828', 'The idea came from an advertisement for a book of photographs, "Bertolt Brecht\'s Berlin".', ...WEIMAR],
+  ['123198828', 'Jason Lutes expected to need fourteen years. It took him about twenty-two.', 'Paste', 'https://www.pastemagazine.com/comics/jason-lutes/jason-lutes-on-his-monumental-accidentally-prescie'],
+  ['123198828', 'When Lutes began, he spoke no German and knew Berlin mostly from the film "Cabaret".', ...WEIMAR],
+  ['123198828', 'Lutes saw Berlin for the first time only after he had drawn 200 pages of it.', 'The Berliner', 'https://www.the-berliner.com/berlin/berlin-jason-lutes-interview/'],
+  ['123198828', 'He decided at once that the book would have 600 pages. The finished one has 580.', 'The Austin Chronicle', 'https://www.austinchronicle.com/arts/jason-lutes-berlin-12099537/'],
+
+  ['8325325', 'Howard Cruse planned two years for it and needed four. The advance was gone after two.', ...CRUSE],
+  ['8325325', 'To pay for the work Cruse sold pages of the book before he had drawn them.', 'Wikipedia', W + 'Stuck_Rubber_Baby'],
+  ['8325325', 'It is a novel, but it grew out of Cruse\'s own youth in Birmingham, Alabama, in the sixties.', 'Project MUSE', 'https://muse.jhu.edu/book/109569'],
+  ['8325325', 'It sold modestly, but won both the Eisner and the Harvey Award.', ...CRUSE],
+
+  ['199087004', 'Den first appeared in a short film. "Neverwhere" was made in 1968, before the comic.', ...CORBEN],
+  ['199087004', 'Corben could not pay for colour separations, so he built the colours by hand, on four transparent sheets for every page.', ...GRAVETT],
+  ['199087004', 'He needed about five years for the 98 pages of the first book.', ...GRAVETT],
+  ['245135755', 'In the animated film "Heavy Metal" Den speaks with the voice of the comedian John Candy.', ...CORBEN],
+  ['247038939', 'Corben also painted the cover of Meat Loaf\'s album "Bat Out of Hell", which sold more than 43 million copies.', 'The Comics Journal', 'https://www.tcj.com/tag/richard-corben/'],
+  ['247038939', 'The bat on that Meat Loaf cover comes from a panel in Den. Corben had only a week for the painting.', 'Syfy', 'https://www.syfy.com/syfywire/richard-corben-heavy-metal-artist-dies-at-80'],
+  ['25809714', 'Corben received the Grand Prix in Angoulême, the highest honour in European comics, in 2018.', ...CORBEN],
+
+  ['35182028', 'It exists because of the competition. DC\'s Justice League was selling well, so the publisher ordered a team of heroes.', ...FOUR],
+  ['35182028', 'Stan Lee and Jack Kirby later told its beginnings differently. Each of them said that the idea was his.', ...FOUR],
+  ['40094187', 'Jack Kirby had already drawn another Thor in the fifties, for DC.', 'The Saturday Evening Post', 'https://www.saturdayeveningpost.com/2022/07/1962-the-year-marvel-changed-superheroics-forever/'],
+  ['15778367', 'Captain America was not one of the first Avengers. He joined in issue four.', 'Marvel', 'https://marvel.com/articles/comics/stan-lee-silver-age-history-of-marvel-comics'],
+  ['24650604', 'Captain America is much older than the Avengers: Jack Kirby and Joe Simon created him in 1941.', 'Marvel', 'https://marvel.com/articles/comics/the-history-of-kirby-1961-1962'],
+
+  ['54440052', 'Barry Windsor-Smith was offered somebody else\'s script of eight pages. He didn\'t want it, but he liked the idea of eight-page chapters.', 'Wikipedia', W + 'Weapon_X_(story_arc)'],
+  ['54440052', 'Windsor-Smith wrote, drew and coloured all thirteen chapters himself.', 'Disney Latino', 'https://www.disneylatino.com/novedades/tbt-de-marvel-marvel-comics-presents-72-y-el-origen-de-wolverine'],
+  ['54440052', 'Some of the chapters were not made in the order in which you read them.', 'Literary Hub', 'https://lithub.com/how-wolverine-weapon-x-reinvented-the-classic-marvel-tale/'],
+  ['54440052', 'In the film "X-Men: Apocalypse" Hugh Jackman wears a helmet based on these drawings.', 'Wikiwand', 'https://www.wikiwand.com/en/articles/Weapon_X_(story_arc)'],
+
+  ['28244519', 'Ed Brubaker had the idea for Criminal very early in his career, long before he could make it.', 'SKTCHD', 'https://sktchd.com/longform/this-noir-life-a-retrospective-of-the-brubakerphillips-partnership/'],
+  ['28244839', 'How do Brubaker and Phillips work? One writes the words, the other draws the pictures, and they leave each other alone.', ...NOIR],
+  ['73556559', 'The colours are by Jacob Phillips, the son of the artist Sean Phillips.', ...NOIR],
+  ['57911468', 'Sean Phillips has been drawing comics for money since he was fifteen.', 'Barnes & Noble', 'https://valsec.barnesandnoble.com/w/criminal-volume-5-ed-brubaker/1120075434'],
+  ['247092616', 'Sean Phillips\'s father doesn\'t read comics, except the ones by his son.', ...NOIR],
+  ['86516178', 'Besides crime stories, Ed Brubaker is one of the creators of Marvel\'s Winter Soldier.', 'Wikipedia', W + 'Ed_Brubaker'],
+
+  ['50915311', 'The Metabaron was only a side character in The Incal. Here his whole family gets its history.', 'TV Tropes', 'https://www.tvtropes.org/pmwiki/pmwiki.php/ComicBook/TheMetabarons'],
+  ['50916467', 'Many ideas in it are left over from "Dune", the film that Jodorowsky never got to make.', 'TV Tropes', 'https://www.tvtropes.org/pmwiki/pmwiki.php/ComicBook/TheMetabarons'],
+  ['104161539', 'Juan Giménez published his first stories at sixteen, in the Argentine magazines Misterix and Hora Cero.', 'Wikipedia', W + 'Juan_Gim%C3%A9nez'],
+
+  ['222254129', 'Enki Bilal invented chess boxing for the third part. It is now a real sport.', 'ArtMajeur', 'https://www.artmajeur.com/en/magazine/8-artist-portraits/enki-bilal-a-master-of-dystopian-visions-and-visual-storytelling/336394'],
+  ['222254129', 'Enki Bilal was born in Belgrade. His father had been Tito\'s tailor.', ...BILAL],
+  ['222254129', 'The French magazine Lire chose the third part as its book of the year.', 'ArtMajeur', 'https://www.artmajeur.com/en/magazine/8-artist-portraits/enki-bilal-a-master-of-dystopian-visions-and-visual-storytelling/336394'],
+  ['222254129', 'Bilal needed more than ten years for the three parts, and then filmed the story himself, as "Immortel".', ...BILAL],
+
+  ['481124', 'It tells of a big city in one hundred woodcuts, without a single word.', ...CITY],
+  ['481124', 'It came before the famous films about cities, "Berlin: Symphony of a Metropolis" and "Man with a Movie Camera".', ...CITY],
+  ['481124', 'Masereel opposed the First World War and worked as a translator for the Red Cross in Geneva.', 'Cambridge University Press', 'https://www.cambridge.org/core/books/companion-to-the-literature-of-german-expressionism/cutting-edge-of-german-expressionism-the-woodcut-novel-of-frans-masereel-and-its-influences/354D9F9E97513BBCDC14239ECBF30302'],
+  ['481124', 'The original prints are small, about 13 by 8 centimetres.', ...CITY],
+
+  ['63347877', 'Every single panel is a painting in oil. Almost nobody else makes comics that way.', 'Wikipedia', W + 'El_Mercenario'],
+  ['63347877', 'Vicente Segrelles was already forty when his first Mercenary came out.', 'Lambiek Comiclopedia', 'https://www.lambiek.net/artists/s/segrelles_v.htm'],
+  ['235733249', 'Painting runs in the family: Segrelles\'s uncle José was a well-known illustrator, and his father loved painting and inventing.', 'Heavy Metal', 'https://www.heavymetal.com/post/vicente-segrelles-and-el-mercenario-visual-mastery-in-spanish-comics-2'],
+
+  ['40901157', 'The first "Dark Thoughts" came out in 1977 in a supplement to Spirou, a magazine for children.', ...DARK],
+  ['40901157', 'When the supplement was stopped, Gotlib invited Franquin to go on in his own magazine, Fluide Glacial.', ...DARK],
+  ['40901157', 'The same hand drew the cheerful Gaston, Spirou and the Marsupilami.', 'Wikipedia', W + 'Andr%C3%A9_Franquin'],
+
+  ['1402064', 'Zograf sent this diary to the world by e-mail, while the bombs were falling on his town, Pančevo.', 'Top Shelf', 'https://topshelfcomix.com/catalog/regards-from-serbia/210'],
+  ['1402064', 'The two introductions are by Chris Ware and by Terry Jones of Monty Python.', 'Comic Book Bin', 'https://www.comicbookbin.com/regardsfromserbia2007.html'],
+  ['1402064', 'Aleksandar Zograf is a pen name. The author is called Saša Rakezić.', 'University of Trieste', 'https://www.openstarts.units.it/server/api/core/bitstreams/23cb9a6f-bff4-4c39-a436-0aa071b6266b/content'],
+
+  ['63837970', 'The pages of the last issue can be taken apart and put together as one big poster, with two hidden portraits of Promethea.', ...PROM],
+  ['63837970', 'It has 32 issues, as many as there are spheres and paths in the Kabbalah.', ...PROM],
+  ['63837960', 'Issue 10 of the series won the Eisner Award for the best single issue, in 2001.', 'Strange Horizons', 'https://strangehorizons.com/wordpress/non-fiction/reviews/arts-fiercest-spark-burns-in-alan-moores-promethea/'],
+  ['63837950', 'Alan Moore had broken with DC, yet agreed to go on with his new line of comics there, Promethea among them.', 'Salem Press', 'https://online.salempress.com/10.3331/CSGNHS_1103'],
+  ['49514348', 'It is a joke on police series from television: in this town everybody has superpowers, the police too.', 'TV Tropes', 'https://tvtropes.org/pmwiki/pmwiki.php/Creator/AlanMoore'],
+  ['49514438', 'The series stopped after twelve issues, but Moore came back to its world twice.', 'The A.V. Club', 'https://www.avclub.com/primer-alan-moore-1798214170'],
+  ['208280839', 'Alan Moore learned his trade on short stories like these, for the magazine 2000 AD.', 'Comic Vine', 'https://comicvine.gamespot.com/alan-moore/4040-40382/'],
+  ['13410589', 'It ran in the weekly magazine 2000 AD from 1984 to 1986, drawn by Ian Gibson.', 'Encyclopedia of Science Fiction', 'https://sf-encyclopedia.com/entry/moore_alan'],
 ];

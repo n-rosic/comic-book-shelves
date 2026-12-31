@@ -1,5 +1,6 @@
 /* Interesting facts about the comics */
 .facts{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;border:0;padding:0;overflow:auto;background:#f9f8f5;color:#1d1f21;box-shadow:0 12px 40px #0006}
+.facts:focus{outline:none}
 .facts::backdrop{background:#0009}
 .facts .sheet{padding:8px 20px 16px}
 .facts header{display:flex;align-items:center;gap:18px;margin-right:-12px}
@@ -10,7 +11,6 @@
 .facts .about img{width:76px;flex:none;align-self:flex-start}
 .facts h2{margin:0 0 6px;font-size:17px;line-height:1.25}
 .facts .about p{margin:0 0 4px}
-.facts a{color:inherit;display:inline-block;padding:4px 0}
 .facts button{min-height:44px;color:inherit}
 .facts .main{background:#1d1f21;color:#fff;font-weight:700}
 .facts .main:hover{background:#3a3d40}

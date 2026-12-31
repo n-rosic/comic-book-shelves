@@ -18,7 +18,7 @@ const el = (tag, props = {}, ...kids) => {
 
 const opener = el('button', {type: 'button', className: 'pick facts-open', title: 'Interesting facts about the comics'});
 opener.innerHTML = `<img src="${import.meta.env.BASE_URL}facts-icon.webp" alt=""><span>facts</span>`;
-const box = el('dialog', {className: 'facts', ariaLabel: 'Interesting facts about the comics'});
+const box = el('dialog', {className: 'facts', ariaLabel: 'Interesting facts about the comics', tabIndex: -1});
 document.body.append(box);
 (function stand() { // between "Ask AI" and the coin, as soon as the page has drawn them
   const picks = document.querySelector('.picks');
@@ -59,24 +59,23 @@ function draw() {
   return {fact: last, nth: here.filter(fact => seen.includes(key(fact))).length, all: here.length};
 }
 
-function show() {
-  const {fact: [id, text, source, link], nth, all} = draw(), {book, shelf, place} = find(id);
+function show(e) {
+  const {fact: [id, text], nth, all} = draw(), {book, shelf, place} = find(id);
   const next = el('button', {type: 'button', className: 'main', textContent: 'another one', onclick: show});
   box.replaceChildren(el('div', {className: 'sheet'},
     el('header', {}, el('p', {textContent: 'did you know?'}), el('p', {textContent: `${nth} of ${all}`}),
       el('button', {type: 'button', textContent: '✕', ariaLabel: 'Close the facts', onclick: () => box.close()})),
     el('blockquote', {textContent: text, role: 'status'}),
     el('div', {className: 'about'}, book.cover ? el('img', {src: coverOf(book), alt: ''}) : '',
-      el('div', {}, el('h2', {textContent: book.title}), el('p', {textContent: place}),
-        el('p', {}, 'source: ', el('a', {href: link, target: '_blank', rel: 'noopener', textContent: source})))),
+      el('div', {}, el('h2', {textContent: book.title}), el('p', {textContent: place}))),
     el('footer', {}, next, el('button', {type: 'button', textContent: 'show the shelf', onclick: () => {
       box.close();
       const bay = document.getElementById(shelf);
       if (bay && !bay.classList.contains('active')) bay.dispatchEvent(new MouseEvent('click', {bubbles: true}));
     }}))));
-  next.focus({preventScroll: true});
+  (e.detail ? box : next).focus({preventScroll: true}); // the frame of a focused button is only for the keyboard
 }
-opener.onclick = () => { box.showModal(); show(); };
+opener.onclick = e => { box.showModal(); show(e); };
 box.addEventListener('click', e => { if (e.target === box) box.close(); });
 box.addEventListener('keydown', e => e.stopPropagation()); // the shelves behind listen to the arrows and Escape
 box.addEventListener('close', () => box.replaceChildren());
