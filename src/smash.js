@@ -174,7 +174,7 @@ function play() {
   game.heap = el('div', {className: 'pile'});
   box.replaceChildren(bar(notes, again, next), el('div', {className: 'play'}, el('div', {className: 'table'}, game.rows, game.say, game.heap), list));
   notes.setAttribute('aria-pressed', game.notes);
-  say('Pick a comic, then its place on the shelf. L opens the list.');
+  say('Pick a comic, then its place on the shelf.');
   box.classList.remove('saved');
   draw();
 }
