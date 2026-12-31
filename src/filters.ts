@@ -4,15 +4,15 @@ import { peopleOf } from './people'
 import { infoOf, type Comic } from './pick'
 import { originalPublishers } from './publishers'
 
-/** The lists in the left menu. FilterMenu puts the rating and pages sliders between them. */
+/** The lists in the left menu. FilterMenu adds the pages and rating sliders after them. */
 export const CATEGORIES = [
   { id: 'authors', name: 'Authors' },
   { id: 'illustrators', name: 'Illustrators' },
   { id: 'original', name: 'Original publisher' },
   { id: 'publisher', name: 'Publisher' },
   { id: 'edition', name: 'Edition' },
-  { id: 'language', name: 'Language' },
   { id: 'year', name: 'Year' },
+  { id: 'language', name: 'Language' },
   { id: 'cover', name: 'Hardcover / softcover' },
 ] as const
 
