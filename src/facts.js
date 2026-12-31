@@ -17,7 +17,7 @@ const el = (tag, props = {}, ...kids) => {
 };
 
 const opener = el('button', {type: 'button', className: 'pick facts-open', title: 'Interesting facts about the comics'});
-opener.innerHTML = '<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3a11 11 0 0 0-6 20q2 1.500 2 4h8q0-2.500 2-4a11 11 0 0 0-6-20z" fill="#e3b32f" stroke="#1d1f21" stroke-width="2.500" stroke-linejoin="round"/><path d="M14 31h8M16 34.500h4" stroke="#1d1f21" stroke-width="2.500"/><path d="M14.500 15l3.500 3 3.500-3M18 18v8" fill="none" stroke="#1d1f21" stroke-width="2"/></svg><span>facts</span>';
+opener.innerHTML = `<img src="${import.meta.env.BASE_URL}facts-icon.webp" alt=""><span>facts</span>`;
 const box = el('dialog', {className: 'facts', ariaLabel: 'Interesting facts about the comics'});
 document.body.append(box);
 (function stand() { // between "Ask AI" and the coin, as soon as the page has drawn them

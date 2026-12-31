@@ -15,15 +15,15 @@
 .facts .main{background:#1d1f21;color:#fff;font-weight:700}
 .facts .main:hover{background:#3a3d40}
 .facts footer{display:flex;gap:6px;margin-top:14px}
-#root .facts-open svg{position:static;flex:none;width:60px;height:60px;padding:11px;border-radius:50%;background:#f6f2ea;box-shadow:inset 0 0 0 2px #1d1f21}
 /* seven buttons in the corners: four on the left, three on the right */
 @media (width<=900px){
   #root .picks .pick,.games button{width:clamp(40px,13.1vw,68px)}
-  #root .facts-open svg{width:46px;height:46px;padding:8px}
 }
-@media (width<=350px){#root .picks .pick :is(img,.coin-icon,svg),.games :is(svg,button img){width:40px;height:40px}}
-@media (width<=900px) and (orientation:portrait){
-  body:has(.step) #root .picks{width:57%;padding-inline:4px 0}
-  body:has(.step) .games{width:43%;padding-inline:0 4px}
+@media (width<=350px){#root .picks .pick :is(img,.coin-icon),.games :is(svg,button img){width:40px;height:40px}}
+@media (width<=900px) and (orientation:portrait){ /* seven equal places across the screen, so the two groups read as one row */
+  body{--place:calc((100vw - 8px)/7)}
+  #root .picks .pick,.games button{flex:none;width:var(--place);padding-inline:0;margin-inline:0}
+  body #root .picks,body:has(.step) #root .picks{left:0;right:auto;box-sizing:border-box;width:calc(var(--place)*4 + 4px);padding-inline:4px 0;gap:0;justify-content:flex-start}
+  body:has(#root) .games,body:has(.step) .games{right:0;left:auto;box-sizing:border-box;width:calc(var(--place)*3 + 4px);padding-inline:0 4px;gap:0;justify-content:flex-start}
 }
 @media (width<=900px) and (orientation:landscape){#root .picks .pick,.games button{width:54px}}
