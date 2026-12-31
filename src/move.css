@@ -6,15 +6,13 @@
 .games svg{position:static;flex:none;width:60px;height:60px;padding:11px;border-radius:50%;background:#f6f2ea;box-shadow:inset 0 0 0 2px #1d1f21}
 body:has(.card:not(.first)) .games{display:none}
 @media (width<=900px){body:has(aside.notes) .games{display:none}}
-/* where there is less room, the names stand under the pictures */
-@media (width<=1480px){
-  #root .picks{gap:2px}.games{gap:2px}
-  #root .picks .pick,.games button{flex-direction:column;justify-content:flex-start;gap:3px;width:68px;padding:0;font-size:12px}
-  #root .picks .pick span:last-child,.games span{max-width:none;white-space:normal;text-align:center;line-height:1.1;min-height:2.2em}
-}
+/* the names stand under the pictures, in the same size on every screen */
+#root .picks{gap:2px}.games{gap:2px}
+#root .picks .pick,.games button{flex-direction:column;justify-content:flex-start;gap:3px;width:68px;padding:0;font-size:12px}
+#root .picks .pick span:last-child,.games span{max-width:none;white-space:normal;text-align:center;line-height:1.1;min-height:2.2em}
 @media (width<=900px){
   #root .picks{left:6px;bottom:64px}.games{right:6px;bottom:64px}
-  #root .picks .pick,.games button{width:clamp(50px,15.6vw,68px);font-size:11px}
+  #root .picks .pick,.games button{width:clamp(50px,15.6vw,68px)}
   #root .picks .pick :is(img,.coin-icon),.games :is(svg,button img){width:46px;height:46px}.games svg{padding:8px}
 }
 /* at a zoomed-in shelf of an upright phone all six stand in one strip, three from each side */
