@@ -261,12 +261,10 @@ export function FilterMenu({ filters, found, on, open, onToggle, onChange, onSho
               <Results found={found} rated={isRatingRange(filters.rating)} onOpen={openComic} />
             </Section>
           </div>
-          {/* the comic as it was first made */}
           <div className="group">
+            {/* the comic as it was first made */}
             {lists('authors', 'illustrators', 'original')}
-          </div>
-          {/* the edition on the shelf */}
-          <div className="group">
+            {/* the edition on the shelf */}
             {lists('publisher', 'edition', 'year', 'language', 'cover')}
             <Section name="Pages" note={(section === 'pages' || isPageRange(filters.pages)) && within(filters.pages, PAGES, pages).join(' to ')} {...sectionProps('pages')}>
               <div ref={showWhole}>
@@ -279,8 +277,6 @@ export function FilterMenu({ filters, found, on, open, onToggle, onChange, onSho
                 />
               </div>
             </Section>
-          </div>
-          <div className="group">
             <Section
               name="Rating"
               note={(section === 'rating' || isRatingRange(filters.rating)) && within(filters.rating, RATINGS, ratings).map((r) => r.toFixed(1)).join(' to ')}
