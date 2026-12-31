@@ -27,16 +27,24 @@ const box = el('dialog', {className: 'smash', ariaLabel: 'Put the comics back'})
 document.body.append(opener, box);
 
 let run = 0;      // raised to cancel an animation that is still going
+const FALLEN = 'comic-shelves-smashed';
+let done = []; // the shelves that were already smashed, the last one at the end
+try { done = JSON.parse(localStorage.getItem(FALLEN)) ?? []; } catch { /* starts empty */ }
 let game = null;  // {rack, level, order, slots, held, notes, start}
 
 const shelves = () => racks.flatMap((_, r) => Array.from({length: 8}, (_, l) => ({r, l, n: books(r, l).length}))).filter(s => s.n >= 4);
 function chosen() {
   const id = document.querySelector('.bay.active')?.id;
-  return shelves().find(({r, l}) => `${racks[r].id}-${l}` === id) ?? shelves()[0]; // no shelf zoomed in: the top left one
+  return shelves().find(({r, l}) => `${racks[r].id}-${l}` === id) ?? other(); // no shelf zoomed in: another one each time
 }
-function other() {
-  const all = shelves().filter(s => !game || s.r !== game.rack || s.l !== game.level);
-  return all[Math.floor(Math.random() * all.length)];
+function other() { // every shelf once, in a random order, before any comes back
+  const key = s => `${s.r}-${s.l}`, all = shelves();
+  let left = all.filter(s => !done.includes(key(s)));
+  if (!left.length) {
+    done = done.slice(-1);
+    left = all.filter(s => !done.includes(key(s)));
+  }
+  return left[Math.floor(Math.random() * left.length)];
 }
 
 opener.onclick = () => { const s = chosen(); if (s) { box.showModal(); smash(s.r, s.l); } };
@@ -85,6 +93,8 @@ function copyRack(rack) {
 
 function smash(rack, level) {
   const mine = ++run, {x0, x1} = racks[rack];
+  done = [...done.filter(k => k !== `${rack}-${level}`), `${rack}-${level}`];
+  try { localStorage.setItem(FALLEN, JSON.stringify(done)); } catch { /* it lasts until the page closes */ }
   game = {rack, level, notes: false, order: books(rack, level).map(p => p.book),
     rest: racks[rack].boards.map((_, l) => l).filter(l => l !== level && books(rack, l).length > 1)};
   const {room, rear, front, found} = copyRack(rack);
