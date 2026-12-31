@@ -56,7 +56,7 @@ function bar(...buttons) {
 const NS = 'http://www.w3.org/2000/svg';
 const FEET = 2085, FPS = 9; // stop motion: nine still pictures a second
 // person.webp is a paper cut-out of a photo; its pose never changes, it is only moved and tilted.
-// Scale: the 2.5 m rack is 1508 units, so 1.85 m from soles to cap is 1116; the picture adds its paper edge.
+// Scale: the 2.5 m rack is 1508 units, so 1.85 m from soles to cap is 1116; the picture adds an empty edge of 8 units, where its white paper outline was.
 const DOLL = {w: 515, h: 1131, foot: 304, handX: -301, handY: -972}; // foot: from its left edge; hand: from the feet
 let art = new Map(); // comic id -> its drawing on the page and that drawing's box
 const num = (e, k) => +e.getAttribute(k);
@@ -95,7 +95,7 @@ function smash(rack, level) {
   const holder = el('div', {className: 'stage'});
   holder.innerHTML = `<svg viewBox="${x0 - 330} 520 ${x1 - x0 + 860} 1790" role="img" aria-label="Stop motion: a paper cut-out of a man in a cap pushes the rack over until every comic falls out">
    <g class="room"></g><image href="${BASE}room/shadow-floor.webp" x="${x0 - 30}" y="2040" width="${x1 - x0 + 60}" height="80" preserveAspectRatio="none"/>
-   <g class="all"><g class="rack"><g class="back"></g><g class="in"></g><g class="front"></g></g><g class="man"><ellipse cx="0" cy="-6" rx="215" ry="16" fill="#2b1708" opacity=".35"/><image class="doll" href="${BASE}person.webp" x="${-DOLL.foot}" y="${-DOLL.h}" width="${DOLL.w}" height="${DOLL.h}"/></g><g class="out"></g></g></svg>`;
+   <g class="all"><g class="rack"><g class="back"></g><g class="in"></g><g class="front"></g></g><g class="man"><ellipse cx="0" cy="-6" rx="215" ry="16" fill="#2b1708" opacity=".35"/><image class="doll" href="${BASE}person.webp" x="${-DOLL.foot}" y="${-DOLL.h + 8}" width="${DOLL.w}" height="${DOLL.h}"/></g><g class="out"></g></g></svg>`;
   const $ = q => holder.querySelector(q);
   $('.room').append(...room); $('.back').append(rear); $('.front').append(front); $('.in').append(...items.map(b => b.g));
   box.replaceChildren(bar(el('button', {type: 'button', textContent: 'skip', onclick: () => { run++; play(); }})), holder);
@@ -118,7 +118,7 @@ function smash(rack, level) {
     // the hand stays on the right post while he pushes
     const lean = deg * .55 + wobble(1.2), c = Math.cos(lean * Math.PI / 180), n = Math.sin(lean * Math.PI / 180);
     const [post] = turn(x1, FEET + 8 + DOLL.handY, a);
-    const touch = post - (DOLL.handX * c - DOLL.handY * n) - 12;
+    const touch = post - (DOLL.handX * c - DOLL.handY * n) - 20;
     const away = 900 * (1 - ease(t / 1.2)) + 1100 * ease((t - 6.5) / 1), walk = t < 1.2 || t > 6.5;
     const hop = walk ? Math.abs(Math.sin(t * 9)) * 45 : t > 5.6 ? Math.abs(Math.sin((t - 5.6) * 7)) * 90 : 0;
     man.setAttribute('transform', `translate(${touch + away + wobble(5)} ${FEET + 8})`);
