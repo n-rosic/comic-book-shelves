@@ -1,10 +1,10 @@
-// Moving comics: pick a comic and put it on any shelf, freeze a shelf so that nothing on it moves, or restart.
+// Moving comics: pick a comic and put it on any shelf, freeze a shelf so that nothing on it moves, or restart one shelf.
 // Plain JavaScript in its own <dialog>. It works on a copy of the racks that the page has drawn; freezing a shelf
 // also gives its comics their new places on the page itself (kept.ts).
 import './move.css'
 import { firstOrder, placeBooks, realOrder, spineUrl as spine } from './books.ts'
 import { colorsOf as colors } from './drawn.ts'
-import { freezeShelf, keepOrder } from './kept.ts'
+import { freezeShelf, keepOrder, keptOrder } from './kept.ts'
 import { RACKS as racks } from './racks.ts'
 
 const BASE = import.meta.env.BASE_URL;
@@ -32,7 +32,7 @@ const box = el('dialog', {className: 'move', ariaLabel: 'Move comics between the
 // the games stand together in the corner
 document.body.append(el('div', {className: 'games'}, opener, ...document.querySelectorAll('.guess-open, .smash-open')), box);
 
-let shelves, first, items, held, freezing, view, scene, bar, layer, marker, drag = null, alarmed = 0;
+let shelves, first, items, held, mode, view, scene, bar, layer, marker, drag = null, alarmed = 0;
 
 opener.onclick = () => { box.showModal(); build(); };
 box.addEventListener('close', () => { box.replaceChildren(); drag = null; });
@@ -45,7 +45,7 @@ document.addEventListener('keydown', e => { // also when a redraw has taken the 
 
 /* ---------- the racks ---------- */
 function build() {
-  shelves = []; items = new Map(); held = null; freezing = false;
+  shelves = []; items = new Map(); held = null; mode = null;
   const portrait = innerWidth < innerHeight;
   view = portrait ? 0 : null;
   const parts = racks.map(r => document.getElementById(`${r.id}-0`).parentNode), all = [...parts[0].parentNode.children];
@@ -84,8 +84,8 @@ function build() {
   const tab = (name, v) => el('button', {type: 'button', textContent: name, className: 'tab', onclick: () => look(v)});
   box.replaceChildren(
     el('header', {},
-      el('button', {type: 'button', className: 'freeze', textContent: '❄ freeze', onclick: () => { freezing = !freezing; let_go(); }}),
-      el('button', {type: 'button', textContent: 'restart', onclick: restart}),
+      el('button', {type: 'button', className: 'freeze', textContent: '❄ freeze', onclick: () => choose('freeze')}),
+      el('button', {type: 'button', className: 'restart', textContent: 'restart', onclick: () => choose('restart')}),
       el('span', {className: 'tabs'}, tab('all', null), ...racks.map((r, i) => tab(r.id, i))),
       el('button', {type: 'button', textContent: '✕', className: 'shut', ariaLabel: 'Close', onclick: () => box.close()})),
     el('div', {className: 'said-row'}, el('button', {type: 'button', textContent: '‹', className: 'step', ariaLabel: 'The comic to its left', onclick: () => neighbour(-1)}), bar,
@@ -138,14 +138,17 @@ function say(text, wrong = false) { bar.textContent = text; bar.parentNode.class
 function mark() {
   items.forEach(i => i.g.classList.toggle('held', i === held));
   box.classList.toggle('holding', !!held);
-  box.classList.toggle('freezing', freezing);
-  box.querySelector('.freeze').setAttribute('aria-pressed', freezing);
+  box.classList.toggle('choosing', !!mode);
+  for (const m of ['freeze', 'restart']) box.querySelector(`.${m}`).setAttribute('aria-pressed', mode === m);
 }
+/** What a press on a shelf does: freeze it, restart it, or (null) pick a comic. */
+function choose(next) { mode = mode === next ? null : next; let_go(); }
 function let_go() {
   held = null;
   mark();
   layout(true);
-  say(freezing ? 'Press a shelf to freeze it, press it again to thaw it.' : 'Press a comic to pick it up.');
+  say(mode === 'freeze' ? 'Press a shelf to freeze it, press it again to thaw it.'
+    : mode === 'restart' ? 'Press a shelf to put it back as it was at first.' : 'Press a comic to pick it up.');
 }
 function pick(item) {
   if (item.shelf.frozen) return refuse(item.shelf);
@@ -194,19 +197,19 @@ let dragged = false;
 function click(e) {
   if (dragged) { dragged = false; return; }
   const spot = at(e);
-  if (freezing) { if (spot.shelf) freeze(spot.shelf); return; }
+  if (mode) { if (spot.shelf) (mode === 'freeze' ? freeze : restart)(spot.shelf); return; }
   if (!held) { if (spot.item) pick(spot.item); else if (spot.shelf?.frozen) refuse(spot.shelf); return; }
   if (spot.item === held) return let_go();
   put(spot);
 }
 function hover(e) { // with a mouse, the bar names the comic under the pointer
-  if (e.pointerType !== 'mouse' || drag || held || freezing) return;
+  if (e.pointerType !== 'mouse' || drag || held || mode) return;
   const {item} = at(e);
   if (item) say(item.book.title);
 }
 function down(e) { // dragging is for the mouse; a finger scrolls, and presses twice
   dragged = false;
-  if (e.pointerType !== 'mouse' || e.button || freezing) return;
+  if (e.pointerType !== 'mouse' || e.button || mode) return;
   const {item} = at(e), {clientX, clientY} = e;
   if (!item) return;
   const stop = new AbortController(), on = (type, f) => addEventListener(type, f, {signal: stop.signal});
@@ -287,16 +290,37 @@ function alarm(shelf, why) {
 }
 
 /* ---------- restart, and what this browser remembers ---------- */
-function restart() {
-  shelves.forEach(s => {
-    s.list = (first.get(s.id) ?? []).map(id => items.get(id));
-    if (s.frozen) { s.frozen = false; thaw(s); }
-  });
-  freezing = false;
-  keepOrder(null);
-  let_go();
-  try { localStorage.removeItem(SAVE); } catch { /* nothing was kept */ }
-  say('Every comic is back in its first place.');
+/** One shelf as it was at first: its comics come back from the other shelves, and the others on it go home. */
+function restart(shelf) {
+  const was = shelf.list, wasFrozen = shelf.frozen, start = (first.get(shelf.id) ?? []).map(id => items.get(id)).filter(Boolean);
+  if (wasFrozen) { shelf.frozen = false; thaw(shelf); }
+  const list = start.filter(i => i.shelf === shelf || !i.shelf.frozen), stuck = start.length - list.length; // nothing leaves another frozen shelf
+  for (const i of list) if (i.shelf !== shelf) i.shelf.list = i.shelf.list.filter(other => other !== i);
+  shelf.list = list;
+  let elsewhere = 0;
+  for (const item of was) if (!list.includes(item) && !goHome(item, shelf)) elsewhere++;
+  const changed = wasFrozen || was.length !== list.length || was.some((i, n) => i !== list[n]);
+  layout(true);
+  save();
+  if (keptOrder()) { // the page itself only differs once a shelf was frozen
+    const order = freezeShelf(realOrder(), Object.fromEntries(shelves.map(s => [s.id, s.list.map(i => i.id)])), shelf.id);
+    const same = [...first].every(([id, list]) => list.join() === (order[id] ?? []).join());
+    keepOrder(same ? null : order);
+  }
+  say(`${changed ? 'Restarted' : stuck ? 'Nothing could come back' : 'Already as it was at first'}: ${called(shelf)}.`
+    + (stuck ? ` Still on a frozen shelf: ${stuck}.` : '') + (elsewhere ? ` No room on their own shelf: ${elsewhere}, so they stand on another one.` : ''));
+}
+/** False when its own shelf is frozen or full: then it goes to the one with the most room. */
+function goHome(item, from) {
+  const fits = s => s !== from && !s.frozen && item.place.width + GAP <= room(s);
+  const home = shelves.find(s => first.get(s.id)?.includes(item.id));
+  if (home && fits(home)) {
+    const ids = first.get(home.id), before = ids.slice(0, ids.indexOf(item.id)).findLast(id => home.list.some(i => i.id === id));
+    home.list.splice(home.list.findIndex(i => i.id === before) + 1, 0, item);
+    return true;
+  }
+  (shelves.filter(fits).sort((a, b) => room(b) - room(a))[0] ?? from).list.push(item);
+  return false;
 }
 function save() {
   try { localStorage.setItem(SAVE, JSON.stringify({order: shelves.map(s => [s.id, s.list.map(i => i.id)]), frozen: shelves.filter(s => s.frozen).map(s => s.id)})); } catch { /* it lasts until the page closes */ }

@@ -36,6 +36,7 @@ body:has(.step) #root .picks .pick,body:has(.step) .games button{position:relati
 .move .tabs{display:flex;margin-left:auto}
 .move .tabs button{padding:0 9px}
 .move .freeze[aria-pressed=true]{background:#bfe6f8;color:#0d3b54}
+.move .restart[aria-pressed=true]{background:#ffd23f;color:#1d1f21}
 .move .said-row{flex:none;display:flex;align-items:center;background:var(--bar);border-block:var(--rule);min-height:46px}
 .move .said{flex:1;margin:0;padding:4px 14px;line-height:1.25}
 .move .step{display:none;font-size:22px}
@@ -44,7 +45,7 @@ body:has(.step) #root .picks .pick,body:has(.step) .games button{position:relati
 .move .wrong button{color:#fff}
 .move .view{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;justify-content:center;align-items:flex-start}
 .move .view>svg{position:static;flex:none;width:auto;height:100%;max-width:100%;overflow:visible;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-.move.freezing .view>svg{cursor:cell}
+.move.choosing .view>svg{cursor:cell}
 .move image{-webkit-user-drag:none}
 .comic{pointer-events:none}
 .sliding .comic{transition:transform .5s cubic-bezier(.3,.9,.4,1)}
