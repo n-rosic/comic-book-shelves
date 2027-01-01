@@ -76,8 +76,8 @@ function valuesOf(comic: Comic): Record<Category, string[]> {
   const edition = editionOf(info)
   const language = info.language ?? guessLanguage(comic)
   return {
-    // only the original author, the one Goodreads shows in a list of books
-    authors: people.slice(0, 1).map((p) => p.name),
+    // everybody who wrote it, not only the first name that Goodreads shows in a list of books
+    authors: [...new Set(people.filter((p) => p.role === 'Author').map((p) => p.name))],
     // colorists too, but no letterers, editors or introductions; Goodreads roles are typed by hand, e.g. "Illustator"
     illustrators: [...new Set(people.filter((p) => /illust|artist|pencil|ink|colou?r/i.test(p.role)).map((p) => p.name))],
     cover: [comic.binding === 'Paperback' ? 'Softcover' : comic.binding],

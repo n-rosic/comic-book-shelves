@@ -50,7 +50,7 @@ Phone held sideways (26 December): the buttons stand in columns at the sides, so
 
 ## Left menu
 
-- [x] Filters: authors, illustrators, rating, original publisher, publisher, edition, language, year, pages, hardcover/softcover (`src/filters.ts`). Where a Goodreads page is not saved yet, roles come from `data/roles.json` and the language from the ISBN or publisher; the saved page always wins, except that Authors lists only the first name of each comic (the original author, as in the Goodreads list) and further "Author" names get their role from `data/roles.json`
+- [x] Filters: authors, illustrators, rating, original publisher, publisher, edition, language, year, pages, hardcover/softcover (`src/filters.ts`). Where a Goodreads page is not saved yet, roles come from `data/roles.json` and the language from the ISBN or publisher; the saved page always wins, except that further "Author" names get their role from `data/roles.json`. Authors lists every writer of a comic, not only the first name (since 1 January 2027, as the owner asked)
 - [x] Edition means the publisher's line, e.g. Stari kontinent 4. It is in `data/editions.json` (comic id: edition), filled on 25 December from the owner's PDF. DC Gold, The Best of Marvel etc. come from Goodreads
 - [x] Authors and illustrators as separate categories, each with a sliding list (medium)
 - [ ] (works, but the names without a saved Goodreads page are sorted into roles by `data/roles.json`) Choosing Authors opens a sliding window with all of them; selecting one shows where their comics are. Authors get updated on Goodreads, without translators (easy after the data is ready)
