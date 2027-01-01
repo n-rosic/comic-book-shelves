@@ -144,15 +144,23 @@ const idsOf = (entries: ReturnType<typeof arrange>): Order =>
 export const realOrder = () => idsOf(arrange(addedComics(), keptOrder()))
 export const firstOrder = () => idsOf(arrange(addedComics(), null))
 
-let filled: { added: readonly Added[]; kept: Order | null; shelves: Map<string, Book[]> } | null = null
+let filled: { added: readonly Added[]; kept: Order | null; shelves: Map<string, Book[]>; ids: ReadonlySet<string> } | null = null
 
-/** Books on a level, left to right. */
-export function booksOn(rack: Rack, level: number): Book[] {
+function filledShelves() {
   const added = addedComics()
   const kept = keptOrder()
-  if (filled?.added !== added || filled.kept !== kept) filled = { added, kept, shelves: fillShelves(added, kept) }
-  return filled.shelves.get(shelfId(rack, level)) ?? []
+  if (filled?.added !== added || filled.kept !== kept) {
+    const shelves = fillShelves(added, kept)
+    filled = { added, kept, shelves, ids: new Set([...shelves.values()].flat().map(({ id }) => id)) }
+  }
+  return filled
 }
+
+/** Books on a level, left to right. */
+export const booksOn = (rack: Rack, level: number): Book[] => filledShelves().shelves.get(shelfId(rack, level)) ?? []
+
+/** Every comic with a place on a shelf, by id. */
+export const shelvedIds = () => filledShelves().ids
 
 /** True for a comic with a place in data/shelf-order.json, for every visitor. */
 const PUBLISHED = new Set(Object.values(ORDER).flatMap(({ comics }) => comics.map(({ id }) => id)))

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAdded } from './added'
-import { booksOn, findBook, type Book } from './books'
+import { booksOn, findBook, shelvedIds, type Book } from './books'
 import { AskAi } from './components/AskAi'
 import { BookCard } from './components/BookCard'
 import { Cost, LevelStepper, RackPicker } from './components/Controls'
@@ -77,7 +77,9 @@ export default function App() {
   const near = level !== null
   // zoomed in on a shelf, the menus, "What to read?" and the cost are only about its comics
   const on = useMemo(() => (near ? new Set(books.map(({ id }) => id)) : null), [near, books])
-  const found = useMemo(() => findComics(filters, on), [filters, on])
+  // the filters and My comics leave out comics without a place, as their information is not complete yet
+  const filterable = on ?? shelvedIds()
+  const found = useMemo(() => findComics(filters, filterable), [filters, filterable])
   const [panel, setPanel] = useState<Panel | null>(null)
   // the panel belongs to one level, so it closes when the view moves to another
   const place = `${rack}-${level}`
@@ -197,7 +199,8 @@ export default function App() {
         key={near ? 'near' : 'far'}
         filters={filters}
         found={found}
-        on={on}
+        on={filterable}
+        near={near}
         open={filtersOpen}
         onToggle={(next) => {
           setFiltersOpen(next)
@@ -220,7 +223,7 @@ export default function App() {
             setPanel(null)
           }
         }}
-        on={on}
+        on={filterable}
         list={list}
         onList={(next) => {
           setLit(null)

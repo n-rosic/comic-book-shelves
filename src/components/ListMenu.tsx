@@ -11,7 +11,7 @@ import { Section } from './FilterMenu'
 interface Props {
   open: boolean
   onToggle: (open: boolean) => void
-  /** The comics on the zoomed-in shelf: the lists then have only them. */
+  /** The comics the lists are about: those on the zoomed-in shelf, or on all shelves. */
   on: OnShelf
   /** Name of the chosen list; only its comics stay on the shelves. */
   list: string | null

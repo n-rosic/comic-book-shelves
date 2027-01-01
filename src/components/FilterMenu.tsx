@@ -14,8 +14,10 @@ interface Props {
   filters: Filters
   /** The comics the filters leave. */
   found: Comic[]
-  /** The comics on the zoomed-in shelf: the menu is then only about them. */
+  /** The comics the menu is about: those on the zoomed-in shelf, or on all shelves. */
   on: OnShelf
+  /** Zoomed in on one shelf. */
+  near: boolean
   open: boolean
   onToggle: (open: boolean) => void
   onChange: (filters: Filters) => void
@@ -195,7 +197,7 @@ function Results({ found, rated, onOpen }: { found: Comic[]; rated: boolean; onO
 }
 
 /** The menu on the left: pick authors, illustrators, pages... and see which comics are left. */
-export function FilterMenu({ filters, found, on, open, onToggle, onChange, onShow }: Props) {
+export function FilterMenu({ filters, found, on, near, open, onToggle, onChange, onShow }: Props) {
   const [section, setSection] = useState<Category | 'pages' | 'rating' | 'found' | null>(null)
   const [comic, setComic] = useState<Comic | null>(null)
   const active = isFiltering(filters)
@@ -292,7 +294,7 @@ export function FilterMenu({ filters, found, on, open, onToggle, onChange, onSho
                   onChange={(rating) => onChange({ ...filters, rating })}
                 />
                 <ul>
-                  {on && <Best name="Best on this shelf" comics={best} onOpen={openId} />}
+                  {near && <Best name="Best on this shelf" comics={best} onOpen={openId} />}
                   <li className="none">
                     <small>
                       {rated} of {total} ratings known
