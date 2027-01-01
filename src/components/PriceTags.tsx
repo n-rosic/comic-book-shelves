@@ -23,7 +23,24 @@ const LINES = `M${1 - X} ${1.2 - Y}H${X - 1}M${1 - X} ${Y - 1.2}H${X - 1}`
 /** Room between two tags. */
 const GAP = 0.8
 /** The smallest size at which a price can still be read, and the largest. */
-const SIZES = { phone: [1.5, 2], turned: [1, 1.4], computer: [0.7, 1] }
+const SIZES = { phone: [1, 2], turned: [0.55, 1.4], computer: [0.5, 1] }
+/** How far a tag may stand from the middle of its spine before all tags get smaller. */
+const SHIFT = 1.5
+
+/** Places for tags of one width side by side, each as near as possible to its spine. */
+function sideBySide(xs: number[], width: number) {
+  // tags that would touch form a group, centered over its spines
+  const groups: { sum: number; count: number }[] = []
+  xs.forEach((x, i) => {
+    let group = { sum: x - i * width, count: 1 }
+    for (let last = groups.at(-1); last && last.sum / last.count > group.sum / group.count; last = groups.at(-1)) {
+      group = { sum: last.sum + group.sum, count: last.count + group.count }
+      groups.pop()
+    }
+    groups.push(group)
+  })
+  return groups.flatMap(({ sum, count }) => Array<number>(count).fill(sum / count)).map((x, i) => x + i * width)
+}
 
 /** Prices above the spines of the zoomed-in level. Painted over the board above, as tall books leave little room. */
 export function PriceTags({ rack, level, matches, shown }: Props) {
@@ -33,28 +50,24 @@ export function PriceTags({ rack, level, matches, shown }: Props) {
   const priced = placeBooks(rack, level).flatMap(({ book, place }) =>
     book.rsd === null || (shown && !shown.has(book.id)) || (matches && !matches.has(book.id)) ? [] : [{ id: book.id, rsd: book.rsd, place, x: place.x + place.width / 2 }],
   )
-  // all tags of a level have one size: the largest at which neighbors don't touch
-  const nearest = Math.min(...priced.slice(1).map(({ x }, i) => x - priced[i].x))
   const [across, tall] = phone ? [HEIGHT, LENGTH] : [LENGTH, HEIGHT]
   const [smallest, largest] = phone ? SIZES.phone : turned ? SIZES.turned : SIZES.computer
-  const size = Math.max(smallest, Math.min(largest, (nearest - GAP) / across))
-  // where many thin spines stand together, a tag without room goes one row higher
-  const ends = [-Infinity, -Infinity]
+  // all tags of a level have one size and stand in one line, over its tallest comic
+  const spines = priced.map(({ x }) => x)
+  const placed = (size: number) => sideBySide(spines, across * size + GAP)
+  let size = largest
+  while (size > smallest && placed(size).some((x, i) => Math.abs(x - spines[i]) > SHIFT)) size = Math.max(smallest, size - 0.01)
+  const xs = placed(size)
+  const y = Math.min(...priced.map(({ place }) => place.y)) - 1 - (tall * size) / 2
   return (
     <g className="prices" pointerEvents="none">
-      {priced.map(({ id, rsd, place, x }) => {
-        const half = (across * size) / 2
-        const row = x - half < ends[0] ? 1 : 0
-        ends[row] = x + half
-        const lift = 1 + (tall * size) / 2 + row * (tall * size + GAP)
-        return (
-          <g key={id} transform={`translate(${x} ${place.y - lift}) rotate(${phone ? -90 : 0}) scale(${size})`}>
-            <path className="sticker" d={STICKER} />
-            <path className="lines" d={LINES} />
-            <text dominantBaseline="central">{priceTag(rsd)}</text>
-          </g>
-        )
-      })}
+      {priced.map(({ id, rsd }, i) => (
+        <g key={id} transform={`translate(${xs[i]} ${y}) rotate(${phone ? -90 : 0}) scale(${size})`}>
+          <path className="sticker" d={STICKER} />
+          <path className="lines" d={LINES} />
+          <text dominantBaseline="central">{priceTag(rsd)}</text>
+        </g>
+      ))}
     </g>
   )
 }
