@@ -63,7 +63,7 @@ Phone held sideways (26 December): the buttons stand in columns at the sides, so
 - [ ] Read and unread comics, taken from Goodreads (easy after the update works)
 - [x] "What to read?" button in the bottom left corner: shows a random unread comic in the middle of the screen, never part 2, 3... if an earlier part is unread. The rules and exceptions are in `src/pick.ts`. It uses the same card as the shelves; most unread comics still need their saved Goodreads page (`tools/fetch-goodreads.py saved`) to get their cover, rating and story
 - [x] "Ask ai" beside "What to read?" (28 December): a chat; describe a comic, and only the ones like it stay on the shelves. Zoomed in on one shelf, it answers only from that shelf and stays there (29 December) (`src/ask.ts`, `src/components/AskAi.tsx`). On GitHub Pages Gemini answers for free (`src/gemini.ts`): each browser asks once for a key from Google AI Studio and keeps it, never write the key in this repository, it is public. In the claude.ai version Claude answers, on the plan of whoever is asking
-- [ ] (the total is shown and adds up the prices in `data/details.json`, now 12 of 619; Essential 8 to 11 are still missing) Collection value in the bottom right corner: prices from Alan Ford, Fibra, Darkwood, Amazon etc. added up; prices that can't be found are typed in by hand (hard)
+- [ ] (the total is shown and adds up the prices in `data/details.json`, now 16 of 619, with all 15 Essentials) Collection value in the bottom right corner: prices from Alan Ford, Fibra, Darkwood, Amazon etc. added up; prices that can't be found are typed in by hand (hard)
 
 ## Look
 

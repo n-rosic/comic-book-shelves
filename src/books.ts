@@ -182,8 +182,8 @@ export async function loadCover(book: BookInfo) {
 
 export const spineUrl = (book: BookInfo) => imageUrl(`spines/${book.id}.webp`)
 
-/** National Bank of Serbia's official middle rate, 26 December 2026. */
-const RSD_PER_EUR = 117.779
+/** National Bank of Serbia's official middle rate, 1 January 2027. */
+const RSD_PER_EUR = 117.4335
 const euros = new Intl.NumberFormat('en', { style: 'currency', currency: 'EUR' })
 
 /** A price in dinars, shown in euros. */
