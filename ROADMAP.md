@@ -6,6 +6,7 @@ scheduled yet. Difficulty: easy, medium or hard.
 ## Where things stand (24 December 2026, 20:05)
 
 - `data/shelf-order.json` says which comics stand on which level, in what order, and the collection name of each level. Filled on 25 December from the owner's PDF: 438 of 619 comics. The PDF numbers its shelves row by row across the racks: 1 left, 2 middle, 3 right, 4 left (level 2)... 21 right (level 7). The photo confirms it for 1 and 4.
+- On 1 January 2027 the owner had every level except left 1 emptied, to fill them again one by one, each with its photographed spines. The collection names stayed. The old order of the other levels (413 comics) is in `git show b85eaf6:data/shelf-order.json`; use it as the starting point for a level, and check it against the photo.
 - Not in the PDF: shelves 2, 7, 8 and 9 (middle 1, left 3, middle 3, right 3), so they are empty and have no name. 181 comics have no place yet. The BOX list is not used: those issues are not in the Goodreads export.
 - The order follows the PDF, e.g. the Essentials by the years of the stories (their `years` were taken off the list on 1 January 2027, as the owner asked). Titles always come from Goodreads, never from the PDF.
 - Left rack, level 1 has 25 real spines, redone on 25 December from daylight photos. Later that day they were made sharper: twice the size (2200 px), with the fine detail from closer photos (`photos/left-1-close-*.jpg`). Every other comic has a drawn spine (`src/components/DrawnSpine.tsx`) with a thickness guessed from its pages, until its spine is photographed.
