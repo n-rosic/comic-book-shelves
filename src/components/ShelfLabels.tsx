@@ -1,7 +1,6 @@
 import type { KeyboardEvent } from 'react'
-import { booksOn } from '../books'
 import type { Panel } from './ShelfPanel'
-import { LAST_LEVEL, LIP, POST_WIDTH, RACKS, levelLabel, type Rack } from '../racks'
+import { LIP, POST_WIDTH, RACKS, levelLabel, type Rack } from '../racks'
 import { useTurned } from '../turned'
 import type { View } from '../useCamera'
 
@@ -21,15 +20,14 @@ interface Props {
   onOpen: (rack: number, level: number) => void
 }
 
-function ListLabel({ rack, level, active, open, onOpen }: {
+function ListLabel({ rack, level, open, onOpen }: {
   rack: Rack
   level: number
-  active: boolean
   open: boolean
   onOpen: () => void
 }) {
   const name = `All comics in order: ${levelLabel(rack, level)}`
-  // on an upright phone the shelves are small; every label has the same size, zoomed in or not
+  // on an upright phone the shelves are small
   const turned = useTurned()
   const phone = !turned && window.innerWidth <= 640
   const scale = phone ? 1.5 : 1
@@ -38,7 +36,7 @@ function ListLabel({ rack, level, active, open, onOpen }: {
       className="label"
       transform={`translate(${rack.x0 + POST_WIDTH + START} ${rack.boards[level] + LIP / 2}) scale(${scale})`}
       role="button"
-      tabIndex={active ? 0 : -1}
+      tabIndex={0}
       aria-label={name}
       aria-expanded={open}
       onClick={(e) => {
@@ -62,25 +60,8 @@ function ListLabel({ rack, level, active, open, onOpen }: {
   )
 }
 
-/**
- * "list" on the metal edge that the comics of every level stand on: it opens the list of its comics.
- * The prices of a zoomed-in level reach over the edge above it, so the label up there makes room if there are any.
- */
-export function ShelfLabels({ view, panel, onOpen }: Props) {
-  return RACKS.map((rack, r) =>
-    Array.from({ length: LAST_LEVEL }, (_, i) => i + 1).map((level) => {
-      if (view.rack === r && view.level === level + 1 && booksOn(rack, level + 1).some(({ rsd }) => rsd !== null)) return null
-      const active = view.rack === r && view.level === level
-      return (
-        <ListLabel
-          key={`${rack.id}-${level}`}
-          rack={rack}
-          level={level}
-          active={active}
-          open={active && panel !== null}
-          onOpen={() => onOpen(r, level)}
-        />
-      )
-    }),
-  )
+/** "list" on the metal edge that the comics of the zoomed-in level stand on: it opens the list of its comics. */
+export function ShelfLabels({ view: { rack, level }, panel, onOpen }: Props) {
+  if (rack === null || !level) return null
+  return <ListLabel rack={RACKS[rack]} level={level} open={panel !== null} onOpen={() => onOpen(rack, level)} />
 }
