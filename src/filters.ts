@@ -69,9 +69,6 @@ function guessLanguage({ isbn, publisher }: Comic) {
 
 export const UNKNOWN = 'Not known yet'
 
-/** Writers who also drew the comic. Goodreads gives one role per name, so these are named here, by comic id. */
-const ALSO_DREW: Record<string, string> = { '49548057': 'John Byrne', '54440052': 'Barry Windsor-Smith' }
-
 function valuesOf(comic: Comic): Record<Category, string[]> {
   const info = infoOf(comic)
   const people = peopleOf(info)
@@ -82,7 +79,7 @@ function valuesOf(comic: Comic): Record<Category, string[]> {
     // everybody who wrote it, not only the first name that Goodreads shows in a list of books
     authors: [...new Set(people.filter((p) => p.role === 'Author').map((p) => p.name))],
     // colorists too, but no letterers, editors or introductions; Goodreads roles are typed by hand, e.g. "Illustator"
-    illustrators: [...new Set(people.filter((p) => /illust|artist|pencil|ink|colou?r/i.test(p.role) || p.name === ALSO_DREW[comic.id]).map((p) => p.name))],
+    illustrators: [...new Set(people.filter((p) => /illust|artist|pencil|ink|colou?r/i.test(p.role)).map((p) => p.name))],
     cover: [comic.binding === 'Paperback' ? 'Softcover' : comic.binding],
     original: originals.length ? originals : [UNKNOWN],
     publisher: comic.publisher.split(' / '),

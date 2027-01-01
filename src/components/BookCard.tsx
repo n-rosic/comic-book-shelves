@@ -73,11 +73,10 @@ export function BookDetails({ book, spine }: { book: BookInfo; spine: boolean })
             </p>
           )}
           <h2>{book.title}</h2>
-          {credits(book).map(({ role, names }, i, all) => (
+          {credits(book).map(({ role, names }) => (
             <p className="people" key={role}>
+              <span>{role}</span>
               {names}
-              {role !== 'Author' && <span> ({role})</span>}
-              {i < all.length - 1 && ','}
             </p>
           ))}
           <Rating book={book} />

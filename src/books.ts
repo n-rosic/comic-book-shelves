@@ -202,11 +202,17 @@ export const priceLabel = ({ rsd }: Pick<BookInfo, 'rsd'>) => (rsd === null ? nu
 const longFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' })
 export const longDate = (date: string | null) => (date ? longFormat.format(new Date(date)) : null)
 
-/** People grouped by what they did, e.g. Author, Illustrator, Translator. */
+/** People grouped by what they did: writers, then illustrators, then the rest. The owner doesn't need translators. */
 export function credits(book: BookInfo) {
-  const roles = new Map<string, string[]>()
-  for (const { name, role } of peopleOf(book)) roles.set(role, [...(roles.get(role) ?? []), name])
-  return [...roles].map(([role, names]) => ({ role, names: names.join(', ') }))
+  const roles = new Map<string, string[]>([['Author', []], ['Illustrator', []]])
+  for (const { name, role } of peopleOf(book)) {
+    // a name stays on one line
+    if (role !== 'Translator') roles.set(role, [...(roles.get(role) ?? []), name.replaceAll(' ', '\u00a0')])
+  }
+  return [...roles].filter(([, names]) => names.length).map(([role, names]) => ({
+    role: names.length > 1 ? `${role}s` : role,
+    names: names.join(', '),
+  }))
 }
 
 /** Where each book stands, in drawing units. */

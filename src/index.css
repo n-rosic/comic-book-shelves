@@ -59,7 +59,7 @@ output small{display:block;font:400 12px/1.3 var(--mono);opacity:.7}
 .text p{margin:8px 0 0}
 .text small{font-size:13px;opacity:.8}
 .text .series{margin:0 36px 4px 0;color:var(--soft)}
-.text .people{margin:0}.text h2+.people{margin-top:6px}.people span,.rating small{color:var(--soft)}
+.text .people{margin-top:10px}.people span{display:block;font-size:13px;line-height:1.3}.people span,.rating small{color:var(--soft)}
 .text .story{margin-top:16px;white-space:pre-line}
 .text :is(.series,.people){font:400 var(--sub) var(--sans)}.rating strong{font:500 var(--score)/1 var(--mono)}.text .rating{margin-top:10px}.text .rating small{display:block;margin-top:6px;opacity:1}
 .stars{font-size:var(--star);line-height:1;letter-spacing:.3em;margin-right:-.1em;color:transparent;background:linear-gradient(90deg,#1d1f21 var(--part),#c5c8d0 var(--part));background-clip:text;-webkit-background-clip:text}
