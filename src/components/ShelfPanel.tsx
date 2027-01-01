@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { addComic, removeComic, useAdded } from '../added'
 import { booksOn, findBook, isPublished, shelfId, shelfName } from '../books'
+import { editionOf } from '../editions'
 import { LISTS } from '../lists'
 import type { Comic } from '../pick'
 import { RACKS, levelLabel } from '../racks'
@@ -29,14 +30,18 @@ function Notes({ rack, level, onSelect }: Pick<Props, 'rack' | 'level' | 'onSele
   if (!books.length) return <p>No comics here yet.</p>
   return (
     <ol>
-      {books.map((book, i) => (
-        <li key={book.id}>
-          <button type="button" onClick={() => onSelect(i)}>
-            {book.title}
-            {book.years && <small>{book.years}</small>}
-          </button>
-        </li>
-      ))}
+      {books.map((book, i) => {
+        const edition = editionOf(book)
+        const line = [edition && [edition.name, edition.number].filter(Boolean).join(' '), book.years].filter(Boolean).join(' · ')
+        return (
+          <li key={book.id}>
+            <button type="button" onClick={() => onSelect(i)}>
+              {book.title}
+              {line && <small>{line}</small>}
+            </button>
+          </li>
+        )
+      })}
     </ol>
   )
 }
