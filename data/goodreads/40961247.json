@@ -5,6 +5,14 @@
   {
    "name": "Stan Lee",
    "role": "Author"
+  },
+  {
+   "name": "Jack Kirby",
+   "role": "Illustrator"
+  },
+  {
+   "name": "Steve Ditko",
+   "role": "Illustrator"
   }
  ],
  "language": "Serbian",
